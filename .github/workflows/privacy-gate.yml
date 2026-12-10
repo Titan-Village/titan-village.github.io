@@ -1,0 +1,44 @@
+name: Privacy Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  privacy-gate:
+    name: Privacy & Provenance Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Privacy Gate unit tests
+        run: |
+          pip install --quiet pytest
+          pytest -v
+
+      - name: Scan repository files, image provenance, PR metadata, and commits
+        env:
+          PRIVACY_BLOCKLIST_REGEX: ${{ secrets.PRIVACY_BLOCKLIST_REGEX }}
+        run: |
+          ARGS="--root ."
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ARGS="$ARGS --event-path ${{ github.event_path }}"
+            if [ -n "${{ github.event.pull_request.base.sha }}" ] && [ -n "${{ github.event.pull_request.head.sha }}" ]; then
+              ARGS="$ARGS --commit-range ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+            fi
+          fi
+          python3 scripts/privacy_gate.py $ARGS
