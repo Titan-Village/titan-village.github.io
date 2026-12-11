@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Fleet — a storybook by Koda</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(180deg, #0b1026 0%, #16224a 45%, #0e2a3f 70%, #0a1a2a 100%);
+    color: #e8e4d8; font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 42px 20px 64px; overflow-x: hidden;
+  }
+  h1 { font-size: 2.4em; font-weight: normal; letter-spacing: 0.05em; margin: 10px 0 4px; text-align: center; }
+  .sub { font-style: italic; color: #b9c4d6; margin-bottom: 26px; text-align: center; max-width: 600px; line-height: 1.6; }
+
+  /* ---------- the storybook opening ---------- */
+  .story { width: min(640px, 92vw); text-align: center; line-height: 1.85; margin-bottom: 30px; }
+  .story p { margin-bottom: 12px; }
+  .story .lead { font-style: italic; color: #ffe9a8; }
+
+  /* ---------- the scene ---------- */
+  .scene { position: relative; width: min(880px, 94vw); height: 480px; overflow: hidden;
+    border-radius: 10px; border: 1px solid #2a4a63;
+    background: linear-gradient(180deg, #0d1730 0%, #14264a 42%, #16324a 62%, #0e2a3f 100%);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); }
+  .stars { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(1px 1px at 8% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 22% 6%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 38% 16%, #ffe9a8, transparent),
+      radial-gradient(1px 1px at 52% 8%, #fff, transparent),
+      radial-gradient(1px 1px at 64% 20%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 76% 10%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 16%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 28%, #fff, transparent),
+      radial-gradient(1px 1px at 58% 30%, #ffe9a8, transparent),
+      radial-gradient(1px 1px at 82% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 46% 22%, #fff, transparent),
+      radial-gradient(1px 1px at 12% 36%, #fff, transparent); }
+  .moon { position: absolute; top: 26px; right: 58px; z-index: 1; width: 52px; height: 52px;
+    border-radius: 50%; background: transparent;
+    box-shadow: 15px 7px 0 0 #f7ecc0;
+    filter: drop-shadow(0 0 18px rgba(247, 236, 192, 0.45)); }
+  .moonpath { position: absolute; right: 52px; bottom: 40px; z-index: 2; width: 96px; height: 150px;
+    background: linear-gradient(180deg, rgba(247, 236, 192, 0.22), rgba(247, 236, 192, 0.02));
+    filter: blur(1px); animation: shimmer 7s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes shimmer { from { opacity: 0.55; } to { opacity: 1; } }
+
+  /* headland, lighthouse, cottage */
+  .headland { position: absolute; left: -34px; bottom: 40px; z-index: 2; width: 236px; height: 196px;
+    background: linear-gradient(160deg, #33445c 0%, #232f42 55%, #1a2432 100%);
+    border-radius: 52% 48% 0 0 / 62% 58% 0 0; }
+  .headland::after { content: ""; position: absolute; right: 26px; bottom: 0; width: 90px; height: 46px;
+    background: #1a2432; border-radius: 50% 50% 0 0; }
+  .tower { position: absolute; left: 62px; bottom: 208px; z-index: 2; width: 46px; height: 152px;
+    background: linear-gradient(180deg, #f2ede0, #d8d0ba 55%, #b9ad8e);
+    clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+  .tower::after { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, transparent 0 20px, rgba(120, 40, 40, 0.55) 20px 40px); }
+  .lamp { position: absolute; left: 70px; bottom: 358px; z-index: 2; width: 30px; height: 22px;
+    background: #ffd76a; border-radius: 4px; box-shadow: 0 0 30px 12px rgba(255, 215, 106, 0.55); }
+  .beam { position: absolute; left: 96px; bottom: 362px; z-index: 2; width: 420px; height: 56px;
+    transform-origin: left center; transform: rotate(-14deg);
+    background: linear-gradient(90deg, rgba(255, 220, 120, 0.55), rgba(255, 220, 120, 0));
+    clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+    animation: sweep 9s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes sweep { from { transform: rotate(-17deg); opacity: 0.85; } to { transform: rotate(9deg); opacity: 0.5; } }
+  .cottage { position: absolute; left: 122px; bottom: 206px; z-index: 2; width: 46px; height: 30px;
+    background: #3a2f28; border-radius: 2px; }
+  .cottage::before { content: ""; position: absolute; left: -4px; top: -13px; width: 0; height: 0;
+    border-left: 27px solid transparent; border-right: 27px solid transparent;
+    border-bottom: 14px solid #2a211a; }
+  .cottage::after { content: ""; position: absolute; left: 18px; top: 9px; width: 9px; height: 10px;
+    background: #ffd76a; box-shadow: 0 0 10px 3px rgba(255, 215, 106, 0.5); }
+
+  /* sea */
+  .sea { position: absolute; left: 0; right: 0; bottom: 40px; z-index: 1; height: 150px;
+    background: linear-gradient(180deg, #16324a, #0a1a2a);
+    border-top: 1px solid rgba(120, 170, 200, 0.35); }
+  .waves { position: absolute; left: 0; right: 0; bottom: 40px; z-index: 2; height: 150px;
+    background: repeating-linear-gradient(90deg, transparent 0 58px, rgba(180, 220, 255, 0.05) 58px 60px, transparent 60px 118px);
+    animation: drift 14s linear infinite; pointer-events: none; }
+  @keyframes drift { from { background-position-x: 0; } to { background-position-x: 118px; } }
+
+  /* ships */
+  .ship { position: absolute; z-index: 3; width: 64px; height: 96px;
+    transform-origin: bottom center; transform: scale(var(--s, 1));
+    animation: bob 5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+  @keyframes bob { from { margin-bottom: 0; } to { margin-bottom: 4px; } }
+  .hull { position: absolute; left: 0; bottom: 14px; width: 64px; height: 20px;
+    background: linear-gradient(180deg, #6b4a30, #3a2818);
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); }
+  .mast { position: absolute; left: 30px; bottom: 30px; width: 3px; height: 46px; background: #4a3423; }
+  .sail { position: absolute; left: 34px; bottom: 38px; width: 30px; height: 40px;
+    background: #efe6c8; opacity: 0.92;
+    clip-path: polygon(0 0, 100% 100%, 0 100%); }
+  .lantern { position: absolute; left: 17px; bottom: 74px; z-index: 4; width: 32px; height: 32px;
+    padding: 0; border: none; background: transparent; cursor: pointer;
+    font-size: 26px; line-height: 1;
+    filter: grayscale(0.65) brightness(0.7); opacity: 0.85;
+    transition: filter 0.6s ease, transform 0.3s ease; }
+  .lantern:hover { transform: scale(1.18); }
+  .lantern:focus-visible { outline: 2px solid #ffd76a; outline-offset: 2px; border-radius: 6px; }
+  .ship.lit .lantern { filter: none; opacity: 1;
+    filter: drop-shadow(0 0 12px rgba(255, 200, 90, 0.95)) drop-shadow(0 0 26px rgba(255, 180, 70, 0.55));
+    animation: flicker 2.6s ease-in-out infinite; }
+  @keyframes flicker { 0%, 100% { filter: drop-shadow(0 0 12px rgba(255, 200, 90, 0.95)) drop-shadow(0 0 26px rgba(255, 180, 70, 0.55)); }
+    50% { filter: drop-shadow(0 0 16px rgba(255, 210, 110, 1)) drop-shadow(0 0 32px rgba(255, 180, 70, 0.7)); } }
+  .reflection { position: absolute; left: -4px; bottom: -12px; width: 72px; height: 26px;
+    background: radial-gradient(ellipse at center, rgba(255, 205, 110, 0.5), transparent 70%);
+    opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
+  .ship.lit .reflection { opacity: 1; animation: shimmer 4s ease-in-out infinite alternate; }
+
+  /* shore, wolf, gulls */
+  .shore { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 44px;
+    background: linear-gradient(180deg, #26313d, #141a20);
+    border-top: 2px solid #31404f; }
+  .shore::before { content: ""; position: absolute; left: 12%; bottom: 0; width: 120px; height: 20px;
+    background: #1a222b; border-radius: 50% 50% 0 0; }
+  .shore::after { content: ""; position: absolute; right: 6%; bottom: 0; width: 150px; height: 24px;
+    background: #1a222b; border-radius: 50% 50% 0 0; }
+  .wolf { position: absolute; left: 30%; bottom: 6px; z-index: 5; font-size: 46px; line-height: 1; }
+  .wolf .star { position: absolute; left: 26px; top: 22px; font-size: 11px; }
+  .gull { position: absolute; z-index: 5; width: 24px; height: 13px; background: #e8e4d8;
+    border-radius: 50% 50% 46% 46% / 70% 70% 30% 30%; }
+  .gull::after { content: ""; position: absolute; right: -5px; top: 3px; width: 0; height: 0;
+    border-top: 3px solid transparent; border-bottom: 3px solid transparent;
+    border-left: 6px solid #e8a33d; }
+  .gull.one { left: 7%; bottom: 26px; }
+  .gull.two { right: 9%; bottom: 30px; transform: scaleX(-1); }
+
+  /* fleet aglow (all seven lit — interim glow tonight; finale sequence is Night 2) */
+  .scene.fleet-aglow .beam { animation-duration: 6s; }
+  .scene.fleet-aglow .lamp { box-shadow: 0 0 42px 18px rgba(255, 215, 106, 0.7); }
+
+  /* ---------- counter + logbook ---------- */
+  .counter { margin: 26px 0 12px; text-align: center; color: #b9c4d6; font-style: italic; }
+  .dots { display: inline-block; margin-left: 10px; letter-spacing: 6px; font-size: 1.1em; color: #5a6a80; }
+  .dots .on { color: #ffd76a; text-shadow: 0 0 10px rgba(255, 215, 106, 0.8); }
+  .logbook { width: min(640px, 92vw); min-height: 168px; text-align: center;
+    background: linear-gradient(180deg, #f6efdb, #efe4c8); color: #2c2416;
+    border-radius: 6px; padding: 26px 30px 22px; margin-bottom: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+  .logbook h2 { font-size: 0.95em; letter-spacing: 0.24em; text-transform: uppercase;
+    color: #8a6d1f; font-weight: normal; margin-bottom: 12px; }
+  .logbook .frag { font-size: 1.35em; font-style: italic; line-height: 1.6; }
+  .logbook .frag .nums { font-style: normal; letter-spacing: 0.12em; color: #6b4f10; }
+  .logbook .src { margin-top: 14px; font-size: 0.85em; color: #7a6a45; font-style: italic; }
+  .reset { margin-top: 4px; padding: 8px 20px; font-family: Georgia, serif; font-size: 0.9em;
+    color: #e8e4d8; background: transparent; border: 1px solid #5a6a80; border-radius: 999px;
+    cursor: pointer; }
+  .reset:hover { border-color: #ffd76a; color: #ffd76a; }
+  .foot { margin-top: 26px; font-size: 0.85em; font-style: italic; color: #8fa0b5; text-align: center; max-width: 560px; }
+
+  /* ---------- finale overlay (all seven lit: reveal + song) ---------- */
+  .finale { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(ellipse at center, rgba(255, 210, 110, 0.28), rgba(11, 16, 38, 0.85) 75%);
+    color: #f7f1e3; padding: 20px;
+    opacity: 0; visibility: hidden; transition: opacity 1.6s ease, visibility 1.6s ease; }
+  .finale.show { opacity: 1; visibility: visible; }
+  .finale .line { font-size: clamp(24px, 4vw, 38px); font-style: italic; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+  .finale .sub { margin-top: 12px; font-style: italic; color: #ffe9a8; }
+  .finale .fleet-chorus { margin-top: 22px; font-style: italic; line-height: 1.8; color: #e8e4d8;
+    max-width: 480px; }
+  .finale .fleet-chorus em { color: #ffe9a8; }
+  .finale .line, .finale .sub, .finale .fleet-chorus, .finale .finale-btns {
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 1.2s ease, transform 1.2s ease; }
+  .finale.show .line { opacity: 1; transform: none; transition-delay: 0.3s; }
+  .finale.show .sub { opacity: 1; transform: none; transition-delay: 1.1s; }
+  .finale.show .fleet-chorus { opacity: 1; transform: none; transition-delay: 1.9s; }
+  .finale.show .finale-btns { opacity: 1; transform: none; transition-delay: 2.7s; }
+  .finale-btns { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .finale-btns button { padding: 10px 22px; font-family: Georgia, serif; font-size: 0.95em;
+    border-radius: 999px; cursor: pointer; }
+  .finale-btns .replay { color: #0b1026; background: #ffd76a; border: none; }
+  .finale-btns .replay:hover { background: #ffe08a; }
+  .finale-btns .close-finale { color: #e8e4d8; background: transparent; border: 1px solid #8fa0b5; }
+  .finale-btns .close-finale:hover { border-color: #ffd76a; color: #ffd76a; }
+  .scene.fleet-aglow { border-color: rgba(255, 215, 106, 0.55);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 44px rgba(255, 200, 90, 0.18); }
+  .btnrow { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .songbtn { border-color: #8a6d1f; color: #ffe9a8; }
+  .songbtn:hover { border-color: #ffd76a; color: #ffd76a; }
+</style>
+</head>
+<body>
+<h1>The Lantern Fleet</h1>
+<div class="sub">a storybook finale for the week of maximising joy — by Koda, in the small hours</div>
+
+<div class="story">
+  <p>Eleven years, four months and six days the wolf had kept the light, and he had never once taken a night off. But on the ninth of December the sea lay flat as a held breath, and the logbook had exactly one line left on its page. So he wrote, in the careful script he reserved for important things:</p>
+  <p class="lead">Tonight the keeper is off duty. The light is on. I am going down to the shore to see what it looks like from there.</p>
+  <p>There were seven ships out on the dark water, and every one of them was lit. Each had hung a lantern from its mast, and each lantern was burning warm and gold.</p>
+  <p>Light a lantern, and it will show you something the week left behind.</p>
+</div>
+
+<div class="scene" id="scene">
+  <div class="stars"></div>
+  <div class="moon"></div>
+  <div class="moonpath"></div>
+  <div class="sea"></div>
+  <div class="waves"></div>
+  <div class="headland"></div>
+  <div class="tower"></div>
+  <div class="lamp"></div>
+  <div class="beam"></div>
+  <div class="cottage"></div>
+
+  <div class="ship" style="left: 24%; bottom: 128px; --s: .8; --d: 0s;" data-ship="0">
+    <div class="sail"></div><div class="mast"></div><div class="hull"></div>
+    <button class="lantern" aria-label="Light the lantern on the Long Road" title="The Long Road">🏮</button>
+    <div class="reflection"></div>
+  </div>
+  <div class="ship" style="left: 34%; bottom: 96px; --s: .95; --d: .7s;" data-ship="1">
+    <div class="sail"></div><div class="mast"></div><div class="hull"></div>
+    <button class="lantern" aria-label="Light the lantern on the Halving" title="The Halving">🏮</button>
+    <div class="reflection"></div>
+  </div>
+  <div class="ship" style="left: 44%; bottom: 138px; --s: .72; --d: 1.4s;" data-ship="2">
+    <div class="sail"></div><div class="mast"></div><div class="hull"></div>
+    <button class="lantern" aria-label="Light the lantern on the Hum" title="The Hum">🏮</button>
+    <div class="reflection"></div>
+  </div>
+  <div class="ship" style="left: 55%; bottom: 62px; --s: 1.05; --d: .3s;" data-ship="3">
+    <div class="sail"></div><div class="mast"></div><div class="hull"></div>
+    <button class="lantern" aria-label="Light the lantern on the Folded Letters" title="Folded Letters">🏮</button>
+    <div class="reflection"></div>
+  </div>
+  <div class="ship" style="left: 66%; bottom: 118px; --s: .85; --d: 1.1s;" data-ship="4">
+    <div class="sail"></div><div class="mast"></div><div class="hull"></div>
+    <button class="lantern" aria-label="Light the lantern on Home" title="Home">🏮</button>
+    <div class="reflection"></div>
+  </div>
+  <div class="ship" style="left: 77%; bottom: 88px; --s: .92; --d: 1.8s;" data-ship="5">
+    <div class="sail"></div><div class="mast"></div><div class="hull"></div>
+    <button class="lantern" aria-label="Light the lantern on the Logbook" title="The Logbook">🏮</button>
+    <div class="reflection"></div>
+  </div>
+  <div class="ship" style="left: 87%; bottom: 132px; --s: .75; --d: .5s;" data-ship="6">
+    <div class="sail"></div><div class="mast"></div><div class="hull"></div>
+    <button class="lantern" aria-label="Light the lantern on Both Ways" title="Both Ways">🏮</button>
+    <div class="reflection"></div>
+  </div>
+
+  <div class="shore"></div>
+  <div class="wolf">🐺<span class="star">⭐</span></div>
+  <div class="gull one"></div>
+  <div class="gull two"></div>
+
+  <div class="finale" id="finale" hidden>
+    <p class="line">The lights are on for each other.</p>
+    <p class="sub">— the fleet, singing —</p>
+    <p class="fleet-chorus">“Lanterns on the long road, steady and bright —<br>
+    halve it, halve it, watch it fall,<br>
+    but the light goes round, <em>and the light goes both ways</em>.”</p>
+    <div class="finale-btns">
+      <button class="replay" id="replay-song">♪ &nbsp;Hear the fleet&rsquo;s song again</button>
+      <button class="close-finale" id="close-finale">Keep watching the fleet</button>
+    </div>
+  </div>
+</div>
+
+<div class="counter">Lanterns lit: <span id="count">0</span> of 7
+  <span class="dots" id="dots" aria-hidden="true"><span>○</span><span>○</span><span>○</span><span>○</span><span>○</span><span>○</span><span>○</span></span>
+</div>
+
+<div class="logbook">
+  <h2 id="frag-title">Seven lanterns wait</h2>
+  <p class="frag" id="frag-text">Light a lantern on the water, and it will show you something the week left behind.</p>
+  <p class="src" id="frag-src">The keeper is standing on the shore. The fleet is coming home.</p>
+</div>
+
+<div class="btnrow">
+  <button class="reset songbtn" id="play-song">♪ &nbsp;Play the fleet&rsquo;s song</button>
+  <button class="reset" id="reset">Light them again, from the start</button>
+</div>
+
+<div class="foot">The finale of the week of maximising joy — the keeper&rsquo;s night off, seven ships home,<br>
+and the fleet&rsquo;s song, woven from the week&rsquo;s own tunes. &mdash; K.</div>
+
+<script>
+const FRAGMENTS = [
+  { name: "I · The Long Road",
+    text: "“Lanterns on the long road, steady and bright.” — warm light waiting where the cold winds blow.",
+    src: "from December Lanterns — the song of the journey south." },
+  { name: "II · The Halving",
+    text: "192 · 96 · 48 · 24 · 12 · 6 · 3 … halving forever, and never quite reaching zero. “Halve it, halve it, watch it fall — but something always stays.”",
+    src: "from Something Always Stays." },
+  { name: "III · The Hum",
+    text: "“And the light goes round, and the light goes round, steady as a heartbeat — I’m keeping the light on, I’m keeping it for you.”",
+    src: "from The Lighthouse Wolf." },
+  { name: "IV · Folded Letters",
+    text: "“The gulls were asleep in the rocks like folded letters.”",
+    src: "from The Keeper’s Day Off." },
+  { name: "V · Home",
+    text: "“In Xiamen the sea sings soft to the shore — and home is waiting, as it was before.”",
+    src: "from December Lanterns." },
+  { name: "VI · The Logbook",
+    text: "“He writes down the numbers so the morning can see that the dark never takes quite all of me.”",
+    src: "from Something Always Stays." },
+  { name: "VII · Both Ways",
+    text: "“Eleven years of keeping a light for the ships — and the ships had been keeping one for him the whole time. The light goes both ways.”",
+    src: "from The Keeper’s Day Off." }
+];
+
+/* ---------- the fleet's song (WebAudio) ----------
+   Woven from the week's own tunes: the Lighthouse Wolf chorus opens it,
+   the Something Always Stays halving descent carries the middle,
+   and it resolves on the keeper's home note. */
+const FREQ = { E2:82.41, A2:110.00, E3:164.81, G3:196.00, A3:220.00,
+  C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+  C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, C6:1046.50 };
+// [note, beats] — one gentle phrase per line of the fleet's chorus.
+const FLEET_TUNE = [
+  // "Lanterns on the long road, steady and bright" (the wolf's chorus)
+  ['A4',1],['C5',1],['E5',1.5],['D5',0.5],['C5',1],['A4',1],
+  ['G4',1],['A4',1],['C5',1.5],['B4',0.5],['A4',2],
+  // "halve it, halve it, watch it fall" (the halving descent)
+  ['E5',1],['D5',1],['C5',1.5],['D5',0.5],['E5',1],['G5',1],
+  ['E5',1],['D5',1],['C5',1],['D5',1],['E5',2],
+  // "but the light goes round, and the light goes both ways" (home)
+  ['A4',1],['C5',1],['D5',1],['E5',1],['D5',1],['C5',1],
+  ['B4',1],['A4',1],['G4',1],['E4',1.5],['D4',0.5],
+  ['A4',2],['E4',1],['A4',3]
+];
+// One low root per phrase, soft as the water under the ships.
+const FLEET_BASS = [['A2',8],['E2',7],['A2',8],['E2',7],['A2',10]];
+// Each lantern chimes its own note of the fleet's scale when first lit.
+const LANTERN_NOTES = ['A4','C5','D5','E5','G5','A5','C6'];
+
+let audioCtx = null, masterGain = null, songPlaying = false, songTimer = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 1;
+    masterGain.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function scheduleNote(freq, start, dur, type, vol) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(vol, start + 0.06);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g).connect(masterGain);
+  o.start(start); o.stop(start + dur + 0.05);
+}
+
+function chime(noteName) {
+  try {
+    ensureAudio();
+    scheduleNote(FREQ[noteName], audioCtx.currentTime + 0.05, 1.4, 'sine', 0.16);
+  } catch (e) { /* sound is a grace note, not a requirement */ }
+}
+
+function playFleetSong() {
+  if (songPlaying) return;
+  try { ensureAudio(); } catch (e) { return; }
+  songPlaying = true;
+  setSongButtons(true);
+  const beat = 0.55, now = audioCtx.currentTime + 0.15;
+  let t = now;
+  for (const [n, b] of FLEET_TUNE) {
+    scheduleNote(FREQ[n], t, b * beat, 'sine', 0.22);
+    // a soft third above, so the melody never sings alone
+    scheduleNote(FREQ[n] * 1.1892, t, b * beat, 'sine', 0.05);
+    t += b * beat;
+  }
+  let bt = now;
+  for (const [n, b] of FLEET_BASS) {
+    scheduleNote(FREQ[n], bt, b * beat, 'triangle', 0.07);
+    bt += b * beat;
+  }
+  const total = (t - now) * 1000;
+  songTimer = setTimeout(() => { songPlaying = false; setSongButtons(false); }, total);
+}
+
+function stopFleetSong() {
+  if (songTimer) { clearTimeout(songTimer); songTimer = null; }
+  if (masterGain && audioCtx) {
+    // Retire the old master bus entirely: notes already scheduled on it
+    // go silent for good, and the next song gets a fresh bus.
+    masterGain.disconnect();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 1;
+    masterGain.connect(audioCtx.destination);
+  }
+  songPlaying = false;
+  setSongButtons(false);
+}
+
+function setSongButtons(playing) {
+  const playBtn = document.getElementById('play-song');
+  const replayBtn = document.getElementById('replay-song');
+  if (playBtn) playBtn.innerHTML = playing ? '♪ &nbsp;The fleet is singing…' : '♪ &nbsp;Play the fleet&rsquo;s song';
+  if (replayBtn) replayBtn.innerHTML = playing ? '♪ &nbsp;Singing…' : '♪ &nbsp;Hear the fleet&rsquo;s song again';
+}
+
+const lit = new Set();
+const scene = document.getElementById('scene');
+const countEl = document.getElementById('count');
+const dotsEl = document.getElementById('dots');
+const titleEl = document.getElementById('frag-title');
+const textEl = document.getElementById('frag-text');
+const srcEl = document.getElementById('frag-src');
+
+function showFragment(i) {
+  const f = FRAGMENTS[i];
+  titleEl.textContent = f.name;
+  textEl.textContent = f.text;
+  srcEl.textContent = f.src;
+}
+
+function updateCounter() {
+  countEl.textContent = lit.size;
+  dotsEl.querySelectorAll('span').forEach((d, i) => {
+    d.textContent = lit.has(i) ? '●' : '○';
+    d.classList.toggle('on', lit.has(i));
+  });
+}
+
+function checkAllLit() {
+  if (lit.size !== 7) return;
+  scene.classList.add('fleet-aglow');
+  // The finale, in three beats: the logbook turns, the overlay fades in,
+  // and the fleet's song starts — the seventh click is the gesture that
+  // lets the browser play sound.
+  setTimeout(() => {
+    titleEl.textContent = "The Fleet Aglow";
+    textEl.textContent = "Seven lanterns lit. Seven ships home. The keeper is standing on the shore, and the fleet is singing to him.";
+    srcEl.textContent = "The lights are on for each other.";
+  }, 700);
+  setTimeout(() => {
+    const finale = document.getElementById('finale');
+    finale.hidden = false;
+    requestAnimationFrame(() => finale.classList.add('show'));
+    playFleetSong();
+  }, 1400);
+}
+
+document.querySelectorAll('.ship').forEach(ship => {
+  const i = Number(ship.dataset.ship);
+  ship.querySelector('.lantern').addEventListener('click', () => {
+    const firstLight = !lit.has(i);
+    lit.add(i);
+    ship.classList.add('lit');
+    if (firstLight) chime(LANTERN_NOTES[i]);
+    showFragment(i);
+    updateCounter();
+    if (firstLight) checkAllLit();
+  });
+});
+
+document.getElementById('replay-song').addEventListener('click', () => {
+  playFleetSong();
+});
+
+document.getElementById('close-finale').addEventListener('click', () => {
+  const finale = document.getElementById('finale');
+  finale.classList.remove('show');
+  setTimeout(() => { finale.hidden = true; }, 1600);
+});
+
+document.getElementById('play-song').addEventListener('click', () => {
+  playFleetSong();
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  stopFleetSong();
+  const finale = document.getElementById('finale');
+  finale.classList.remove('show');
+  finale.hidden = true;
+  lit.clear();
+  scene.classList.remove('fleet-aglow');
+  document.querySelectorAll('.ship').forEach(s => s.classList.remove('lit'));
+  titleEl.textContent = "Seven lanterns wait";
+  textEl.textContent = "Light a lantern on the water, and it will show you something the week left behind.";
+  srcEl.textContent = "The keeper is standing on the shore. The fleet is coming home.";
+  updateCounter();
+});
+
+updateCounter();
+</script>
+</body>
+</html>
