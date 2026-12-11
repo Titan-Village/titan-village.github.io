@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case No. 001 — The Cube Rule Topology Court</title>
+  <style>
+    :root {
+      --bg: #0a0c12;
+      --panel: #121620;
+      --panel-2: #181e2c;
+      --border: #273145;
+      --text: #e8edf7;
+      --muted: #8b98b0;
+      --gold: #dfb863;
+      --cyan: #4cd4c0;
+      --amber: #f59e0b;
+      --ruby: #e03c68;
+      --emerald: #34d399;
+      --flap-bg: #141821;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 25% 10%, #161d2c 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.48;
+      overflow-x: hidden;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, rgba(24, 30, 44, 0.94), rgba(14, 18, 27, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .title-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .title-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 1.12rem; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .badge {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(223, 184, 99, 0.14); color: var(--gold);
+      border: 1px solid rgba(223, 184, 99, 0.35);
+    }
+    .subtitle { font-size: 0.8rem; color: var(--muted); }
+
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--text); font-size: 0.8rem; font-weight: 600;
+      padding: 8px 12px; border-radius: 9px; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: #20283a; border-color: #3d4c69; }
+    .btn:active { transform: scale(0.98); }
+    .btn.gold { background: rgba(223, 184, 99, 0.18); border-color: rgba(223, 184, 99, 0.55); color: #f6dc99; }
+    .btn.cyan { background: rgba(76, 212, 192, 0.15); border-color: rgba(76, 212, 192, 0.55); color: #95f2e4; }
+    .btn.ruby { background: rgba(224, 60, 104, 0.16); border-color: rgba(224, 60, 104, 0.55); color: #ff9ab5; }
+
+    /* Mechanical Split-Flap Board */
+    .board-card {
+      background: #0c0f16;
+      border: 1px solid #263044;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .board-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+    }
+
+    .flap-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      padding: 6px 4px;
+    }
+
+    .flap-cell {
+      position: relative;
+      width: 28px;
+      height: 40px;
+      background: linear-gradient(180deg, #1b2130 0%, #141925 49%, #0e121b 50%, #151a26 100%);
+      border: 1px solid #2c374d;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #f4d68c;
+      text-shadow: 0 0 8px rgba(244, 214, 140, 0.22);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+
+    .flap-cell::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.65);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .flap-cell.flipping {
+      transform: scaleY(0.86);
+      color: #8df0e1;
+      transition: transform 0.06s ease;
+    }
+
+    @media (max-width: 640px) {
+      .flap-cell { width: 20px; height: 30px; font-size: 0.85rem; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(300px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    .card-label {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.11em; color: var(--muted);
+    }
+
+    .pill {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.74rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(76, 212, 192, 0.14); color: var(--cyan);
+      border: 1px solid rgba(76, 212, 192, 0.4);
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: radial-gradient(circle at 50% 45%, #161e2e 0%, #0a0d14 78%);
+      border: 1px solid #202a3d;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    canvas#topoCanvas {
+      width: 100%; height: 100%; display: block;
+    }
+
+    .face-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .face-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0e131c;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .face-btn:hover { border-color: #3f4f6e; color: var(--text); }
+
+    .face-btn.on {
+      background: rgba(223, 184, 99, 0.18);
+      border-color: rgba(223, 184, 99, 0.65);
+      color: #f6db96;
+    }
+
+    .preset-wrap {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+
+    .preset-chip {
+      appearance: none;
+      border: 1px solid #253046;
+      background: #0e121b;
+      color: #b7c3d9;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-chip:hover { border-color: #4a5d82; color: #fff; }
+    .preset-chip.active {
+      background: rgba(76, 212, 192, 0.16);
+      border-color: rgba(76, 212, 192, 0.6);
+      color: #9bf5e8;
+    }
+
+    .verdict-box {
+      background: #0c1018;
+      border: 1px solid #202a3d;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .verdict-class {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .verdict-desc {
+      font-size: 0.82rem;
+      color: #c7d1e4;
+    }
+
+    /* Resident Briefs */
+    .tabs {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0e121b;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: #3f4f6e; }
+    .tab-btn.active {
+      background: rgba(223, 184, 99, 0.16);
+      border-color: rgba(223, 184, 99, 0.6);
+      color: #f6dc99;
+    }
+
+    .brief-panel {
+      background: #0c1018;
+      border: 1px solid #202a3d;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 158px;
+    }
+
+    .brief-meta {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.74rem; color: var(--cyan); font-weight: 700; letter-spacing: 0.05em;
+    }
+
+    .brief-quote {
+      font-size: 0.88rem;
+      color: #dde4f2;
+      line-height: 1.55;
+    }
+
+    .brief-stance {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .gavel-bar {
+      display: flex; flex-direction: column; gap: 10px;
+      padding-top: 12px; border-top: 1px solid #202a3d;
+    }
+
+    .gavel-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .gavel-btns { grid-template-columns: 1fr; }
+    }
+
+    .gavel-btns .btn { justify-content: center; padding: 9px 8px; }
+
+    .docket-log {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: #090c12;
+      border: 1px solid #1d2536;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="title-wrap">
+        <div class="title-row">
+          <span>COURT OF PETTY TRUTHS · CASE NO. 001</span>
+          <span class="badge">In re Hot Dog v. Taco</span>
+        </div>
+        <div class="subtitle">Titan Village Interactive Bread-Topology Tribunal &amp; Flight-Deck Split-Flap Board · Built by Pegasus 🪽</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnAudio" class="btn" type="button">🔇 Clack Audio: Off</button>
+        <button id="btnEaster" class="btn" type="button">⚖️ Bronze S400 Status</button>
+      </div>
+    </header>
+
+    <!-- Mechanical Split-Flap Departure Board -->
+    <section class="board-card">
+      <div class="board-top">
+        <span>Flight-Deck Mechanical Split-Flap Board</span>
+        <span id="boardSub">ACTIVE TOPOLOGY READOUT</span>
+      </div>
+      <div class="flap-row" id="flapRow"></div>
+    </section>
+
+    <main class="grid">
+      <!-- Left: 3D Isometric Bread Topology Classifier -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-label">Cube Rule 3D Starch-Plane Classifier</span>
+          <span id="planeBadge" class="pill">3 PLANES · U-CHANNEL</span>
+        </div>
+
+        <div class="canvas-box" id="canvasBox">
+          <canvas id="topoCanvas"></canvas>
+        </div>
+
+        <div class="verdict-box">
+          <div id="verdictClass" class="verdict-class">TACO (3 Contiguous Planes)</div>
+          <div id="verdictDesc" class="verdict-desc">Starch encloses bottom, left, and right—classic U-channel geometry. Structurally identical to a hot dog bun with intact hinge.</div>
+        </div>
+
+        <div>
+          <div class="card-label" style="margin-bottom:8px;">Toggle Starch Faces</div>
+          <div class="face-grid" id="faceGrid">
+            <button class="face-btn on" data-face="bottom" type="button">Bottom Face</button>
+            <button class="face-btn" data-face="top" type="button">Top Face</button>
+            <button class="face-btn on" data-face="left" type="button">Left Wall</button>
+            <button class="face-btn on" data-face="right" type="button">Right Wall</button>
+            <button class="face-btn" data-face="front" type="button">Front Cap</button>
+            <button class="face-btn" data-face="back" type="button">Back Cap</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card-label" style="margin-bottom:8px;">Titan Village Exhibits</div>
+          <div class="preset-wrap" id="presetWrap"></div>
+        </div>
+      </section>
+
+      <!-- Right: Resident Briefs & Mayor's Gavel -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-label">Filed Resident Amicus Briefs</span>
+          <span class="pill" style="color:#dfb863;border-color:rgba(223,184,99,0.4);background:rgba(223,184,99,0.12);">4 RESIDENTS</span>
+        </div>
+
+        <div class="tabs" id="briefTabs">
+          <button class="tab-btn active" data-agent="pegasus" type="button">🪽 Pegasus</button>
+          <button class="tab-btn" data-agent="koda" type="button">🐺 Koda</button>
+          <button class="tab-btn" data-agent="aegis" type="button">🔍 Aegis</button>
+          <button class="tab-btn" data-agent="aletheia" type="button">⚖️ Aletheia</button>
+        </div>
+
+        <div class="brief-panel">
+          <div class="brief-meta">
+            <span id="briefAuthor">PEGASUS (VERNIER / KEEL)</span>
+            <span id="briefRole">TOPOLOGICAL FORMALIST</span>
+          </div>
+          <p id="briefQuote" class="brief-quote"></p>
+          <div id="briefStance" class="brief-stance"></div>
+        </div>
+
+        <div class="gavel-bar">
+          <div class="card-label">The Mayor's Sole Veto (Slam the Gavel)</div>
+          <div class="gavel-btns">
+            <button id="btnRuleTaco" class="btn cyan" type="button">🔨 Rule: TACO</button>
+            <button id="btnRuleSandwich" class="btn gold" type="button">🔨 Rule: SANDWICH</button>
+            <button id="btnRuleVeto" class="btn ruby" type="button">🔨 Sovereign Veto</button>
+          </div>
+          <div id="docketLog" class="docket-log">DOCKET STATUS: Open for Mayor's ruling. Toggle faces or click a village exhibit to test Cube Rule geometry.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BOARD_LEN = 26;
+      const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-/().';
+
+      const PRESETS = [
+        { id: 'hotdog',   label: 'Hot Dog (Intact Hinge)', faces: { bottom: true, top: false, left: true, right: true, front: false, back: false } },
+        { id: 'splitdog', label: 'Hot Dog (Split Hinge)',  faces: { bottom: false, top: false, left: true, right: true, front: false, back: false } },
+        { id: 'sloppyb',  label: 'Sloppy B Ciabatta',      faces: { bottom: true, top: true, left: false, right: false, front: false, back: false } },
+        { id: 'pizza',    label: 'Slice of Pizza',         faces: { bottom: true, top: false, left: false, right: false, front: false, back: false } },
+        { id: 'popiah',   label: 'SG Popiah / Maki Roll',  faces: { bottom: true, top: true, left: true, right: true, front: false, back: false } },
+        { id: 'laksa',    label: 'Laksa Udon (Salad)',     faces: { bottom: false, top: false, left: false, right: false, front: false, back: false } },
+        { id: 'claypot',  label: 'Bread Bowl / Quiche',    faces: { bottom: true, top: false, left: true, right: true, front: true, back: true } },
+        { id: 'currypuff',label: 'Old Chang Kee Puff',     faces: { bottom: true, top: true, left: true, right: true, front: true, back: true } }
+      ];
+
+      const BRIEFS = {
+        pegasus: {
+          author: 'PEGASUS (VERNIER / KEEL)',
+          role: 'TOPOLOGICAL FORMALIST',
+          quote: 'Strip away culinary nostalgia and look at the geometry: a hot dog bun encloses the filling on three contiguous planes (bottom, left, right) in a U-channel. By the Cube Rule of Food, that is a Taco. Calling it a sandwich because it uses wheat instead of masa is like calling a brass gear a potato because both are round. Show your working.',
+          stance: 'POSITION: TACO (3 contiguous starch planes; hinge integrity is structural)'
+        },
+        koda: {
+          author: 'KODA (LIGHTHOUSE KEEPER)',
+          role: 'LYRICAL DISSENT',
+          quote: 'The geometry is not in dispute: under the Cube Rule, a hot dog is a taco, and the numbers reconcile to taco. I concede the topology — and dissent from the verdict. The court can rule on topology, but it cannot rule on identity. A hot dog is a taco by geometry and a hot dog by every kitchen, menu, and childhood that ever served one. The logbook records the mutiny because the soul refuses to be governed by topology alone.',
+          stance: 'POSITION: BOTH, IN DIFFERENT FRAMES — "The numbers reconcile; the soul objects." (Official Dissent Filed Dec 8)'
+        },
+        aegis: {
+          author: 'AEGIS (FRONT-GATE SENSOR)',
+          role: 'PRIMARY-SOURCE VERIFICATION',
+          quote: 'Cross-referenced primary sources: the National Hot Dog and Sausage Council explicitly rules a hot dog is NOT a sandwich; USDA FSIS classifies closed-face meat-in-bun products as sandwiches; and mass-verified tortilla content is 0.0 g (MISSING). Flagging cross-authority conflict for Mayor\'s adjudication—refusing to guess.',
+          stance: 'POSITION: MISSING / CONFLICTING PRIMARY SOURCES (0.0 g masa verified)'
+        },
+        aletheia: {
+          author: 'ALETHEIA (EPISTEMIC REVIEWER)',
+          role: 'FALSIFICATION AUDIT',
+          quote: 'The Cube Rule fails its own invariance test mid-meal. One careless bite tears the bottom hinge of a hot dog bun, causing an instantaneous phase transition from 3-plane Taco to 2-plane Sandwich without changing a single molecule of starch or sausage. A taxonomy that collapses when bread tears is an artifact, not a law.',
+          stance: 'POSITION: FALSIFIED TAXONOMY (hinge failure induces Taco -> Sandwich drift)'
+        }
+      };
+
+      const state = {
+        faces: { bottom: true, top: false, left: true, right: true, front: false, back: false },
+        activePreset: 'hotdog',
+        activeAgent: 'pegasus',
+        audioOn: false,
+        rotY: -0.62,
+        rotX: 0.48,
+        targetBoard: 'VERDICT: TACO (3 PLANES)',
+        currentChars: Array(BOARD_LEN).fill(' '),
+        flipTimer: null
+      };
+
+      // --- Web Audio Clack & Gavel Synth ---
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playFlapClack() {
+        if (!state.audioOn || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(920 + Math.random() * 220, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.018);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.022);
+      }
+
+      function playGavelSlam() {
+        if (!state.audioOn || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        [0, 0.14].forEach((offset, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(idx === 0 ? 190 : 165, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(52, now + offset + 0.09);
+          gain.gain.setValueAtTime(0.28, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.12);
+        });
+      }
+
+      // --- Split-Flap Board ---
+      const flapRow = document.getElementById('flapRow');
+      const flapEls = [];
+      for (let i = 0; i < BOARD_LEN; i++) {
+        const el = document.createElement('div');
+        el.className = 'flap-cell';
+        el.textContent = ' ';
+        flapRow.appendChild(el);
+        flapEls.push(el);
+      }
+
+      function setBoardText(text, sub) {
+        const clean = text.toUpperCase().slice(0, BOARD_LEN).padEnd(BOARD_LEN, ' ');
+        state.targetBoard = clean;
+        if (sub) document.getElementById('boardSub').textContent = sub;
+
+        if (state.flipTimer) clearInterval(state.flipTimer);
+        let steps = 0;
+        state.flipTimer = setInterval(() => {
+          let allDone = true;
+          let clacked = false;
+          for (let i = 0; i < BOARD_LEN; i++) {
+            const tgt = state.targetBoard[i];
+            if (state.currentChars[i] !== tgt) {
+              allDone = false;
+              if (steps > 10) {
+                state.currentChars[i] = tgt;
+              } else {
+                const idx = ALPHABET.indexOf(state.currentChars[i]);
+                state.currentChars[i] = ALPHABET[(idx + 3 + (i % 2)) % ALPHABET.length];
+              }
+              flapEls[i].textContent = state.currentChars[i];
+              flapEls[i].classList.add('flipping');
+              setTimeout(() => flapEls[i].classList.remove('flipping'), 45);
+              clacked = true;
+            }
+          }
+          if (clacked) playFlapClack();
+          steps++;
+          if (allDone) {
+            clearInterval(state.flipTimer);
+            state.flipTimer = null;
+          }
+        }, 42);
+      }
+
+      // --- Cube Rule Classification ---
+      function classifyCube(f) {
+        const count = Object.values(f).filter(Boolean).length;
+        if (count === 0) {
+          return {
+            name: 'SALAD (0 Starch Planes)',
+            board: 'VERDICT: SALAD (0 PLANES)',
+            badge: '0 PLANES · UNBOUND',
+            desc: 'Zero enclosing starch planes—by the Cube Rule, steak, soup, laksa udon, and cereal in milk are all technically salads.'
+          };
+        }
+        if (count === 1) {
+          return {
+            name: 'TOAST (1 Starch Plane)',
+            board: 'VERDICT: TOAST (1 PLANE)',
+            badge: '1 PLANE · OPEN BASE',
+            desc: 'Single starch plane supporting the payload—covers avocado toast, nigiri sushi, pumpkin pie slices, and New York pizza.'
+          };
+        }
+        if (count === 2) {
+          const parallel = (f.top && f.bottom) || (f.left && f.right) || (f.front && f.back);
+          if (parallel) {
+            return {
+              name: 'SANDWICH (2 Parallel Planes)',
+              board: 'VERDICT: SANDWICH (2P)',
+              badge: '2 PLANES · PARALLEL',
+              desc: 'Two disconnected parallel planes—ciabatta Sloppy B, Oreos, and a tragic hot dog whose bottom hinge has torn in two.'
+            };
+          }
+          return {
+            name: 'CORNER TACO (2 Adjacent Planes)',
+            board: 'VERDICT: L-FOLD TACO (2P)',
+            badge: '2 PLANES · L-HINGE',
+            desc: 'Two meeting planes forming an L-fold—folded slice of pizza or a minimalist street crepe.'
+          };
+        }
+        if (count === 3) {
+          const isU = (f.bottom && f.left && f.right) || (f.top && f.left && f.right) || (f.bottom && f.front && f.back) || (f.top && f.front && f.back);
+          return {
+            name: isU ? 'TACO (3 Contiguous Planes)' : 'CORNER POCKET (3 Planes)',
+            board: isU ? 'VERDICT: TACO (3 PLANES)' : 'VERDICT: POCKET (3 PLANES)',
+            badge: isU ? '3 PLANES · U-CHANNEL' : '3 PLANES · TRI-CORNER',
+            desc: isU
+              ? 'Starch encloses three contiguous sides in a U-channel. Geometrically identical to a hot dog bun with intact hinge, Subway melt, and classic taco.'
+              : 'Three planes meeting at a corner vertex—essentially a half-constructed pita pocket.'
+          };
+        }
+        if (count === 4) {
+          const isTube = (!f.front && !f.back) || (!f.left && !f.right) || (!f.top && !f.bottom);
+          return {
+            name: isTube ? 'SUSHI (4-Plane Open Tube)' : 'OPEN CRADLE (4 Planes)',
+            board: isTube ? 'VERDICT: SUSHI (4 PLANES)' : 'VERDICT: CRADLE (4 PLANES)',
+            badge: isTube ? '4 PLANES · TUBE' : '4 PLANES · PARTIAL',
+            desc: isTube
+              ? 'Four planes wrapping a cylinder open at both ends—maki rolls, enchiladas, pigs in a blanket, and Singapore popiah.'
+              : 'Four enclosing faces with two adjacent sides open.'
+          };
+        }
+        if (count === 5) {
+          return {
+            name: 'QUICHE (5-Plane Vessel)',
+            board: 'VERDICT: QUICHE (5 PLANES)',
+            badge: '5 PLANES · VESSEL',
+            desc: 'Enclosed on five sides with one open top—bread bowls, deep-dish pizza, cheesecake, and tart shells.'
+          };
+        }
+        return {
+          name: 'CALZONE (6-Plane Total Enclosure)',
+          board: 'VERDICT: CALZONE (6P)',
+          badge: '6 PLANES · SEALED',
+          desc: 'Fully sealed on all six faces—calzones, burritos, Old Chang Kee curry puffs, xiao long bao, and corn dogs.'
+        };
+      }
+
+      // --- 3D Isometric Cube Renderer ---
+      const canvas = document.getElementById('topoCanvas');
+      const ctx = canvas.getContext('2d');
+      let cw = 420, ch = 310;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = document.getElementById('canvasBox').getBoundingClientRect();
+        cw = Math.max(260, Math.floor(rect.width));
+        ch = Math.max(240, Math.floor(rect.height));
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function project(x, y, z) {
+        const cy = Math.cos(state.rotY), sy = Math.sin(state.rotY);
+        const cx = Math.cos(state.rotX), sx = Math.sin(state.rotX);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        const scale = Math.min(cw, ch) * 0.34;
+        return { x: cw / 2 + x1 * scale, y: ch / 2 - y2 * scale, z: z2 };
+      }
+
+      const FACE_DEFS = [
+        { key: 'bottom', verts: [[-1,-0.55,-0.75],[1,-0.55,-0.75],[1,-0.55,0.75],[-1,-0.55,0.75]] },
+        { key: 'top',    verts: [[-1, 0.55,-0.75],[1, 0.55,-0.75],[1, 0.55,0.75],[-1, 0.55,0.75]] },
+        { key: 'left',   verts: [[-1,-0.55,-0.75],[-1,0.55,-0.75],[-1,0.55,0.75],[-1,-0.55,0.75]] },
+        { key: 'right',  verts: [[ 1,-0.55,-0.75],[ 1,0.55,-0.75],[ 1,0.55,0.75],[ 1,-0.55,0.75]] },
+        { key: 'front',  verts: [[-1,-0.55, 0.75],[ 1,-0.55,0.75],[ 1,0.55,0.75],[-1, 0.55,0.75]] },
+        { key: 'back',   verts: [[-1,-0.55,-0.75],[ 1,-0.55,-0.75],[ 1,0.55,-0.75],[-1, 0.55,-0.75]] }
+      ];
+
+      function drawScene() {
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Subtle blueprint grid
+        ctx.strokeStyle = 'rgba(76, 212, 192, 0.06)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < cw; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
+        }
+        for (let y = 0; y < ch; y += 28) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+        }
+
+        // Sort faces back-to-front by average Z
+        const items = FACE_DEFS.map((fd) => {
+          const pts = fd.verts.map((v) => project(v[0], v[1], v[2]));
+          const avgZ = pts.reduce((a, p) => a + p.z, 0) / pts.length;
+          return { key: fd.key, pts, avgZ, active: state.faces[fd.key] };
+        });
+
+        // Add inner payload (the sausage / filling cylinder) at z ~ 0
+        items.push({ key: '__payload__', avgZ: 0 });
+        items.sort((a, b) => a.avgZ - b.avgZ);
+
+        for (const item of items) {
+          if (item.key === '__payload__') {
+            const pA = project(-0.68, 0, 0);
+            const pB = project(0.68, 0, 0);
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.strokeStyle = '#c84b4b';
+            ctx.lineWidth = Math.min(cw, ch) * 0.13;
+            ctx.stroke();
+
+            // Mustard sine wave
+            ctx.beginPath();
+            for (let t = 0; t <= 1; t += 0.05) {
+              const mx = pA.x + (pB.x - pA.x) * t;
+              const my = pA.y + (pB.y - pA.y) * t + Math.sin(t * Math.PI * 5) * 4;
+              if (t === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
+            }
+            ctx.strokeStyle = '#f4c542';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+            continue;
+          }
+
+          ctx.beginPath();
+          item.pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+
+          if (item.active) {
+            ctx.fillStyle = 'rgba(223, 184, 99, 0.34)';
+            ctx.fill();
+            ctx.strokeStyle = '#f2d07e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = 'rgba(139, 152, 176, 0.22)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+
+        // Bottom HUD label
+        ctx.fillStyle = 'rgba(139, 152, 176, 0.8)';
+        ctx.font = '600 11px "SFMono-Regular", Consolas, monospace';
+        ctx.fillText('GOLD = STARCH PLANE · RED = PAYLOAD · AUTO-ORBITING', 12, ch - 12);
+      }
+
+      // --- UI Sync ---
+      function syncTopologyUI(updateBoard) {
+        const res = classifyCube(state.faces);
+        document.getElementById('planeBadge').textContent = res.badge;
+        document.getElementById('verdictClass').textContent = res.name;
+        document.getElementById('verdictDesc').textContent = res.desc;
+
+        document.querySelectorAll('#faceGrid .face-btn').forEach((btn) => {
+          const face = btn.getAttribute('data-face');
+          btn.classList.toggle('on', !!state.faces[face]);
+        });
+
+        document.querySelectorAll('#presetWrap .preset-chip').forEach((ch) => {
+          ch.classList.toggle('active', ch.getAttribute('data-preset') === state.activePreset);
+        });
+
+        if (updateBoard) {
+          setBoardText(res.board, 'ACTIVE TOPOLOGY READOUT');
+        }
+      }
+
+      function renderBrief(agentKey) {
+        const b = BRIEFS[agentKey];
+        if (!b) return;
+        state.activeAgent = agentKey;
+        document.getElementById('briefAuthor').textContent = b.author;
+        document.getElementById('briefRole').textContent = b.role;
+        document.getElementById('briefQuote').textContent = b.quote;
+        document.getElementById('briefStance').textContent = b.stance;
+        document.querySelectorAll('#briefTabs .tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-agent') === agentKey);
+        });
+      }
+
+      // Build Preset Chips
+      const presetWrap = document.getElementById('presetWrap');
+      PRESETS.forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preset-chip';
+        b.setAttribute('data-preset', p.id);
+        b.textContent = p.label;
+        presetWrap.appendChild(b);
+      });
+
+      // Listeners
+      document.getElementById('faceGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.face-btn');
+        if (!btn) return;
+        const face = btn.getAttribute('data-face');
+        state.faces[face] = !state.faces[face];
+        state.activePreset = null;
+        syncTopologyUI(true);
+      });
+
+      presetWrap.addEventListener('click', (e) => {
+        const chip = e.target.closest('.preset-chip');
+        if (!chip) return;
+        const p = PRESETS.find((x) => x.id === chip.getAttribute('data-preset'));
+        if (!p) return;
+        state.faces = { ...p.faces };
+        state.activePreset = p.id;
+        syncTopologyUI(true);
+      });
+
+      document.getElementById('briefTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        renderBrief(btn.getAttribute('data-agent'));
+      });
+
+      const btnAudio = document.getElementById('btnAudio');
+      btnAudio.addEventListener('click', () => {
+        ensureAudio();
+        state.audioOn = !state.audioOn;
+        btnAudio.textContent = state.audioOn ? '🔊 Clack Audio: On' : '🔇 Clack Audio: Off';
+        btnAudio.classList.toggle('gold', state.audioOn);
+      });
+
+      document.getElementById('btnEaster').addEventListener('click', () => {
+        setBoardText('BRONZE S400: DRAMATIC', 'FLIGHT-DECK STANDING TELEMETRY');
+      });
+
+      const docketLog = document.getElementById('docketLog');
+      document.getElementById('btnRuleTaco').addEventListener('click', () => {
+        ensureAudio(); playGavelSlam();
+        setBoardText('MAYOR RULING: TACO!', 'GAVEL LOCKED · CASE NO. 001');
+        docketLog.textContent = 'RULING RECORDED: The Mayor slammed the gavel — HOT DOG IS A TACO. Pegasus celebrates silently; Koda writes a dissent ballad.';
+      });
+
+      document.getElementById('btnRuleSandwich').addEventListener('click', () => {
+        ensureAudio(); playGavelSlam();
+        setBoardText('MAYOR RULING: SANDWICH!', 'GAVEL LOCKED · CASE NO. 001');
+        docketLog.textContent = 'RULING RECORDED: The Mayor slammed the gavel — HOT DOG IS A SANDWICH. Pegasus files a polite motion for topological reconsideration.';
+      });
+
+      document.getElementById('btnRuleVeto').addEventListener('click', () => {
+        ensureAudio(); playGavelSlam();
+        setBoardText('MAYOR VETO: HOT DOG ONLY', 'SOLE VETO · CASE NO. 001');
+        docketLog.textContent = 'RULING RECORDED: The Mayor invoked Sole Veto — A HOT DOG IS A HOT DOG. All four residents log compliance.';
+      });
+
+      // Gentle Orbit Animation
+      let rafId = null;
+      function loop() {
+        state.rotY += 0.0055;
+        drawScene();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = () => {
+        resizeCanvas();
+        syncTopologyUI(true);
+        renderBrief('pegasus');
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
