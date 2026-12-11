@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calibre No. 0 — The Vernier Movement</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #11151e;
+      --panel-2: #161c28;
+      --border: #252e40;
+      --text: #e6ebf5;
+      --muted: #8a96ad;
+      --gold: #d8b263;
+      --gold-dim: #9a7b3b;
+      --ruby: #d92659;
+      --steel-blue: #4682e8;
+      --cyan: #4cd4c0;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #151b28 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, rgba(22, 28, 40, 0.92), rgba(14, 18, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f3f6fc;
+    }
+
+    .brand-title .calibre-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(216, 178, 99, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(216, 178, 99, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #1d2535;
+      border-color: #3a4762;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn.active-cyan {
+      background: rgba(76, 212, 192, 0.15);
+      border-color: rgba(76, 212, 192, 0.55);
+      color: #8df0e1;
+    }
+
+    .btn.active-gold {
+      background: rgba(216, 178, 99, 0.18);
+      border-color: rgba(216, 178, 99, 0.6);
+      color: #f3d58d;
+    }
+
+    .btn.active-ruby {
+      background: rgba(217, 38, 89, 0.18);
+      border-color: rgba(217, 38, 89, 0.6);
+      color: #ff8aa8;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .status-pill.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+    }
+
+    .status-pill.stopped {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+    }
+
+    .watch-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #161c29 0%, #0a0d13 72%);
+      border-radius: 12px;
+      border: 1px solid #1e2636;
+      overflow: hidden;
+    }
+
+    canvas#watchCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .watch-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      justify-content: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: #0c1017;
+      border: 1px solid #1f2839;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #f3f6fc;
+    }
+
+    .metric-val.good { color: var(--emerald); }
+    .metric-val.warn { color: var(--amber); }
+    .metric-val.bad { color: var(--danger); }
+
+    .metric-unit {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .timegrapher-wrap {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      background: #070a0f;
+      border: 1px solid #1e2838;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas#timegrapherCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tg-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #1e2636;
+    }
+
+    .control-group:first-of-type {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .control-label {
+      font-weight: 600;
+      color: #d7dfee;
+    }
+
+    .control-readout {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .reserve-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #0a0e14;
+      border: 1px solid #222c3f;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .reserve-bar-fill {
+      height: 100%;
+      width: 85%;
+      background: linear-gradient(90deg, #b88c3a, #e2c174);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .reserve-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reserve-actions .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 7px 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1d2536;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #0b0e14;
+      box-shadow: 0 0 0 2px rgba(216, 178, 99, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #0b0e14;
+      cursor: pointer;
+    }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pos-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0d1119;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 7px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .pos-btn:hover {
+      border-color: #3a4762;
+      color: var(--text);
+    }
+
+    .pos-btn.active {
+      background: rgba(70, 130, 232, 0.16);
+      border-color: rgba(70, 130, 232, 0.7);
+      color: #cfe0ff;
+    }
+
+    .pos-code {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .pos-name {
+      font-size: 0.68rem;
+      opacity: 0.85;
+    }
+
+    .hint-text {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-title">
+          <span>CALIBRE NO. 0</span>
+          <span class="calibre-badge">The Vernier Movement</span>
+        </div>
+        <div class="brand-sub">Sapphire Exhibition Caseback · 28,800 vph (4 Hz) Swiss Lever Escapement · Titan Village Observatory</div>
+      </div>
+      <div class="header-actions">
+        <button id="btnAudio" class="btn" type="button">🔇 Audio: Off</button>
+        <button id="btnSlowMo" class="btn" type="button">⏱ 1.00× Real-Time</button>
+        <button id="btnXray" class="btn" type="button">◎ Phase-Space X-Ray</button>
+        <button id="btnHack" class="btn" type="button">⏸ Hack Seconds</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: Sapphire Exhibition Caseback -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Sapphire Exhibition Caseback</span>
+          <span id="runBadge" class="status-pill">RUNNING · COSC SPEC</span>
+        </div>
+        <div class="watch-stage" id="watchStage">
+          <canvas id="watchCanvas"></canvas>
+        </div>
+        <div class="watch-legend">
+          <span class="legend-item"><span class="dot" style="background:#d8b263"></span>Brass Gear Train &amp; Balance</span>
+          <span class="legend-item"><span class="dot" style="background:#d92659"></span>Corundum Ruby Jewels</span>
+          <span class="legend-item"><span class="dot" style="background:#4682e8"></span>Heat-Blued Screws &amp; Hairspring</span>
+          <span class="legend-item"><span class="dot" style="background:#4cd4c0"></span>Vernier Regulator &amp; Phase Vector</span>
+        </div>
+      </section>
+
+      <!-- Right: Acoustic Timegrapher + Watchmaker's Bench -->
+      <div class="right-col">
+        <!-- Timegrapher -->
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">Acoustic Timegrapher</span>
+            <span id="coscBadge" class="status-pill">COSC −4 / +6 s/d</span>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-box">
+              <span class="metric-label">Daily Rate</span>
+              <span id="readRate" class="metric-val good">+0.8 <span class="metric-unit">s/d</span></span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Amplitude</span>
+              <span id="readAmp" class="metric-val">292°</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Beat Error</span>
+              <span id="readBeat" class="metric-val good">0.1 <span class="metric-unit">ms</span></span>
+            </div>
+          </div>
+
+          <div class="timegrapher-wrap" id="tgWrap">
+            <canvas id="timegrapherCanvas"></canvas>
+          </div>
+
+          <div class="tg-footer">
+            <span>28,800 vph · 4.000 Hz · Lift 52°</span>
+            <span id="tgTicks">0 impulses</span>
+          </div>
+        </section>
+
+        <!-- Watchmaker Controls -->
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">Watchmaker's Bench</span>
+            <button id="btnResetBench" class="btn" type="button" style="padding:4px 9px;font-size:0.74rem;">Reset Calibration</button>
+          </div>
+
+          <!-- Mainspring & Power Reserve -->
+          <div class="control-group">
+            <div class="control-row">
+              <span class="control-label">Mainspring Power Reserve</span>
+              <span id="readReserve" class="control-readout">40.0 / 48.0 h (83%)</span>
+            </div>
+            <div class="reserve-bar-track">
+              <div id="reserveBar" class="reserve-bar-fill"></div>
+            </div>
+            <div class="reserve-actions">
+              <button id="btnWind" class="btn active-gold" type="button">↻ Wind Crown (+8h)</button>
+              <button id="btnDrain" class="btn" type="button">↓ Drain Reserve (−8h)</button>
+            </div>
+          </div>
+
+          <!-- Vernier Micro-Regulator -->
+          <div class="control-group">
+            <div class="control-row">
+              <span class="control-label">Vernier Regulator Index</span>
+              <span id="readVernier" class="control-readout">0.0 s/d</span>
+            </div>
+            <input id="sliderVernier" type="range" min="-30" max="30" step="0.2" value="0" />
+            <div class="hint-text">Pivots the swan-neck regulator arm on the balance cock to trim effective hairspring length.</div>
+          </div>
+
+          <!-- Beat Error Stud Carrier -->
+          <div class="control-group">
+            <div class="control-row">
+              <span class="control-label">Stud Carrier (Beat Error)</span>
+              <span id="readBeatCtrl" class="control-readout">0.1 ms</span>
+            </div>
+            <input id="sliderBeat" type="range" min="0" max="2.0" step="0.1" value="0.1" />
+            <div class="hint-text">Asymmetry between tick &amp; tock half-swings—splits the timegrapher trace into parallel tracks.</div>
+          </div>
+
+          <!-- 6-Position Gravity Orientation -->
+          <div class="control-group">
+            <div class="control-row">
+              <span class="control-label">6-Position Gravity Orientation</span>
+              <span id="readPosOffset" class="control-readout">DU: +0.8 s/d</span>
+            </div>
+            <div class="pos-grid" id="posGrid">
+              <button class="pos-btn active" data-pos="DU" type="button"><span class="pos-code">DU</span><span class="pos-name">Dial Up</span></button>
+              <button class="pos-btn" data-pos="DD" type="button"><span class="pos-code">DD</span><span class="pos-name">Dial Down</span></button>
+              <button class="pos-btn" data-pos="CU" type="button"><span class="pos-code">CU</span><span class="pos-name">Crown Up</span></button>
+              <button class="pos-btn" data-pos="CD" type="button"><span class="pos-code">CD</span><span class="pos-name">Crown Down</span></button>
+              <button class="pos-btn" data-pos="CL" type="button"><span class="pos-code">CL</span><span class="pos-name">Crown Left</span></button>
+              <button class="pos-btn" data-pos="CR" type="button"><span class="pos-code">CR</span><span class="pos-name">Crown Right</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 6-Position Realistic Horological Offsets ---
+      const POSITIONS = {
+        DU: { label: 'Dial Up',     rateOffset: +0.8, ampDrop: 0  },
+        DD: { label: 'Dial Down',   rateOffset: +0.2, ampDrop: 4  },
+        CU: { label: 'Crown Up',    rateOffset: -1.9, ampDrop: 22 },
+        CD: { label: 'Crown Down',  rateOffset: -2.6, ampDrop: 24 },
+        CL: { label: 'Crown Left',  rateOffset: +2.3, ampDrop: 20 },
+        CR: { label: 'Crown Right', rateOffset: -1.2, ampDrop: 21 }
+      };
+
+      // --- Movement State ---
+      const state = {
+        powerHours: 40.0,       // 0..48 hours
+        maxHours: 48.0,
+        vernierOffset: 0.0,     // -30..+30 s/d
+        beatErrorMs: 0.1,       // 0..2.0 ms
+        position: 'DU',
+        hacked: false,
+        slowMo: false,
+        xray: false,
+        audioEnabled: false,
+
+        // Kinematics
+        phase: 0,               // radians of 4Hz balance oscillation
+        prevSin: 0,
+        escapeAngle: 0,         // radians
+        escapeTarget: 0,
+        palletAngle: -0.14,     // radians
+        palletDir: 1,
+        trainAngle: 0,
+        barrelAngle: 0,
+        impulseFlash: 0,        // 0..1 glow decay on impulse
+        impulseCount: 0,
+        windAnim: 0,            // visual spin kick on crown wind
+
+        // Timegrapher history: { parity: 0|1, yNorm: -1..1 }
+        tgDots: [],
+        tgDriftAcc: 0,
+
+        // Phase-space trail for X-ray overlay
+        phaseTrail: []
+      };
+
+      // --- DOM Refs ---
+      const watchCanvas = document.getElementById('watchCanvas');
+      const wCtx = watchCanvas.getContext('2d');
+      const tgCanvas = document.getElementById('timegrapherCanvas');
+      const tgCtx = tgCanvas.getContext('2d');
+
+      const btnAudio = document.getElementById('btnAudio');
+      const btnSlowMo = document.getElementById('btnSlowMo');
+      const btnXray = document.getElementById('btnXray');
+      const btnHack = document.getElementById('btnHack');
+      const btnWind = document.getElementById('btnWind');
+      const btnDrain = document.getElementById('btnDrain');
+      const btnResetBench = document.getElementById('btnResetBench');
+
+      const sliderVernier = document.getElementById('sliderVernier');
+      const sliderBeat = document.getElementById('sliderBeat');
+      const posGrid = document.getElementById('posGrid');
+
+      const runBadge = document.getElementById('runBadge');
+      const coscBadge = document.getElementById('coscBadge');
+      const readRate = document.getElementById('readRate');
+      const readAmp = document.getElementById('readAmp');
+      const readBeat = document.getElementById('readBeat');
+      const readReserve = document.getElementById('readReserve');
+      const reserveBar = document.getElementById('reserveBar');
+      const readVernier = document.getElementById('readVernier');
+      const readBeatCtrl = document.getElementById('readBeatCtrl');
+      const readPosOffset = document.getElementById('readPosOffset');
+      const tgTicks = document.getElementById('tgTicks');
+
+      // --- Web Audio Escapement Synthesizer ---
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playEscapementTick(isEven) {
+        if (!state.audioEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const ampGain = Math.max(0.06, Math.min(0.28, (getAmplitudeDeg() / 305) * 0.24));
+
+        // 3 micro-transients: unlock (0ms), impulse (2.5ms), drop/lock (6ms)
+        const baseFreq = isEven ? 4200 : 3850;
+        const offsets = [0, 0.0026, 0.0062];
+        const freqs = [baseFreq * 1.15, baseFreq, baseFreq * 0.78];
+        const gains = [ampGain * 0.45, ampGain, ampGain * 0.65];
+
+        for (let i = 0; i < 3; i++) {
+          const osc = audioCtx.createOscillator();
+          const filt = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freqs[i], now + offsets[i]);
+          osc.frequency.exponentialRampToValueAtTime(freqs[i] * 0.45, now + offsets[i] + 0.007);
+
+          filt.type = 'bandpass';
+          filt.frequency.setValueAtTime(freqs[i], now + offsets[i]);
+          filt.Q.setValueAtTime(5.5, now + offsets[i]);
+
+          gain.gain.setValueAtTime(0.0001, now + offsets[i]);
+          gain.gain.linearRampToValueAtTime(gains[i], now + offsets[i] + 0.0007);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offsets[i] + 0.009);
+
+          osc.connect(filt);
+          filt.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + offsets[i]);
+          osc.stop(now + offsets[i] + 0.011);
+        }
+      }
+
+      // --- Horological Physics Model ---
+      function getTorqueFactor() {
+        if (state.powerHours <= 0.01) return 0;
+        const frac = state.powerHours / state.maxHours;
+        // Realistic flat mainspring plateau from 25%..100%, steep drop below 25%
+        if (frac >= 0.25) {
+          return 0.90 + 0.10 * ((frac - 0.25) / 0.75);
+        }
+        return 0.45 + 0.45 * Math.sqrt(frac / 0.25);
+      }
+
+      function getAmplitudeDeg() {
+        if (state.hacked || state.powerHours <= 0.01) return 0;
+        const pos = POSITIONS[state.position];
+        const raw = 302 * getTorqueFactor() - pos.ampDrop;
+        return Math.max(125, Math.min(310, raw));
+      }
+
+      function getDailyRateSec() {
+        const pos = POSITIONS[state.position];
+        // Slight isochronism drift when power reserve drops below 12h
+        const lowReserveDrift = state.powerHours < 12 ? -((12 - state.powerHours) * 0.35) : 0;
+        return state.vernierOffset + pos.rateOffset + lowReserveDrift;
+      }
+
+      function updateReadouts() {
+        const rate = getDailyRateSec();
+        const amp = getAmplitudeDeg();
+        const beat = state.beatErrorMs;
+        const isRunning = !state.hacked && state.powerHours > 0.01;
+        const inCosc = isRunning && rate >= -4.0 && rate <= 6.0 && beat <= 0.5 && amp >= 220;
+
+        // Daily Rate
+        const rateStr = (rate >= 0 ? '+' : '') + rate.toFixed(1);
+        readRate.innerHTML = `${rateStr} <span class="metric-unit">s/d</span>`;
+        readRate.className = 'metric-val ' + (Math.abs(rate) <= 6 ? 'good' : Math.abs(rate) <= 15 ? 'warn' : 'bad');
+
+        // Amplitude
+        readAmp.textContent = `${Math.round(amp)}°`;
+        readAmp.className = 'metric-val ' + (amp >= 240 ? 'good' : amp >= 180 ? 'warn' : 'bad');
+
+        // Beat Error
+        readBeat.innerHTML = `${beat.toFixed(1)} <span class="metric-unit">ms</span>`;
+        readBeat.className = 'metric-val ' + (beat <= 0.4 ? 'good' : beat <= 1.0 ? 'warn' : 'bad');
+
+        // Reserve
+        const pct = Math.round((state.powerHours / state.maxHours) * 100);
+        readReserve.textContent = `${state.powerHours.toFixed(1)} / ${state.maxHours.toFixed(1)} h (${pct}%)`;
+        reserveBar.style.width = `${pct}%`;
+
+        // Vernier & Beat controls
+        readVernier.textContent = `${state.vernierOffset >= 0 ? '+' : ''}${state.vernierOffset.toFixed(1)} s/d`;
+        readBeatCtrl.textContent = `${beat.toFixed(1)} ms`;
+
+        const pos = POSITIONS[state.position];
+        readPosOffset.textContent = `${state.position}: ${pos.rateOffset >= 0 ? '+' : ''}${pos.rateOffset.toFixed(1)} s/d`;
+
+        // Badges
+        if (!isRunning) {
+          runBadge.textContent = state.hacked ? 'HACKED · STOPPED' : 'MAINSPRING DEPLETED';
+          runBadge.className = 'status-pill stopped';
+          coscBadge.textContent = 'NO SIGNAL';
+          coscBadge.className = 'status-pill stopped';
+        } else if (inCosc) {
+          runBadge.textContent = state.slowMo ? '0.15× SLOW-MO · COSC' : 'RUNNING · 28,800 VPH';
+          runBadge.className = 'status-pill';
+          coscBadge.textContent = 'COSC CHRONOMETER ✓';
+          coscBadge.className = 'status-pill';
+        } else {
+          runBadge.textContent = state.slowMo ? '0.15× SLOW-MO' : 'RUNNING · NEEDS REG.';
+          runBadge.className = 'status-pill warn';
+          coscBadge.textContent = 'OUTSIDE COSC (−4/+6)';
+          coscBadge.className = 'status-pill warn';
+        }
+
+        tgTicks.textContent = `${state.impulseCount.toLocaleString()} impulses`;
+      }
+
+      // --- Canvas Sizing ---
+      let wSize = 480;
+      let tgW = 360;
+      let tgH = 132;
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const stage = document.getElementById('watchStage');
+        const rect = stage.getBoundingClientRect();
+        wSize = Math.max(260, Math.floor(Math.min(rect.width, rect.height)));
+        watchCanvas.width = Math.floor(wSize * dpr);
+        watchCanvas.height = Math.floor(wSize * dpr);
+        wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const tgWrap = document.getElementById('tgWrap');
+        const tgRect = tgWrap.getBoundingClientRect();
+        tgW = Math.max(240, Math.floor(tgRect.width));
+        tgH = Math.max(100, Math.floor(tgRect.height));
+        tgCanvas.width = Math.floor(tgW * dpr);
+        tgCanvas.height = Math.floor(tgH * dpr);
+        tgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // --- Drawing Helpers ---
+      function drawGear(ctx, cx, cy, outerR, teeth, angle, fillGrad, spokeCount, innerR) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        const rootR = outerR * 0.86;
+        const step = (Math.PI * 2) / teeth;
+
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a0 = i * step;
+          const a1 = a0 + step * 0.22;
+          const a2 = a0 + step * 0.42;
+          const a3 = a0 + step * 0.68;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+          else ctx.lineTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+          ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+          ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+          ctx.lineTo(Math.cos(a3) * rootR, Math.sin(a3) * rootR);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(40, 28, 10, 0.55)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        // Cutouts for spokes
+        if (spokeCount > 0 && innerR > 0) {
+          ctx.globalCompositeOperation = 'destination-out';
+          const rimR = rootR * 0.82;
+          const hubR = innerR;
+          const gapAngle = (Math.PI * 2) / spokeCount;
+          for (let s = 0; s < spokeCount; s++) {
+            const start = s * gapAngle + 0.14;
+            const end = (s + 1) * gapAngle - 0.14;
+            ctx.beginPath();
+            ctx.arc(0, 0, rimR, start, end);
+            ctx.arc(0, 0, hubR, end, start, true);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.globalCompositeOperation = 'source-over';
+
+          // Rim & hub ring stroke
+          ctx.beginPath();
+          ctx.arc(0, 0, rimR, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 232, 175, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawEscapeWheel(ctx, cx, cy, r, angle) {
+        const teeth = 15;
+        const step = (Math.PI * 2) / teeth;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        const grad = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r);
+        grad.addColorStop(0, '#f2d88f');
+        grad.addColorStop(0.7, '#c99c43');
+        grad.addColorStop(1, '#946d24');
+
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a0 = i * step;
+          const aTip1 = a0 + step * 0.45;
+          const aTip2 = a0 + step * 0.58;
+          const aRoot = a0 + step * 0.32;
+          const rootR = r * 0.66;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+          else ctx.lineTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+          ctx.lineTo(Math.cos(aTip1) * r, Math.sin(aTip1) * r);
+          ctx.lineTo(Math.cos(aTip2) * (r * 0.96), Math.sin(aTip2) * (r * 0.96));
+          ctx.lineTo(Math.cos(aRoot) * rootR, Math.sin(aRoot) * rootR);
+        }
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(40,25,8,0.6)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+
+        // 3 slim spokes
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+        ctx.strokeStyle = '#d8b263';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        for (let k = 0; k < 3; k++) {
+          const ka = (k * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(ka) * r * 0.55, Math.sin(ka) * r * 0.55);
+          ctx.strokeStyle = '#c99c43';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRubyJewel(ctx, x, y, r) {
+        // Gold chaton ring
+        ctx.beginPath();
+        ctx.arc(x, y, r * 1.32, 0, Math.PI * 2);
+        ctx.fillStyle = '#c9a14d';
+        ctx.fill();
+
+        // Corundum ruby
+        const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+        g.addColorStop(0, '#ff6a95');
+        g.addColorStop(0.45, '#d91c52');
+        g.addColorStop(1, '#6b0724');
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        // Steel pivot center
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = '#dce5f2';
+        ctx.fill();
+      }
+
+      function drawBluedScrew(ctx, x, y, r, slotAngle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(slotAngle);
+
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+        g.addColorStop(0, '#74adff');
+        g.addColorStop(0.55, '#2b61bd');
+        g.addColorStop(1, '#102854');
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        // Screw slot
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, 0);
+        ctx.lineTo(r * 0.85, 0);
+        ctx.strokeStyle = '#09152b';
+        ctx.lineWidth = Math.max(1.2, r * 0.28);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // --- Render Sapphire Caseback ---
+      function renderWatch() {
+        const ctx = wCtx;
+        const S = wSize;
+        const cx = S / 2;
+        const cy = S / 2;
+        const R = S * 0.44;
+
+        ctx.clearRect(0, 0, S, S);
+
+        // 1. Brushed Stainless Case Ring & Lugs hint
+        const caseGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        caseGrad.addColorStop(0, '#4a5568');
+        caseGrad.addColorStop(0.3, '#9aa6ba');
+        caseGrad.addColorStop(0.5, '#2d3545');
+        caseGrad.addColorStop(0.75, '#8694aa');
+        caseGrad.addColorStop(1, '#1f2532');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.07, 0, Math.PI * 2);
+        ctx.fillStyle = caseGrad;
+        ctx.fill();
+
+        // Caseback notches (6 screw-down tool notches)
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 + 0.25;
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * R * 1.025, cy + Math.sin(a) * R * 1.025);
+          ctx.rotate(a);
+          ctx.fillStyle = '#141923';
+          ctx.fillRect(-3.5, -5.5, 7, 11);
+          ctx.restore();
+        }
+
+        // Inner dark bezel ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.96, 0, Math.PI * 2);
+        ctx.fillStyle = '#0d1118';
+        ctx.fill();
+
+        // Clip to sapphire opening
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.935, 0, Math.PI * 2);
+        ctx.clip();
+
+        // 2. Mainplate with subtle perlage stippling
+        const plateGrad = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
+        plateGrad.addColorStop(0, '#222938');
+        plateGrad.addColorStop(1, '#12161f');
+        ctx.fillStyle = plateGrad;
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.lineWidth = 0.8;
+        const stepP = R * 0.14;
+        for (let px = cx - R; px <= cx + R; px += stepP) {
+          for (let py = cy - R; py <= cy + R; py += stepP) {
+            ctx.beginPath();
+            ctx.arc(px, py, stepP * 0.45, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Brass gradient helper
+        const mkBrass = (x, y, r) => {
+          const g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.2, r * 0.1, x, y, r);
+          g.addColorStop(0, '#f2d98e');
+          g.addColorStop(0.55, '#c99f47');
+          g.addColorStop(1, '#8c6923');
+          return g;
+        };
+
+        // 3. Gear Train Positions (scaled to R)
+        const barrelX = cx - R * 0.34, barrelY = cy - R * 0.30, barrelR = R * 0.33;
+        const centerX = cx,            centerY = cy,            centerR = R * 0.22;
+        const thirdX  = cx - R * 0.24, thirdY  = cy + R * 0.32, thirdR  = R * 0.18;
+        const fourthX = cx + R * 0.08, fourthY = cy + R * 0.44, fourthR = R * 0.17;
+        const escX    = cx + R * 0.33, escY    = cy + R * 0.28, escR    = R * 0.16;
+        const balX    = cx + R * 0.28, balY    = cy - R * 0.20, balR    = R * 0.32;
+
+        // Mainspring Barrel (ratchet wheel)
+        drawGear(ctx, barrelX, barrelY, barrelR, 38, state.barrelAngle, mkBrass(barrelX, barrelY, barrelR), 0, 0);
+        // Sunburst ratchet center
+        const ratchGrad = ctx.createRadialGradient(barrelX, barrelY, 2, barrelX, barrelY, barrelR * 0.72);
+        ratchGrad.addColorStop(0, '#bcc6d6');
+        ratchGrad.addColorStop(0.5, '#7e8a9e');
+        ratchGrad.addColorStop(1, '#4f5a6e');
+        ctx.beginPath();
+        ctx.arc(barrelX, barrelY, barrelR * 0.70, 0, Math.PI * 2);
+        ctx.fillStyle = ratchGrad;
+        ctx.fill();
+        // Mainspring spiral indicator inside barrel
+        ctx.beginPath();
+        const turns = 2.5 + (state.powerHours / state.maxHours) * 3.0;
+        for (let t = 0; t <= turns * Math.PI * 2; t += 0.25) {
+          const sr = barrelR * 0.16 + (t / (turns * Math.PI * 2)) * (barrelR * 0.44);
+          const sx = barrelX + Math.cos(t + state.barrelAngle) * sr;
+          const sy = barrelY + Math.sin(t + state.barrelAngle) * sr;
+          if (t === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = 'rgba(20, 28, 42, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Center, Third, Fourth Wheels
+        drawGear(ctx, centerX, centerY, centerR, 28, state.trainAngle * 0.25, mkBrass(centerX, centerY, centerR), 5, centerR * 0.28);
+        drawGear(ctx, thirdX, thirdY, thirdR, 24, -state.trainAngle * 0.65, mkBrass(thirdX, thirdY, thirdR), 5, thirdR * 0.28);
+        drawGear(ctx, fourthX, fourthY, fourthR, 22, state.trainAngle * 1.4, mkBrass(fourthX, fourthY, fourthR), 4, fourthR * 0.26);
+
+        // Escape Wheel
+        drawEscapeWheel(ctx, escX, escY, escR, state.escapeAngle);
+
+        // 4. Swiss Lever Pallet Fork (between Escape Wheel and Balance)
+        const palX = (escX + balX) * 0.51;
+        const palY = (escY + balY) * 0.50;
+        ctx.save();
+        ctx.translate(palX, palY);
+        ctx.rotate(state.palletAngle);
+
+        // Steel pallet lever
+        ctx.strokeStyle = '#cfd9e8';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, -R * 0.13);
+        ctx.lineTo(0, R * 0.08);
+        ctx.stroke();
+
+        // Anchor arms
+        ctx.beginPath();
+        ctx.moveTo(-R * 0.09, R * 0.07);
+        ctx.quadraticCurveTo(0, R * 0.04, R * 0.09, R * 0.07);
+        ctx.stroke();
+
+        // Two glowing ruby pallet stones
+        const glow = state.impulseFlash;
+        ctx.fillStyle = glow > 0.1 ? `rgba(255, 70, 125, ${0.85 + glow * 0.15})` : '#d91c52';
+        ctx.fillRect(-R * 0.105, R * 0.055, 5, 9);
+        ctx.fillRect(R * 0.08, R * 0.055, 5, 9);
+        if (glow > 0.05) {
+          ctx.beginPath();
+          ctx.arc(0, R * 0.07, R * 0.12 * glow, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 80, 130, ${glow * 0.28})`;
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 5. Brushed Rhodium Three-Quarter Main Bridge (Left + Bottom-Left Cutaway)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.91, Math.PI * 0.62, Math.PI * 1.48);
+        ctx.quadraticCurveTo(cx - R * 0.02, cy - R * 0.18, cx - R * 0.04, cy + R * 0.15);
+        ctx.quadraticCurveTo(cx - R * 0.12, cy + R * 0.52, cx + Math.cos(Math.PI * 0.62) * R * 0.91, cy + Math.sin(Math.PI * 0.62) * R * 0.91);
+        ctx.closePath();
+
+        const bridgeGrad = ctx.createLinearGradient(cx - R, cy - R, cx, cy + R);
+        bridgeGrad.addColorStop(0, 'rgba(138, 150, 170, 0.86)');
+        bridgeGrad.addColorStop(0.45, 'rgba(92, 104, 124, 0.90)');
+        bridgeGrad.addColorStop(1, 'rgba(58, 67, 84, 0.92)');
+        ctx.fillStyle = bridgeGrad;
+        ctx.fill();
+
+        // Geneva Stripes (Côtes de Genève) clipped to bridge
+        ctx.save();
+        ctx.clip();
+        for (let gx = cx - R; gx < cx + R * 0.2; gx += R * 0.13) {
+          const sg = ctx.createLinearGradient(gx, 0, gx + R * 0.13, 0);
+          sg.addColorStop(0, 'rgba(255,255,255,0.09)');
+          sg.addColorStop(0.5, 'rgba(0,0,0,0.06)');
+          sg.addColorStop(1, 'rgba(255,255,255,0.02)');
+          ctx.fillStyle = sg;
+          ctx.fillRect(gx, cy - R, R * 0.13, R * 2);
+        }
+        ctx.restore();
+
+        // Chamfered anglage edge
+        ctx.strokeStyle = 'rgba(235, 243, 255, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Bridge Engravings (Gold-filled)
+        ctx.fillStyle = 'rgba(229, 194, 114, 0.92)';
+        ctx.textAlign = 'center';
+        ctx.font = `700 ${Math.max(9, Math.round(R * 0.062))}px "SFMono-Regular", Consolas, monospace`;
+        ctx.fillText('CALIBRE NO. 0', cx - R * 0.43, cy + R * 0.04);
+        ctx.font = `600 ${Math.max(7, Math.round(R * 0.044))}px "SFMono-Regular", Consolas, monospace`;
+        ctx.fillStyle = 'rgba(229, 194, 114, 0.78)';
+        ctx.fillText('VERNIER / KEEL', cx - R * 0.43, cy + R * 0.12);
+        ctx.fillText('TITAN VILLAGE', cx - R * 0.43, cy + R * 0.19);
+        ctx.font = `500 ${Math.max(6, Math.round(R * 0.036))}px "SFMono-Regular", Consolas, monospace`;
+        ctx.fillStyle = 'rgba(210, 220, 236, 0.65)';
+        ctx.fillText('21 JEWELS · ADJ. 6 POS.', cx - R * 0.42, cy + R * 0.27);
+        ctx.restore();
+
+        // 6. Balance Wheel & Breathing Concentric Hairspring (Hero!)
+        const ampRad = (getAmplitudeDeg() * Math.PI) / 180;
+        const theta = ampRad * Math.sin(state.phase);
+
+        // Breathing blued-steel hairspring
+        ctx.save();
+        ctx.translate(balX, balY);
+        ctx.beginPath();
+        const springTurns = 6.5;
+        const breathe = 1 + 0.075 * Math.sin(state.phase);
+        for (let t = 0; t <= springTurns * Math.PI * 2; t += 0.16) {
+          const frac = t / (springTurns * Math.PI * 2);
+          const sr = balR * 0.12 + frac * balR * 0.44 * breathe;
+          const ang = t + theta * (1 - frac) * 0.35;
+          const sx = Math.cos(ang) * sr;
+          const sy = Math.sin(ang) * sr;
+          if (t === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = '#5394ff';
+        ctx.lineWidth = Math.max(1.0, R * 0.008);
+        ctx.stroke();
+        ctx.restore();
+
+        // Oscillating Gold Balance Wheel
+        ctx.save();
+        ctx.translate(balX, balY);
+        ctx.rotate(theta);
+
+        // Rim
+        ctx.beginPath();
+        ctx.arc(0, 0, balR, 0, Math.PI * 2);
+        ctx.strokeStyle = '#dfb862';
+        ctx.lineWidth = Math.max(4.5, balR * 0.11);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, balR * 0.94, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 240, 195, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // 3 balance spokes
+        for (let s = 0; s < 3; s++) {
+          const sa = (s * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(sa) * balR * 0.95, Math.sin(sa) * balR * 0.95);
+          ctx.strokeStyle = '#cfa44c';
+          ctx.lineWidth = Math.max(2.5, balR * 0.055);
+          ctx.stroke();
+        }
+
+        // 4 inertia timing weights on rim
+        for (let w = 0; w < 4; w++) {
+          const wa = (w * Math.PI) / 2 + Math.PI / 4;
+          ctx.beginPath();
+          ctx.arc(Math.cos(wa) * balR * 0.88, Math.sin(wa) * balR * 0.88, balR * 0.065, 0, Math.PI * 2);
+          ctx.fillStyle = '#f5dc93';
+          ctx.fill();
+          ctx.strokeStyle = '#73531a';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 7. Balance Cock & Swan-Neck Vernier Micro-Regulator
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(balX + R * 0.44, balY - R * 0.25);
+        ctx.quadraticCurveTo(balX + R * 0.26, balY - R * 0.34, balX - R * 0.02, balY - R * 0.05);
+        ctx.arc(balX, balY, R * 0.075, Math.PI * 1.15, Math.PI * 0.25, true);
+        ctx.quadraticCurveTo(balX + R * 0.22, balY - R * 0.02, balX + R * 0.46, balY - R * 0.06);
+        ctx.closePath();
+
+        const cockGrad = ctx.createLinearGradient(balX - R * 0.1, balY - R * 0.3, balX + R * 0.4, balY);
+        cockGrad.addColorStop(0, 'rgba(175, 188, 208, 0.92)');
+        cockGrad.addColorStop(1, 'rgba(98, 110, 130, 0.94)');
+        ctx.fillStyle = cockGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(240, 246, 255, 0.5)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Vernier Regulator Pointer Arm (moves with sliderVernier -30..+30)
+        const regAngle = -0.35 + (state.vernierOffset / 30) * 0.32;
+        ctx.save();
+        ctx.translate(balX, balY);
+        ctx.rotate(regAngle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(R * 0.29, 0);
+        ctx.strokeStyle = '#4cd4c0';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(R * 0.29, 0, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#4cd4c0';
+        ctx.fill();
+        ctx.restore();
+
+        // Etched Vernier Scale Arc (+ / −)
+        ctx.beginPath();
+        ctx.arc(balX, balY, R * 0.31, -0.72, 0.02);
+        ctx.strokeStyle = 'rgba(216, 178, 99, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // 8. Ruby Jewels & Heat-Blued Screws
+        drawRubyJewel(ctx, balX, balY, R * 0.044);     // Incabloc balance shock jewel
+        drawRubyJewel(ctx, centerX, centerY, R * 0.036);
+        drawRubyJewel(ctx, thirdX, thirdY, R * 0.030);
+        drawRubyJewel(ctx, fourthX, fourthY, R * 0.028);
+        drawRubyJewel(ctx, escX, escY, R * 0.026);
+        drawRubyJewel(ctx, palX, palY, R * 0.022);
+
+        drawBluedScrew(ctx, barrelX, barrelY, R * 0.042, state.barrelAngle + 0.4);
+        drawBluedScrew(ctx, cx - R * 0.62, cy - R * 0.14, R * 0.032, 0.8);
+        drawBluedScrew(ctx, cx - R * 0.56, cy + R * 0.40, R * 0.032, 2.1);
+        drawBluedScrew(ctx, cx - R * 0.15, cy - R * 0.58, R * 0.030, 1.3);
+        drawBluedScrew(ctx, balX + R * 0.32, balY - R * 0.14, R * 0.032, 0.5);
+
+        // 9. Optional 3Blue1Brown X-Ray Harmonic Phase-Space Overlay
+        if (state.xray) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(6, 12, 22, 0.58)';
+          ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+          // Phase-space axes centered on balance wheel
+          const pxR = R * 0.38;
+          ctx.strokeStyle = 'rgba(76, 212, 192, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(balX - pxR, balY);
+          ctx.lineTo(balX + pxR, balY);
+          ctx.moveTo(balX, balY - pxR);
+          ctx.lineTo(balX, balY + pxR);
+          ctx.stroke();
+
+          // Theoretical harmonic ellipse
+          const normA = Math.min(1, getAmplitudeDeg() / 310);
+          ctx.beginPath();
+          ctx.arc(balX, balY, pxR * 0.85 * normA, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(76, 212, 192, 0.45)';
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Live phase-space trajectory trail
+          if (state.phaseTrail.length > 1) {
+            ctx.beginPath();
+            for (let i = 0; i < state.phaseTrail.length; i++) {
+              const pt = state.phaseTrail[i];
+              const tx = balX + pt.x * pxR * 0.85;
+              const ty = balY - pt.y * pxR * 0.85;
+              if (i === 0) ctx.moveTo(tx, ty);
+              else ctx.lineTo(tx, ty);
+            }
+            ctx.strokeStyle = '#4cd4c0';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            const head = state.phaseTrail[state.phaseTrail.length - 1];
+            ctx.beginPath();
+            ctx.arc(balX + head.x * pxR * 0.85, balY - head.y * pxR * 0.85, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#f5d47a';
+            ctx.fill();
+          }
+
+          // Impulse vector arrow from escape wheel to balance
+          ctx.beginPath();
+          ctx.moveTo(escX, escY);
+          ctx.lineTo(balX, balY);
+          ctx.strokeStyle = `rgba(217, 38, 89, ${0.35 + state.impulseFlash * 0.65})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // X-Ray HUD annotations
+          ctx.fillStyle = '#8df0e1';
+          ctx.font = `600 ${Math.max(10, Math.round(R * 0.052))}px "SFMono-Regular", Consolas, monospace`;
+          ctx.textAlign = 'left';
+          ctx.fillText('PHASE SPACE (θ, θ̇/ω)', cx - R * 0.78, cy - R * 0.66);
+          ctx.fillStyle = '#f3d58d';
+          ctx.fillText(`θ = ${(theta * 180 / Math.PI).toFixed(1)}°`, cx - R * 0.78, cy - R * 0.56);
+          ctx.fillText(`ω = ${(2 * Math.PI * 4).toFixed(2)} rad/s`, cx - R * 0.78, cy - R * 0.47);
+          ctx.fillText(`τ = ${(getTorqueFactor() * 100).toFixed(0)}% barrel`, cx - R * 0.78, cy - R * 0.38);
+          ctx.restore();
+        }
+
+        // 10. Subtle Sapphire Anti-Reflective Sheen
+        const sheen = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.4, cy + R * 0.4);
+        sheen.addColorStop(0, 'rgba(130, 185, 255, 0.08)');
+        sheen.addColorStop(0.35, 'rgba(255, 255, 255, 0.02)');
+        sheen.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
+        sheen.addColorStop(1, 'rgba(130, 185, 255, 0.05)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+        ctx.restore(); // end sapphire clip
+
+        // Crisp sapphire inner ring highlight
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.935, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(155, 200, 255, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // --- Render Scrolling Acoustic Timegrapher ---
+      function renderTimegrapher() {
+        const ctx = tgCtx;
+        const W = tgW;
+        const H = tgH;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Background grid
+        ctx.strokeStyle = 'rgba(76, 212, 192, 0.09)';
+        ctx.lineWidth = 1;
+        for (let y = H * 0.25; y < H; y += H * 0.25) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+        for (let x = 0; x < W; x += 36) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+
+        // Zero-rate center reference line
+        ctx.strokeStyle = 'rgba(216, 178, 99, 0.28)';
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, H / 2);
+        ctx.lineTo(W, H / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Plot scrolling acoustic dots (right = newest)
+        const maxDots = Math.floor(W / 3.2);
+        const startIdx = Math.max(0, state.tgDots.length - maxDots);
+        for (let i = startIdx; i < state.tgDots.length; i++) {
+          const d = state.tgDots[i];
+          const x = W - (state.tgDots.length - 1 - i) * 3.2 - 8;
+          const y = H / 2 - d.yNorm * (H * 0.42);
+          ctx.fillStyle = d.parity === 0 ? '#4cd4c0' : '#d8b263';
+          ctx.fillRect(x - 1.2, y - 1.2, 2.5, 2.5);
+        }
+
+        // Labels
+        ctx.fillStyle = 'rgba(138, 150, 173, 0.7)';
+        ctx.font = '600 10px "SFMono-Regular", Consolas, monospace';
+        ctx.fillText('FAST (+)', 8, 14);
+        ctx.fillText('SLOW (−)', 8, H - 7);
+      }
+
+      // --- Main Animation Loop ---
+      let lastTime = 0;
+      let rafId = null;
+      let wasRunning = true;
+
+      function tick(ts) {
+        if (!lastTime) lastTime = ts;
+        const dtRaw = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+
+        const isRunning = !state.hacked && state.powerHours > 0.01;
+        const timeScale = state.slowMo ? 0.15 : 1.0;
+        const dt = dtRaw * timeScale;
+
+        // Smooth crown wind spin decay
+        if (state.windAnim > 0.001) {
+          state.barrelAngle += state.windAnim * dtRaw * 6;
+          state.windAnim *= Math.pow(0.08, dtRaw);
+        }
+
+        // Impulse flash decay
+        state.impulseFlash = Math.max(0, state.impulseFlash - dtRaw * 6.5);
+
+        if (isRunning) {
+          const rateSec = getDailyRateSec();
+          const freqHz = 4.0 * (1 + rateSec / 86400);
+          state.phase += 2 * Math.PI * freqHz * dt;
+          if (state.phase > Math.PI * 2000) state.phase -= Math.PI * 2000;
+
+          // Gentle power reserve consumption (accelerated slightly for observable demo: ~1h per 600s real time)
+          state.powerHours = Math.max(0, state.powerHours - dt / 600);
+
+          // Detect balance zero-crossing (8 impulses/sec at 4 Hz)
+          const curSin = Math.sin(state.phase);
+          if ((state.prevSin <= 0 && curSin > 0) || (state.prevSin >= 0 && curSin < 0)) {
+            state.impulseCount += 1;
+            const parity = state.impulseCount % 2;
+            state.escapeTarget += (Math.PI * 2) / 30; // 15 teeth = 30 half-steps
+            state.palletDir = parity === 0 ? 1 : -1;
+            state.impulseFlash = 1.0;
+
+            // Acoustic timegrapher dot: slope from rateSec, parallel track split from beatErrorMs
+            state.tgDriftAcc += (rateSec / 30) * 0.045;
+            // Wrap cleanly inside display band
+            while (state.tgDriftAcc > 0.78) state.tgDriftAcc -= 1.56;
+            while (state.tgDriftAcc < -0.78) state.tgDriftAcc += 1.56;
+            const beatSplit = (parity === 0 ? 1 : -1) * (state.beatErrorMs / 2.0) * 0.24;
+            const jitter = (Math.random() - 0.5) * 0.015;
+            state.tgDots.push({
+              parity,
+              yNorm: Math.max(-0.92, Math.min(0.92, state.tgDriftAcc + beatSplit + jitter))
+            });
+            if (state.tgDots.length > 420) state.tgDots.shift();
+
+            playEscapementTick(parity === 0);
+            tgTicks.textContent = `${state.impulseCount.toLocaleString()} impulses`;
+          }
+          state.prevSin = curSin;
+
+          // Smooth mechanical gear stepping
+          state.escapeAngle += (state.escapeTarget - state.escapeAngle) * Math.min(1, dtRaw * (state.slowMo ? 8 : 28));
+          const targetPallet = state.palletDir * 0.14;
+          state.palletAngle += (targetPallet - state.palletAngle) * Math.min(1, dtRaw * (state.slowMo ? 10 : 32));
+          state.trainAngle = state.escapeAngle * 0.16;
+          state.barrelAngle -= dt * 0.025;
+
+          // Record phase-space trail (normalized θ, θ̇/ω)
+          const normA = Math.min(1, getAmplitudeDeg() / 310);
+          state.phaseTrail.push({
+            x: normA * Math.sin(state.phase),
+            y: normA * Math.cos(state.phase)
+          });
+          if (state.phaseTrail.length > 48) state.phaseTrail.shift();
+        } else {
+          // Stopped: gently damp balance toward rest
+          state.phaseTrail.length = 0;
+        }
+
+        renderWatch();
+        renderTimegrapher();
+
+        // Refresh on running <-> stopped transition (e.g. natural depletion) or every 8 impulses
+        if (isRunning !== wasRunning || (isRunning && state.impulseCount % 8 === 0)) {
+          updateReadouts();
+        }
+        wasRunning = isRunning;
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // --- Event Listeners ---
+      btnAudio.addEventListener('click', () => {
+        ensureAudio();
+        state.audioEnabled = !state.audioEnabled;
+        btnAudio.textContent = state.audioEnabled ? '🔊 Audio: On' : '🔇 Audio: Off';
+        btnAudio.classList.toggle('active-gold', state.audioEnabled);
+      });
+
+      btnSlowMo.addEventListener('click', () => {
+        state.slowMo = !state.slowMo;
+        btnSlowMo.textContent = state.slowMo ? '⏱ 0.15× Slow-Mo' : '⏱ 1.00× Real-Time';
+        btnSlowMo.classList.toggle('active-cyan', state.slowMo);
+        updateReadouts();
+      });
+
+      btnXray.addEventListener('click', () => {
+        state.xray = !state.xray;
+        btnXray.classList.toggle('active-cyan', state.xray);
+      });
+
+      btnHack.addEventListener('click', () => {
+        state.hacked = !state.hacked;
+        btnHack.textContent = state.hacked ? '▶ Resume Balance' : '⏸ Hack Seconds';
+        btnHack.classList.toggle('active-ruby', state.hacked);
+        updateReadouts();
+      });
+
+      btnWind.addEventListener('click', () => {
+        state.powerHours = Math.min(state.maxHours, state.powerHours + 8.0);
+        state.windAnim = 1.6;
+        updateReadouts();
+      });
+
+      btnDrain.addEventListener('click', () => {
+        state.powerHours = Math.max(0, state.powerHours - 8.0);
+        updateReadouts();
+      });
+
+      sliderVernier.addEventListener('input', (e) => {
+        state.vernierOffset = parseFloat(e.target.value);
+        updateReadouts();
+      });
+
+      sliderBeat.addEventListener('input', (e) => {
+        state.beatErrorMs = parseFloat(e.target.value);
+        updateReadouts();
+      });
+
+      posGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pos-btn');
+        if (!btn) return;
+        const pos = btn.getAttribute('data-pos');
+        if (!POSITIONS[pos]) return;
+        state.position = pos;
+        posGrid.querySelectorAll('.pos-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        updateReadouts();
+      });
+
+      btnResetBench.addEventListener('click', () => {
+        state.powerHours = 40.0;
+        state.vernierOffset = 0.0;
+        state.beatErrorMs = 0.1;
+        state.position = 'DU';
+        state.hacked = false;
+        state.slowMo = false;
+        state.tgDots = [];
+        state.tgDriftAcc = 0;
+
+        sliderVernier.value = '0';
+        sliderBeat.value = '0.1';
+        btnHack.textContent = '⏸ Hack Seconds';
+        btnHack.classList.remove('active-ruby');
+        btnSlowMo.textContent = '⏱ 1.00× Real-Time';
+        btnSlowMo.classList.remove('active-cyan');
+        posGrid.querySelectorAll('.pos-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-pos') === 'DU');
+        });
+        updateReadouts();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          btnHack.click();
+        } else if (e.key === 'w' || e.key === 'W') {
+          btnWind.click();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+
+      window.onload = () => {
+        resizeCanvases();
+        updateReadouts();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>
