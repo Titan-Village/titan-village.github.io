@@ -459,6 +459,7 @@
 
   const SAMPLE_N = 160;
   const MAX_HARMONICS = 80;
+  const DEFAULT_HARMONICS = 36;
 
   // --- Vector Presets (normalized roughly within [-1, 1]) ---
   const PRESETS = {
@@ -553,7 +554,7 @@
   let trail = [];          // Traced points in normalized space
   let time = 0;            // [0, 2*PI)
   let playing = true;
-  let harmonicsN = 36;
+  let harmonicsN = DEFAULT_HARMONICS;
   let speedMult = 1.0;
   let trailPct = 92;
   let showGhost = true;
@@ -636,7 +637,7 @@
   function evaluateEpicycles(t, nCount) {
     let x = 0;
     let y = 0;
-    const active = Math.min(nCount, coeffs.length);
+    const active = Math.min(nCount + 1, coeffs.length);
     for (let i = 0; i < active; i++) {
       const c = coeffs[i];
       const angle = c.freq * t + c.phase;
@@ -648,7 +649,7 @@
 
   function updateTelemetry() {
     if (!coeffs.length) return;
-    const active = Math.min(harmonicsN, coeffs.length);
+    const active = Math.min(harmonicsN + 1, coeffs.length);
 
     let totalPower = 0;
     let activePower = 0;
@@ -673,7 +674,7 @@
     const M = sourceLoop.length;
     for (let i = 0; i < M; i++) {
       const t = (i / M) * 2 * Math.PI;
-      const pt = evaluateEpicycles(t, active);
+      const pt = evaluateEpicycles(t, harmonicsN);
       const dx = (pt.x - sourceLoop[i].x) * scale;
       const dy = (pt.y - sourceLoop[i].y) * scale;
       sqErr += dx * dx + dy * dy;
@@ -698,6 +699,9 @@
   function loadPreset(key) {
     const preset = PRESETS[key];
     if (!preset) return;
+    harmonicsN = DEFAULT_HARMONICS;
+    harmonicSlider.value = String(DEFAULT_HARMONICS);
+    harmonicVal.textContent = DEFAULT_HARMONICS + " / " + MAX_HARMONICS;
     Array.from(presetBar.querySelectorAll("button")).forEach((b) => {
       b.classList.toggle("active", b.dataset.preset === key);
     });
@@ -755,7 +759,7 @@
     sCtx.lineTo(sw - padX, padTop + usableH * 0.5);
     sCtx.stroke();
 
-    const activeNonDc = Math.max(0, harmonicsN - 1);
+    const activeNonDc = Math.max(1, harmonicsN);
     for (let i = 0; i < bars.length; i++) {
       const normH = Math.pow(bars[i].amp / maxAmp, 0.55); // gentle power compression so tail stays legible
       const bh = Math.max(2, normH * usableH);
@@ -853,10 +857,10 @@
       }
     }
 
-    // Draw epicycle chain
+    // Draw epicycle chain (DC offset + harmonicsN rotating harmonics)
     let x = centerX;
     let y = centerY;
-    const active = Math.min(harmonicsN, coeffs.length);
+    const active = Math.min(harmonicsN + 1, coeffs.length);
 
     for (let i = 0; i < active; i++) {
       const prevX = x;
