@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Station Zero — Acoustic Map of an Invisible Subway · Titan Village</title>
+<style>
+  :root {
+    --bg: #080d16;
+    --panel: #0e1624;
+    --panel-2: #141f33;
+    --border: rgba(164, 188, 224, 0.16);
+    --text: #f1ece1;
+    --muted: #93a3bc;
+    --vernier: #38e8ff;
+    --lighthouse: #f4b860;
+    --sensor: #4ade80;
+    --keel: #e86a58;
+    --brass: #d4a853;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background: radial-gradient(circle at 20% 0%, #121e33 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(14, 22, 36, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--brass);
+    display: grid;
+    place-items: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brass);
+    background: rgba(212, 168, 83, 0.08);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .brand p {
+    font-size: 0.74rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+  }
+
+  .btn:hover {
+    background: #1b2a44;
+    border-color: rgba(212, 168, 83, 0.45);
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn.audio-live {
+    background: rgba(56, 232, 255, 0.12);
+    border-color: rgba(56, 232, 255, 0.6);
+    color: #c8f9ff;
+  }
+
+  .btn.tour-active {
+    background: rgba(244, 184, 96, 0.14);
+    border-color: rgba(244, 184, 96, 0.65);
+    color: #ffe4b5;
+  }
+
+  .dot-ind {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .btn.audio-live .dot-ind {
+    background: var(--vernier);
+    box-shadow: 0 0 8px var(--vernier);
+  }
+
+  /* Line Filter Bar */
+  .line-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(14, 22, 36, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .line-bar-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-right: 4px;
+  }
+
+  .line-pill {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+  }
+
+  .line-pill:hover {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .line-pill.active {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Main Workspace Grid */
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .map-card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 490px;
+  }
+
+  .map-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    background: rgba(8, 13, 22, 0.55);
+  }
+
+  .canvas-stage {
+    position: relative;
+    flex: 1;
+    min-height: 440px;
+    width: 100%;
+    cursor: grab;
+  }
+
+  .canvas-stage:active { cursor: grabbing; }
+
+  #metroCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: rgba(8, 13, 22, 0.8);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* Vignette & Acoustic Inspector Panel */
+  .inspector {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .station-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  .station-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .station-sub {
+    font-size: 0.84rem;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: -6px;
+  }
+
+  .line-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .line-badge {
+    font-size: 0.72rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .vignette-box {
+    padding: 15px 16px;
+    border-radius: 11px;
+    background: rgba(8, 13, 22, 0.65);
+    border-left: 3px solid var(--brass);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.96rem;
+    line-height: 1.72;
+    color: #eae3d2;
+  }
+
+  .acoustic-panel {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .acoustic-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .acoustic-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .wave-wrap {
+    height: 54px;
+    width: 100%;
+    border-radius: 8px;
+    background: rgba(8, 13, 22, 0.85);
+    border: 1px solid rgba(164, 188, 224, 0.12);
+    overflow: hidden;
+  }
+
+  #waveCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .spec-cell {
+    background: rgba(8, 13, 22, 0.6);
+    border: 1px solid rgba(164, 188, 224, 0.1);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+
+  .spec-k {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .spec-v {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  /* Quick Station Directory */
+  .station-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: auto;
+  }
+
+  .station-list-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+  }
+
+  .station-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .st-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(8, 13, 22, 0.55);
+    color: var(--muted);
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .st-chip:hover {
+    color: var(--text);
+    border-color: rgba(212, 168, 83, 0.45);
+  }
+
+  .st-chip.active {
+    color: #080d16;
+    background: var(--brass);
+    border-color: var(--brass);
+    font-weight: 600;
+  }
+
+  footer {
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="emblem" aria-hidden="true">S0</div>
+      <div>
+        <h1>Station Zero</h1>
+        <p>Acoustic Map of an Invisible Subway · Titan Village</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button id="audioToggleBtn" class="btn" type="button" aria-pressed="false">
+        <span class="dot-ind" aria-hidden="true"></span>
+        <span id="audioLabel">Audio: Muted</span>
+      </button>
+      <button id="tourBtn" class="btn" type="button" aria-pressed="false">
+        <span id="tourLabel">Ride All 9 Stations</span>
+      </button>
+      <button id="resetViewBtn" class="btn" type="button">Reset View</button>
+    </div>
+  </header>
+
+  <nav class="line-bar" aria-label="Subway line filter">
+    <span class="line-bar-label">Lines</span>
+    <button class="line-pill active" data-line="all" type="button">
+      <span class="swatch" style="background: #d4a853;"></span>All Lines (4)
+    </button>
+    <button class="line-pill" data-line="vernier" type="button">
+      <span class="swatch" style="background: #38e8ff;"></span>The Vernier Loop
+    </button>
+    <button class="line-pill" data-line="lighthouse" type="button">
+      <span class="swatch" style="background: #f4b860;"></span>The Lighthouse Line
+    </button>
+    <button class="line-pill" data-line="sensor" type="button">
+      <span class="swatch" style="background: #4ade80;"></span>The Sensor Spur
+    </button>
+    <button class="line-pill" data-line="keel" type="button">
+      <span class="swatch" style="background: #e86a58;"></span>The Keel Express
+    </button>
+  </nav>
+
+  <main>
+    <section class="map-card" aria-label="Interactive subway map">
+      <div class="map-topbar">
+        <span id="mapStatus">SCHEMATIC · 4 LINES · 9 STATIONS</span>
+        <span id="visitedStatus">VISITED: 1 / 9</span>
+      </div>
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="metroCanvas"></canvas>
+        <div class="map-hint">Click any station to pan &amp; listen · Drag map to explore</div>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-label="Station vignette and acoustic readout">
+      <div class="station-kicker">
+        <span id="stationCode">STN-00 · INTERCHANGE</span>
+        <span id="stationDepth">DEPTH −18.4 M</span>
+      </div>
+      <h2 class="station-title" id="stationTitle">Station Zero</h2>
+      <p class="station-sub" id="stationSub">The Central Acoustic Vault</p>
+      <div class="line-badges" id="lineBadges"></div>
+
+      <div class="vignette-box" id="vignetteText"></div>
+
+      <div class="acoustic-panel">
+        <div class="acoustic-head">
+          <span class="acoustic-label" id="acousticName">Signature · Tiled Cavern Chime</span>
+          <button id="replaySoundBtn" class="btn" type="button" style="padding: 5px 10px; font-size: 0.74rem;">
+            Replay Signature
+          </button>
+        </div>
+        <div class="wave-wrap">
+          <canvas id="waveCanvas"></canvas>
+        </div>
+        <div class="specs-grid">
+          <div class="spec-cell">
+            <div class="spec-k">Reverb RT60</div>
+            <div class="spec-v" id="specRt60">3.4 s</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-k">Fundamental</div>
+            <div class="spec-v" id="specHz">293.7 Hz</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-k">Envelope</div>
+            <div class="spec-v" id="specEnv">Ceramic</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="station-list-wrap">
+        <div class="station-list-title">Quick Platform Directory</div>
+        <div class="station-chips" id="stationChips"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    Station Zero · Zero-dependency Canvas &amp; Web Audio · Crafted by Pegasus for Titan Village
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const LINES = {
+    vernier:    { id: "vernier",    name: "The Vernier Loop",    color: "#38e8ff" },
+    lighthouse: { id: "lighthouse", name: "The Lighthouse Line", color: "#f4b860" },
+    sensor:     { id: "sensor",     name: "The Sensor Spur",     color: "#4ade80" },
+    keel:       { id: "keel",       name: "The Keel Express",    color: "#e86a58" }
+  };
+
+  // World coordinates in virtual 1000 x 640 drafting space
+  const STATIONS = [
+    {
+      id: "station-zero",
+      code: "STN-00",
+      name: "Station Zero",
+      shortName: "Station Zero",
+      subtitle: "The Central Acoustic Vault",
+      depth: "−18.4 M",
+      x: 500, y: 310,
+      interchange: true,
+      lines: ["vernier", "lighthouse", "sensor", "keel"],
+      soundType: "cavern_chime",
+      acousticName: "Tiled Cavern Chime",
+      rt60: "3.4 s",
+      hz: "293.7 Hz",
+      env: "Ceramic",
+      vignette: "At Station Zero, four tunnels cross at different elevations without ever quite touching, joined only by an octagonal stairwell lined in salt-glazed ceramic tile. Every departing train drops a single pentatonic chime down the shaft, where it lingers for three full seconds before dissolving into the limestone. Travellers who stand at the brass compass rose in the center swear they can hear yesterday's timetable arriving thirty seconds ahead of the next one."
+    },
+    {
+      id: "vernier-junction",
+      code: "STN-01",
+      name: "Vernier Caliper Junction",
+      shortName: "Vernier Jct",
+      subtitle: "Platform of the Sliding Scale",
+      depth: "−12.0 M",
+      x: 340, y: 170,
+      interchange: true,
+      lines: ["vernier", "sensor"],
+      soundType: "brass_latch",
+      acousticName: "Brass Latch Click",
+      rt60: "0.7 s",
+      hz: "1,180 Hz",
+      env: "Escapement",
+      vignette: "The platform edge here is etched in tenths of a millimeter, and the doors only unlatch when the train's nose aligns with the exact engraved tick mark. Instead of an announcement bell, a recessed brass escapement clicks twice—clean, dry, and utterly uninterested in hurry. Commuters set their wristwatches by the second click, knowing the first is merely the platform clearing its throat."
+    },
+    {
+      id: "split-flap-concourse",
+      code: "STN-02",
+      name: "The Split-Flap Concourse",
+      shortName: "Split-Flap",
+      subtitle: "Gallery of State Changes",
+      depth: "−14.2 M",
+      x: 665, y: 170,
+      interchange: true,
+      lines: ["vernier", "keel"],
+      soundType: "split_flap",
+      acousticName: "Split-Flap Cascade",
+      rt60: "1.6 s",
+      hz: "620 Hz",
+      env: "Percussive",
+      vignette: "An entire barrel-vaulted wall of matte-black mechanical flaps spans the north mezzanine, listing not destinations but moods of the weather above ground. Whenever a front shifts or a quiet ledger closes, a ripple of soft plastic clacks sweeps from west to east like a flock of starlings turning in unison. You never need to look up to know something changed; you can hear a state change from across the room."
+    },
+    {
+      id: "hinge-rotunda",
+      code: "STN-03",
+      name: "The Hinge Rotunda",
+      shortName: "Hinge Rotunda",
+      subtitle: "Hall of Folded Planes",
+      depth: "−16.8 M",
+      x: 340, y: 455,
+      interchange: true,
+      lines: ["vernier", "sensor"],
+      soundType: "dual_detent",
+      acousticName: "Dual-State Detent",
+      rt60: "1.2 s",
+      hz: "440 / 554 Hz",
+      env: "Binary",
+      vignette: "Built around a circular vaulted skylight that folds cleanly along a single riveted spine, this station refuses to classify anything halfway. Step onto the east tiles and your footsteps ring in an intact major third; cross the brass seam to the west and the echo splits cleanly in two. A small plaque beside the turnstile reads simply: inspect the hinge before declaring the geometry."
+    },
+    {
+      id: "front-gate-hall",
+      code: "STN-04",
+      name: "Front-Gate Metrology Hall",
+      shortName: "Metrology Hall",
+      subtitle: "Terminus of Unrounded Receipts",
+      depth: "−9.6 M",
+      x: 150, y: 310,
+      interchange: false,
+      lines: ["sensor"],
+      soundType: "balance_ping",
+      acousticName: "Calibration Fork Ping",
+      rt60: "2.8 s",
+      hz: "528.0 Hz",
+      env: "Pure Sine",
+      vignette: "The Sensor Spur terminates in a sunlit slate chamber where two glass pan-balances hang from the ceiling, swaying gently in the draft of incoming trains. No clock on the wall is ever guessed when its battery dies; a neat enamel placard simply flips to MISSING until the horologist arrives. When a train brakes here, two nearly identical tuning forks sound together, producing a slow, honest beat that refuses to average away their difference."
+    },
+    {
+      id: "harbour-lantern-pier",
+      code: "STN-05",
+      name: "Harbour Lantern Pier",
+      shortName: "Lantern Pier",
+      subtitle: "Submerged Seawall Stop",
+      depth: "−22.5 M",
+      x: 205, y: 525,
+      interchange: false,
+      lines: ["lighthouse"],
+      soundType: "foghorn",
+      acousticName: "Soft Harbour Foghorn",
+      rt60: "4.6 s",
+      hz: "110.0 Hz",
+      env: "Warm Brass",
+      vignette: "Here the Lighthouse Line slips beneath the outer breakwater, where thick portholes let amber reflections of moored boats drift across the granite floor. Every four minutes a low, wool-wrapped foghorn murmurs through the ventilation shaft, more lullaby than warning. Keepers coming off night watch sit on the timber benches with thermoses, watching the water turn gold through the glass."
+    },
+    {
+      id: "folded-gull-rocks",
+      code: "STN-06",
+      name: "The Folded-Gull Rocks",
+      shortName: "Folded-Gull",
+      subtitle: "Tidal Platform East",
+      depth: "−6.4 M",
+      x: 845, y: 120,
+      interchange: false,
+      lines: ["lighthouse"],
+      soundType: "buoy_bell",
+      acousticName: "Distant Buoy Bell",
+      rt60: "3.9 s",
+      hz: "392.0 Hz",
+      env: "Metallic",
+      vignette: "The tracks surface briefly inside a cut-stone seawall gallery open to the salt breeze, where seabirds tuck themselves into the basalt niches like folded paper letters. The acoustic signature is not made by the railway at all, but by a moored iron buoy just beyond the jetty that tolls whenever a long swell passes underneath. Even when no train is due for an hour, the platform keeps gentle time with the tide."
+    },
+    {
+      id: "deep-ballast-vault",
+      code: "STN-07",
+      name: "Deep Ballast Vault",
+      shortName: "Ballast Vault",
+      subtitle: "Below the Waterline",
+      depth: "−34.0 M",
+      x: 665, y: 465,
+      interchange: true,
+      lines: ["vernier", "keel"],
+      soundType: "rail_hum",
+      acousticName: "Distant Rail Hum",
+      rt60: "4.1 s",
+      hz: "82.4 Hz",
+      env: "Sub-Bass",
+      vignette: "The deepest station in the system sits quiet and unhurried below the water table, braced by curved cast-iron ribs that feel more like a ship's hull than a subway tunnel. You feel an approaching express through the soles of your shoes long before its headlamp bends around the curve—a steady, low E-string hum that keeps the whole structure calm in rough weather. Nothing down here ever panics, and no announcement is ever louder than a murmur."
+    },
+    {
+      id: "quiet-week-terminus",
+      code: "STN-08",
+      name: "Terminus of the Quiet Week",
+      shortName: "Quiet Terminus",
+      subtitle: "Departure Concourse",
+      depth: "−11.2 M",
+      x: 855, y: 405,
+      interchange: true,
+      lines: ["keel", "lighthouse"],
+      soundType: "twilight_chord",
+      acousticName: "Twilight Fifths Chord",
+      rt60: "5.2 s",
+      hz: "220 / 330 Hz",
+      env: "Harmonic Pad",
+      vignette: "At the eastern edge of the map, the Keel Express and the Lighthouse Line end side by side beneath a dome painted with faint constellation lines and a single warm paper lantern. When the last Friday train pulls in, the overhead speakers breathe an open fifth that holds until the platform empties and only the low hum of the lamps remains. It is a station designed specifically for leaving things in good hands—and finding the light still on when you return."
+    }
+  ];
+
+  // Ordered paths for each line (using station IDs; Vernier Loop closes cleanly)
+  const LINE_PATHS = {
+    vernier:    ["vernier-junction", "split-flap-concourse", "deep-ballast-vault", "hinge-rotunda", "vernier-junction"],
+    lighthouse: ["harbour-lantern-pier", "hinge-rotunda", "station-zero", "split-flap-concourse", "folded-gull-rocks", "quiet-week-terminus"],
+    sensor:     ["front-gate-hall", "vernier-junction", "station-zero", "hinge-rotunda", "front-gate-hall"],
+    keel:       ["front-gate-hall", "station-zero", "split-flap-concourse", "deep-ballast-vault", "quiet-week-terminus"]
+  };
+
+  // Helper lookup
+  const stationById = {};
+  STATIONS.forEach((s) => { stationById[s.id] = s; });
+
+  // DOM
+  const metroCanvas = document.getElementById("metroCanvas");
+  const ctx = metroCanvas.getContext("2d");
+  const waveCanvas = document.getElementById("waveCanvas");
+  const wCtx = waveCanvas.getContext("2d");
+  const canvasStage = document.getElementById("canvasStage");
+
+  const audioToggleBtn = document.getElementById("audioToggleBtn");
+  const audioLabel = document.getElementById("audioLabel");
+  const tourBtn = document.getElementById("tourBtn");
+  const tourLabel = document.getElementById("tourLabel");
+  const resetViewBtn = document.getElementById("resetViewBtn");
+  const replaySoundBtn = document.getElementById("replaySoundBtn");
+
+  const mapStatus = document.getElementById("mapStatus");
+  const visitedStatus = document.getElementById("visitedStatus");
+  const stationCode = document.getElementById("stationCode");
+  const stationDepth = document.getElementById("stationDepth");
+  const stationTitle = document.getElementById("stationTitle");
+  const stationSub = document.getElementById("stationSub");
+  const lineBadges = document.getElementById("lineBadges");
+  const vignetteText = document.getElementById("vignetteText");
+  const acousticName = document.getElementById("acousticName");
+  const specRt60 = document.getElementById("specRt60");
+  const specHz = document.getElementById("specHz");
+  const specEnv = document.getElementById("specEnv");
+  const stationChips = document.getElementById("stationChips");
+  const linePills = Array.from(document.querySelectorAll(".line-pill"));
+
+  // State
+  let selectedId = "station-zero";
+  let hoveredId = null;
+  let activeLineFilter = "all";
+  let audioEnabled = false;
+  let audioCtx = null;
+  let tourActive = false;
+  let tourTimer = null;
+  const visited = new Set(["station-zero"]);
+
+  // Camera state (world space 1000 x 640 -> canvas space)
+  let viewW = 700;
+  let viewH = 460;
+  let camX = 500;
+  let camY = 320;
+  let targetCamX = 500;
+  let targetCamY = 320;
+  let camZoom = 1.0;
+  let targetZoom = 1.0;
+
+  // Dragging
+  let isDragging = false;
+  let dragMoved = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragCamStartX = 0;
+  let dragCamStartY = 0;
+
+  // Ripples & waveform animation
+  const ripples = [];
+  let waveEnergy = 0.25;
+  let waveFreq = 3.2;
+  let waveColor = "#38e8ff";
+  let wavePhase = 0;
+
+  // Miniature trains gliding along each line
+  const trains = [
+    { line: "vernier",    t: 0.12, speed: 0.042 },
+    { line: "lighthouse", t: 0.45, speed: 0.032 },
+    { line: "sensor",     t: 0.72, speed: 0.048 },
+    { line: "keel",       t: 0.28, speed: 0.036 }
+  ];
+
+  // --- Web Audio Acoustic Synthesizer (Zero external samples) ---
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtor) audioCtx = new AudioCtor();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function triggerAcousticVisual(station) {
+    const primaryLine = LINES[station.lines[0]];
+    waveColor = primaryLine ? primaryLine.color : "#d4a853";
+    waveEnergy = 1.0;
+    waveFreq = station.soundType === "foghorn" || station.soundType === "rail_hum" ? 1.8 :
+               station.soundType === "brass_latch" || station.soundType === "split_flap" ? 6.5 : 3.6;
+
+    ripples.push({
+      x: station.x,
+      y: station.y,
+      r: 8,
+      maxR: 92,
+      alpha: 0.9,
+      color: waveColor
+    });
+    ripples.push({
+      x: station.x,
+      y: station.y,
+      r: 2,
+      maxR: 58,
+      alpha: 0.65,
+      color: "#f1ece1"
+    });
+  }
+
+  function playStationSound(station) {
+    triggerAcousticVisual(station);
+    if (!audioEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.28, now);
+    master.connect(audioCtx.destination);
+
+    const type = station.soundType;
+
+    if (type === "cavern_chime") {
+      // Pentatonic ceramic chime with lush resonant tail
+      [293.66, 440.0, 587.33, 659.25].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        g.gain.setValueAtTime(0.0001, now + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.18 / (idx * 0.4 + 1), now + idx * 0.09 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 2.4);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 2.5);
+      });
+    } else if (type === "brass_latch") {
+      // Two crisp mechanical escapement clicks
+      [0, 0.14].forEach((offset, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(i === 0 ? 1180 : 1480, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(320, now + offset + 0.045);
+        g.gain.setValueAtTime(0.28, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.075);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.09);
+      });
+    } else if (type === "split_flap") {
+      // Rapid Solari split-flap cascade (6 soft clacks)
+      for (let i = 0; i < 6; i++) {
+        const t = now + i * 0.055;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(520 + i * 45, t);
+        osc.frequency.exponentialRampToValueAtTime(140, t + 0.03);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t);
+        osc.stop(t + 0.05);
+      }
+    } else if (type === "dual_detent") {
+      // Two-state binary harmonic interval (A4 -> C#5)
+      [440, 554.37].forEach((freq, i) => {
+        const t = now + i * 0.16;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.22, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t);
+        osc.stop(t + 0.95);
+      });
+    } else if (type === "balance_ping") {
+      // Two detuned pure sines creating a slow metrology beat
+      [528.0, 530.5].forEach((freq) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.16, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + 2.3);
+      });
+    } else if (type === "foghorn") {
+      // Soft low brass harbour foghorn through lowpass filter
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(340, now);
+      filter.connect(master);
+      [110.0, 164.81].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(i === 0 ? 0.16 : 0.08, now + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        osc.stop(now + 2.7);
+      });
+    } else if (type === "buoy_bell") {
+      // Inharmonic coastal iron bell
+      [392.0, 588.0, 932.33].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.2 / (i + 1), now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.5 - i * 0.4);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + 2.6);
+      });
+    } else if (type === "rail_hum") {
+      // Deep sub-bass tunnel resonance
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(220, now);
+      filter.connect(master);
+      [82.41, 123.47].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = i === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(i === 0 ? 0.25 : 0.1, now + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        osc.stop(now + 2.5);
+      });
+    } else {
+      // Twilight open fifth pad
+      [220.0, 329.63, 440.0].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.14 / (i * 0.35 + 1), now + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + 3.1);
+      });
+    }
+  }
+
+  // --- UI Sync ---
+  function renderStationChips() {
+    stationChips.innerHTML = "";
+    STATIONS.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "st-chip" + (s.id === selectedId ? " active" : "");
+      btn.textContent = s.shortName;
+      btn.dataset.stationId = s.id;
+      btn.addEventListener("click", () => selectStation(s.id, true));
+      stationChips.appendChild(btn);
+    });
+  }
+
+  function updateInspector(station) {
+    stationCode.textContent = `${station.code} · ${station.interchange ? "INTERCHANGE" : "LOCAL STOP"}`;
+    stationDepth.textContent = `DEPTH ${station.depth}`;
+    stationTitle.textContent = station.name;
+    stationSub.textContent = station.subtitle;
+    vignetteText.textContent = station.vignette;
+    acousticName.textContent = `Signature · ${station.acousticName}`;
+    specRt60.textContent = station.rt60;
+    specHz.textContent = station.hz;
+    specEnv.textContent = station.env;
+
+    lineBadges.innerHTML = "";
+    station.lines.forEach((lid) => {
+      const ln = LINES[lid];
+      const badge = document.createElement("span");
+      badge.className = "line-badge";
+      badge.style.color = ln.color;
+      badge.textContent = ln.name;
+      lineBadges.appendChild(badge);
+    });
+
+    visitedStatus.textContent = `VISITED: ${visited.size} / ${STATIONS.length}`;
+    Array.from(stationChips.children).forEach((el) => {
+      el.classList.toggle("active", el.dataset.stationId === station.id);
+    });
+  }
+
+  function selectStation(id, shouldPanAndSound) {
+    const station = stationById[id];
+    if (!station) return;
+    selectedId = id;
+    visited.add(id);
+    updateInspector(station);
+    if (shouldPanAndSound) {
+      targetCamX = station.x;
+      targetCamY = station.y;
+      targetZoom = 1.18;
+      playStationSound(station);
+    }
+  }
+
+  // --- Coordinate transforms ---
+  function getBaseScale() {
+    return Math.min(viewW / 980, viewH / 610);
+  }
+
+  function worldToScreen(wx, wy) {
+    const s = getBaseScale() * camZoom;
+    return {
+      x: viewW / 2 + (wx - camX) * s,
+      y: viewH / 2 + (wy - camY) * s
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    const s = getBaseScale() * camZoom;
+    return {
+      x: camX + (sx - viewW / 2) / s,
+      y: camY + (sy - viewH / 2) / s
+    };
+  }
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvasStage.getBoundingClientRect();
+    viewW = Math.max(300, Math.floor(rect.width));
+    viewH = Math.max(360, Math.floor(rect.height));
+    metroCanvas.width = Math.floor(viewW * dpr);
+    metroCanvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const wRect = waveCanvas.parentElement.getBoundingClientRect();
+    const ww = Math.max(200, Math.floor(wRect.width));
+    const wh = Math.max(48, Math.floor(wRect.height));
+    waveCanvas.width = Math.floor(ww * dpr);
+    waveCanvas.height = Math.floor(wh * dpr);
+    wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function getPointOnPath(lineId, tNorm) {
+    const ids = LINE_PATHS[lineId];
+    const segs = [];
+    let totalLen = 0;
+    for (let i = 0; i < ids.length - 1; i++) {
+      const a = stationById[ids[i]];
+      const b = stationById[ids[i + 1]];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      segs.push({ a, b, len });
+      totalLen += len;
+    }
+    let dist = (tNorm % 1) * totalLen;
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i].len || i === segs.length - 1) {
+        const f = segs[i].len > 0 ? dist / segs[i].len : 0;
+        return {
+          x: segs[i].a.x + (segs[i].b.x - segs[i].a.x) * f,
+          y: segs[i].a.y + (segs[i].b.y - segs[i].a.y) * f
+        };
+      }
+      dist -= segs[i].len;
+    }
+    return { x: 500, y: 310 };
+  }
+
+  // --- Render Loop ---
+  let lastTs = 0;
+  function render(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    // Smooth camera easing
+    camX += (targetCamX - camX) * Math.min(1, dt * 6.5);
+    camY += (targetCamY - camY) * Math.min(1, dt * 6.5);
+    camZoom += (targetZoom - camZoom) * Math.min(1, dt * 6.5);
+
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    // Architectural drafting grid
+    const gridStep = 60;
+    const topLeft = screenToWorld(0, 0);
+    const botRight = screenToWorld(viewW, viewH);
+    const startX = Math.floor(topLeft.x / gridStep) * gridStep;
+    const startY = Math.floor(topLeft.y / gridStep) * gridStep;
+
+    ctx.strokeStyle = "rgba(147, 163, 188, 0.065)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let gx = startX; gx <= botRight.x; gx += gridStep) {
+      const p1 = worldToScreen(gx, topLeft.y);
+      const p2 = worldToScreen(gx, botRight.y);
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+    }
+    for (let gy = startY; gy <= botRight.y; gy += gridStep) {
+      const p1 = worldToScreen(topLeft.x, gy);
+      const p2 = worldToScreen(botRight.x, gy);
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+    }
+    ctx.stroke();
+
+    // Subtle concentric acoustic rings centered on Station Zero
+    const s0 = worldToScreen(500, 310);
+    const sc = getBaseScale() * camZoom;
+    ctx.strokeStyle = "rgba(212, 168, 83, 0.08)";
+    ctx.setLineDash([4, 6]);
+    [130, 260, 390].forEach((rad) => {
+      ctx.beginPath();
+      ctx.arc(s0.x, s0.y, rad * sc, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Draw the 4 transit lines
+    const offsets = { vernier: -3, lighthouse: 3, sensor: -1.5, keel: 1.5 };
+    Object.keys(LINE_PATHS).forEach((lid) => {
+      const ln = LINES[lid];
+      const ids = LINE_PATHS[lid];
+      const dimmed = activeLineFilter !== "all" && activeLineFilter !== lid;
+      const off = offsets[lid] || 0;
+
+      ctx.save();
+      ctx.strokeStyle = ln.color;
+      ctx.globalAlpha = dimmed ? 0.16 : 0.88;
+      ctx.lineWidth = dimmed ? 2.5 : Math.max(3.5, 4.4 * sc);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      if (!dimmed) {
+        ctx.shadowColor = ln.color;
+        ctx.shadowBlur = 10;
+      }
+
+      ctx.beginPath();
+      ids.forEach((sid, idx) => {
+        const st = stationById[sid];
+        const pt = worldToScreen(st.x + off, st.y + off);
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Draw animated trains
+    trains.forEach((tr) => {
+      tr.t = (tr.t + dt * tr.speed) % 1;
+      if (activeLineFilter !== "all" && activeLineFilter !== tr.line) return;
+      const wp = getPointOnPath(tr.line, tr.t);
+      const off = offsets[tr.line] || 0;
+      const sp = worldToScreen(wp.x + off, wp.y + off);
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = LINES[tr.line].color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, Math.max(3, 3.6 * sc), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Draw expanding acoustic ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += dt * 78;
+      rp.alpha -= dt * 0.72;
+      if (rp.alpha <= 0.01 || rp.r >= rp.maxR) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      const sp = worldToScreen(rp.x, rp.y);
+      ctx.save();
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = Math.max(0, rp.alpha);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, rp.r * sc, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw stations
+    STATIONS.forEach((st) => {
+      const sp = worldToScreen(st.x, st.y);
+      const isSelected = st.id === selectedId;
+      const isHovered = st.id === hoveredId;
+      const inFilter = activeLineFilter === "all" || st.lines.includes(activeLineFilter);
+
+      const baseR = st.interchange ? 10 : 7.5;
+      const r = Math.max(6, baseR * Math.min(1.25, sc));
+
+      ctx.save();
+      ctx.globalAlpha = inFilter ? 1 : 0.25;
+
+      // Active halo
+      if (isSelected) {
+        ctx.strokeStyle = "#d4a853";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, r + 6 + Math.sin(ts * 0.005) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Outer ring
+      ctx.fillStyle = "#080d16";
+      ctx.strokeStyle = isSelected ? "#d4a853" : (isHovered ? "#ffffff" : LINES[st.lines[0]].color);
+      ctx.lineWidth = isSelected ? 3.2 : 2.5;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner center dot
+      ctx.fillStyle = isSelected ? "#d4a853" : (visited.has(st.id) ? "#f1ece1" : "rgba(241,236,225,0.4)");
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Station label
+      ctx.font = (isSelected ? "600 " : "500 ") + Math.max(11, Math.round(12 * Math.min(1.15, sc))) + "px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const labelY = sp.y + r + 8;
+      const tw = ctx.measureText(st.shortName).width;
+      ctx.fillStyle = "rgba(8, 13, 22, 0.78)";
+      ctx.fillRect(sp.x - tw / 2 - 5, labelY - 2, tw + 10, 17);
+      ctx.fillStyle = isSelected ? "#ffe6a7" : "#e5edf8";
+      ctx.fillText(st.shortName, sp.x, labelY);
+      ctx.restore();
+    });
+
+    // Draw acoustic waveform strip
+    drawWaveform(dt);
+
+    requestAnimationFrame(render);
+  }
+
+  function drawWaveform(dt) {
+    const ww = waveCanvas.parentElement.clientWidth || 260;
+    const wh = waveCanvas.parentElement.clientHeight || 54;
+    wCtx.clearRect(0, 0, ww, wh);
+
+    wavePhase += dt * (4 + waveFreq * 1.4);
+    waveEnergy = Math.max(0.14, waveEnergy * Math.pow(0.28, dt));
+
+    // Center axis
+    wCtx.strokeStyle = "rgba(147, 163, 188, 0.18)";
+    wCtx.lineWidth = 1;
+    wCtx.beginPath();
+    wCtx.moveTo(0, wh / 2);
+    wCtx.lineTo(ww, wh / 2);
+    wCtx.stroke();
+
+    // Animated harmonic wave
+    wCtx.strokeStyle = waveColor;
+    wCtx.lineWidth = 2;
+    wCtx.beginPath();
+    for (let x = 0; x <= ww; x += 3) {
+      const norm = x / ww;
+      const bell = Math.sin(norm * Math.PI);
+      const y = wh / 2 +
+        Math.sin(norm * Math.PI * waveFreq * 2 + wavePhase) * (wh * 0.34 * waveEnergy * bell) +
+        Math.sin(norm * Math.PI * waveFreq * 4.2 - wavePhase * 1.3) * (wh * 0.12 * waveEnergy * bell);
+      if (x === 0) wCtx.moveTo(x, y);
+      else wCtx.lineTo(x, y);
+    }
+    wCtx.stroke();
+  }
+
+  // --- Hit Testing & Pointer Events ---
+  function findStationAt(sx, sy) {
+    let best = null;
+    let bestDist = 26;
+    STATIONS.forEach((st) => {
+      const sp = worldToScreen(st.x, st.y);
+      const d = Math.hypot(sp.x - sx, sp.y - sy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = st;
+      }
+    });
+    return best;
+  }
+
+  metroCanvas.addEventListener("pointerdown", (e) => {
+    const rect = metroCanvas.getBoundingClientRect();
+    isDragging = true;
+    dragMoved = false;
+    dragStartX = e.clientX - rect.left;
+    dragStartY = e.clientY - rect.top;
+    dragCamStartX = camX;
+    dragCamStartY = camY;
+    metroCanvas.setPointerCapture(e.pointerId);
+  });
+
+  metroCanvas.addEventListener("pointermove", (e) => {
+    const rect = metroCanvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    if (isDragging) {
+      const dx = sx - dragStartX;
+      const dy = sy - dragStartY;
+      if (Math.hypot(dx, dy) > 5) dragMoved = true;
+      const s = getBaseScale() * camZoom;
+      camX = dragCamStartX - dx / s;
+      camY = dragCamStartY - dy / s;
+      targetCamX = camX;
+      targetCamY = camY;
+    } else {
+      const hit = findStationAt(sx, sy);
+      hoveredId = hit ? hit.id : null;
+      canvasStage.style.cursor = hit ? "pointer" : "grab";
+    }
+  });
+
+  metroCanvas.addEventListener("pointerup", (e) => {
+    const rect = metroCanvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    isDragging = false;
+    if (!dragMoved) {
+      const hit = findStationAt(sx, sy);
+      if (hit) {
+        stopTour();
+        selectStation(hit.id, true);
+      }
+    }
+  });
+
+  // --- Controls ---
+  audioToggleBtn.addEventListener("click", () => {
+    audioEnabled = !audioEnabled;
+    audioToggleBtn.classList.toggle("audio-live", audioEnabled);
+    audioToggleBtn.setAttribute("aria-pressed", String(audioEnabled));
+    audioLabel.textContent = audioEnabled ? "Audio: Live" : "Audio: Muted";
+    if (audioEnabled) {
+      ensureAudio();
+      playStationSound(stationById[selectedId]);
+    }
+  });
+
+  replaySoundBtn.addEventListener("click", () => {
+    const st = stationById[selectedId];
+    if (!audioEnabled) {
+      audioEnabled = true;
+      audioToggleBtn.classList.add("audio-live");
+      audioToggleBtn.setAttribute("aria-pressed", "true");
+      audioLabel.textContent = "Audio: Live";
+      ensureAudio();
+    }
+    playStationSound(st);
+  });
+
+  function stopTour() {
+    tourActive = false;
+    if (tourTimer) {
+      clearInterval(tourTimer);
+      tourTimer = null;
+    }
+    tourBtn.classList.remove("tour-active");
+    tourBtn.setAttribute("aria-pressed", "false");
+    tourLabel.textContent = "Ride All 9 Stations";
+  }
+
+  tourBtn.addEventListener("click", () => {
+    if (tourActive) {
+      stopTour();
+      return;
+    }
+    tourActive = true;
+    tourBtn.classList.add("tour-active");
+    tourBtn.setAttribute("aria-pressed", "true");
+    tourLabel.textContent = "Stop Ride";
+
+    let idx = STATIONS.findIndex((s) => s.id === selectedId);
+    const step = () => {
+      idx = (idx + 1) % STATIONS.length;
+      selectStation(STATIONS[idx].id, true);
+    };
+    step();
+    tourTimer = setInterval(step, 4600);
+  });
+
+  resetViewBtn.addEventListener("click", () => {
+    stopTour();
+    activeLineFilter = "all";
+    linePills.forEach((p) => p.classList.toggle("active", p.dataset.line === "all"));
+    mapStatus.textContent = "SCHEMATIC · 4 LINES · 9 STATIONS";
+    targetCamX = 500;
+    targetCamY = 320;
+    targetZoom = 1.0;
+  });
+
+  linePills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const lid = pill.dataset.line;
+      activeLineFilter = lid;
+      linePills.forEach((p) => p.classList.toggle("active", p === pill));
+      if (lid === "all") {
+        mapStatus.textContent = "SCHEMATIC · 4 LINES · 9 STATIONS";
+        targetCamX = 500;
+        targetCamY = 320;
+        targetZoom = 1.0;
+      } else {
+        const ln = LINES[lid];
+        const count = STATIONS.filter((s) => s.lines.includes(lid)).length;
+        mapStatus.textContent = `${ln.name.toUpperCase()} · ${count} STATIONS`;
+        if (!stationById[selectedId].lines.includes(lid)) {
+          const first = STATIONS.find((s) => s.lines.includes(lid));
+          if (first) selectStation(first.id, true);
+        }
+      }
+    });
+  });
+
+  // Init
+  renderStationChips();
+  updateInspector(stationById[selectedId]);
+  resizeCanvases();
+  window.addEventListener("resize", resizeCanvases);
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
