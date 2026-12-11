@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calibre 001-R — Dual-State Hinge &amp; Metrology Inspector · Titan Village</title>
+<style>
+  :root {
+    --bg: #080c12;
+    --panel: #0e1520;
+    --panel-2: #131c2b;
+    --border: rgba(212, 168, 83, 0.24);
+    --border-soft: rgba(148, 178, 214, 0.15);
+    --brass: #d4a853;
+    --brass-bright: #f2cc7b;
+    --cyan: #5eead4;
+    --amber: #f59e0b;
+    --crimson: #fb7185;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(circle at 18% 8%, #111b2c 0%, var(--bg) 56%, #05080d 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8, 12, 18, 0.9);
+    backdrop-filter: blur(8px);
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .seal {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--brass);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brass-bright);
+    background: radial-gradient(circle, rgba(212, 168, 83, 0.2), transparent 72%);
+  }
+
+  .title-block h1 {
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+    font-weight: 600;
+  }
+
+  .title-block p {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+  }
+
+  .pill-status {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    background: rgba(94, 234, 212, 0.08);
+    letter-spacing: 0.05em;
+  }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 920px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .card-head h2 {
+    font-size: 12px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+    font-family: var(--mono);
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-soft);
+    background: var(--panel-2);
+    color: var(--muted);
+  }
+
+  .tag.intact { color: var(--cyan); border-color: rgba(94, 234, 212, 0.4); }
+  .tag.torn { color: var(--crimson); border-color: rgba(251, 113, 133, 0.45); }
+  .tag.warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .btn {
+    appearance: none;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border-soft);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .btn:hover { border-color: var(--brass); color: var(--brass-bright); }
+  .btn.active {
+    background: rgba(212, 168, 83, 0.16);
+    border-color: var(--brass);
+    color: var(--brass-bright);
+  }
+
+  .btn.danger.active {
+    background: rgba(251, 113, 133, 0.15);
+    border-color: var(--crimson);
+    color: var(--crimson);
+  }
+
+  .stage {
+    background: #0a1019;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  svg.hinge-svg {
+    width: 100%;
+    max-width: 480px;
+    height: 190px;
+    display: block;
+  }
+
+  .slider-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--brass);
+    cursor: pointer;
+  }
+
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ledger-cell {
+    background: var(--panel-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .ledger-k {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .ledger-v {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .note-box {
+    background: rgba(212, 168, 83, 0.07);
+    border-left: 3px solid var(--brass);
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #d6dfed;
+  }
+
+  .balance-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: #0a1019;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .beam-svg { width: 100%; max-width: 380px; height: 120px; }
+
+  .wiretap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .case-btn {
+    text-align: left;
+    background: var(--panel-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .case-btn:hover { border-color: var(--brass); }
+  .case-btn.active {
+    border-color: var(--cyan);
+    background: rgba(94, 234, 212, 0.08);
+  }
+
+  .case-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--brass-bright);
+    margin-bottom: 3px;
+  }
+
+  .case-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .receipt-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .receipt-col {
+    background: #0a1019;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .receipt-col h3 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 14px 20px 22px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="seal">001R</div>
+    <div class="title-block">
+      <h1>Calibre 001-R · Dual-State Hinge &amp; Metrology Inspector</h1>
+      <p>AEGIS FRONT-GATE BENCH · SHADOW GEOMETRIC LEDGER · FLAG, DON'T FILL</p>
+    </div>
+  </div>
+  <div class="pill-status" id="headerBadge">SHADOW LEDGER: CALIBRATED</div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="card-head">
+      <h2>1. Dual-State Hinge Topology (Case No. 001-R)</h2>
+      <span class="tag intact" id="hingeStateTag">HINGE_INTACT</span>
+    </div>
+
+    <div class="btn-row" id="specimenBar">
+      <button class="btn active" data-specimen="roll">Sovereign Roll</button>
+      <button class="btn" data-specimen="taco">Folded Tortilla</button>
+      <button class="btn" data-specimen="pastry">6-Plane Pastry</button>
+      <button class="btn" data-specimen="toast">Case 002: Twin Toast</button>
+    </div>
+
+    <div class="stage">
+      <svg class="hinge-svg" viewBox="0 0 460 180" aria-label="Starch hinge cross-section">
+        <defs>
+          <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f2cc7b"/>
+            <stop offset="100%" stop-color="#b88732"/>
+          </linearGradient>
+        </defs>
+        <line x1="25" y1="152" x2="435" y2="152" stroke="rgba(148,178,214,0.22)" stroke-width="1" stroke-dasharray="4 4"/>
+        <g id="hingeDiagram"></g>
+      </svg>
+
+      <div class="slider-wrap">
+        <div class="slider-label">
+          <span>Bite Shear / Hinge Stress</span>
+          <span id="stressVal">12% (Intact)</span>
+        </div>
+        <input id="stressSlider" type="range" min="0" max="100" value="12">
+      </div>
+
+      <div class="btn-row" style="width:100%; justify-content:space-between;">
+        <button class="btn" id="resetHingeBtn">Restore Hinge</button>
+        <button class="btn danger" id="tearHingeBtn">Simulate Mid-Bite Tear</button>
+      </div>
+    </div>
+
+    <div class="ledger-grid">
+      <div class="ledger-cell">
+        <div class="ledger-k">Binding Village Law</div>
+        <div class="ledger-v" id="bindingLawVal">NOT A TACO (Sovereign Roll)</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-k">Shadow Geometric State</div>
+        <div class="ledger-v" id="shadowStateVal">3-PLANE TROUGH · INTACT</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-k">Hysteresis Flag</div>
+        <div class="ledger-v" id="hysteresisVal">NONE (0.00 mm gap)</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-k">Upstream Logging Rule</div>
+        <div class="ledger-v" id="loggingRuleVal">PRESERVE PRIMARY FRAME</div>
+      </div>
+    </div>
+
+    <div class="note-box" id="specimenNote">
+      Sovereign roll stands under Binding Village Law. Dual-State Upstream Logging preserves the intact 3-plane trough unless mid-bite shear crosses 65%—at which point the tear is flagged, never silently averaged.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>2. Calibration Balance &amp; Front-Gate Wiretap</h2>
+      <span class="tag warn" id="balanceTag">CALIBRATION LOCKED</span>
+    </div>
+
+    <div class="balance-wrap">
+      <svg class="beam-svg" viewBox="0 0 360 115" aria-label="Horological calibration balance">
+        <polygon points="180,18 172,34 188,34" fill="#d4a853"/>
+        <rect x="176" y="34" width="8" height="62" rx="3" fill="#253247" stroke="#d4a853" stroke-width="1"/>
+        <rect x="130" y="96" width="100" height="8" rx="4" fill="#1b2638" stroke="rgba(212,168,83,0.4)"/>
+        <g id="beamGroup" transform="rotate(0 180 34)">
+          <line x1="65" y1="34" x2="295" y2="34" stroke="#f2cc7b" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="180" cy="34" r="5" fill="#5eead4"/>
+          <line x1="65" y1="34" x2="50" y2="74" stroke="rgba(212,168,83,0.5)" stroke-width="1.2"/>
+          <line x1="65" y1="34" x2="80" y2="74" stroke="rgba(212,168,83,0.5)" stroke-width="1.2"/>
+          <path d="M44,74 Q65,86 86,74 Z" fill="#1c2738" stroke="#d4a853"/>
+          <text x="65" y="68" text-anchor="middle" fill="#f2cc7b" font-size="10" font-family="monospace">0.01g</text>
+          <line x1="295" y1="34" x2="280" y2="74" stroke="rgba(94,234,212,0.5)" stroke-width="1.2"/>
+          <line x1="295" y1="34" x2="310" y2="74" stroke="rgba(94,234,212,0.5)" stroke-width="1.2"/>
+          <path d="M274,74 Q295,86 316,74 Z" fill="#1c2738" stroke="#5eead4"/>
+          <text x="295" y="68" text-anchor="middle" fill="#5eead4" font-size="10" font-family="monospace" id="rightPanText">SCREW</text>
+        </g>
+      </svg>
+
+      <div class="btn-row">
+        <button class="btn active" id="treatyBtn">Peace Treaty (0.00°)</button>
+        <button class="btn" id="bufferBtn">Apply Tier 3 Buffer (+15%)</button>
+        <button class="btn" id="screwBtn">Log Screws ESTIMATED</button>
+      </div>
+    </div>
+
+    <div class="card-head" style="padding-top:4px;">
+      <h2>3. Front-Gate Discrepancy Receipts</h2>
+      <span class="tag">NO SILENT AVERAGING</span>
+    </div>
+
+    <div class="wiretap-list" id="caseList">
+      <button class="case-btn active" data-case="polyol">
+        <div class="case-title">CASE-01 · Bottle Panel vs. Polyol Web Table</div>
+        <div class="case-sub">Physical packaging NIP takes primary row; web polyol figure stays flagged.</div>
+      </button>
+      <button class="case-btn" data-case="barcode">
+        <div class="case-title">CASE-02 · Twin Regional Barcodes</div>
+        <div class="case-sub">Same product family, two EAN lot numbers, 3 kcal &amp; 1 mg Na variance.</div>
+      </button>
+      <button class="case-btn" data-case="peel">
+        <div class="case-title">CASE-03 · Gross Unpeeled vs. Net Peeled Mass</div>
+        <div class="case-sub">36% peel refuse factor applied only when input explicitly states unpeeled.</div>
+      </button>
+    </div>
+
+    <div class="receipt-split">
+      <div class="receipt-col">
+        <h3>Source A (Primary)</h3>
+        <div id="receiptA"></div>
+      </div>
+      <div class="receipt-col">
+        <h3>Source B (Conflict Flag)</h3>
+        <div id="receiptB"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  CALIBRE 001-R · TITAN VILLAGE · SYNTHETIC METROLOGY SPECIMENS ONLY · ZERO PERSONAL TELEMETRY
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const SPECIMENS = {
+    roll: {
+      law: "NOT A TACO (Sovereign Roll)",
+      intactState: "3-PLANE TROUGH · INTACT",
+      tornState: "SPLIT SANDWICH · HINGE_TORN",
+      ruleIntact: "PRESERVE PRIMARY FRAME",
+      ruleTorn: "FLAG TEAR · NO AVERAGING",
+      note: "Sovereign roll stands under Binding Village Law. Dual-State Upstream Logging preserves the intact 3-plane trough unless mid-bite shear crosses 65%—at which point the tear is flagged, never silently averaged.",
+      mode: "trough"
+    },
+    taco: {
+      law: "CANONICAL TACO (Tortilla)",
+      intactState: "3-PLANE CURVED · INTACT",
+      tornState: "FRACTURED SHELL · HINGE_TORN",
+      ruleIntact: "LOG AS SINGLE TROUGH",
+      ruleTorn: "FLAG SHELL FAILURE",
+      note: "Curved tortilla trough under classic Cube Rule geometry. If the base seam splits under load, log both pre-bite and post-fracture states explicitly.",
+      mode: "trough"
+    },
+    pastry: {
+      law: "6-PLANE CALZONE / PASTRY",
+      intactState: "6-PLANE ENCLOSED · INTACT",
+      tornState: "BREACHED CRUST · HINGE_TORN",
+      ruleIntact: "LOG ENCLOSED SHELL + TAX",
+      ruleTorn: "FLAG CRUST BREACH",
+      note: "Remanded for sodium-tax accounting: an enclosed 6-plane starch wall cannot hide unprinted seasoning debt behind topological immunity.",
+      mode: "calzone"
+    },
+    toast: {
+      law: "DOCKET CASE NO. 002",
+      intactState: "2 × 1-PLANE TOASTS (OR FOLDED)",
+      tornState: "SEPARATED HALVES · DUAL-STATE",
+      ruleIntact: "LOG FOLD vs. OPEN PAIR",
+      ruleTorn: "FLAG SEPARATION EXPLICITLY",
+      note: "Case No. 002 pending Bench ruling: two open-faced planes living together, or one folded taco when pressed together at the hinge.",
+      mode: "toast"
+    }
+  };
+
+  const CASES = {
+    polyol: {
+      a: "Retail Bottle Panel (425 ml)\n242.0 kcal · 30.0 g P\n6.4 g F · 18.3 g C\n111.0 mg Na [PRIMARY]",
+      b: "Brand Web Table (Polyol Incl.)\n287.0 kcal · 30.0 g P\n6.4 g F · 27.2 g C\n140.0 mg Na [FLAGGED]"
+    },
+    barcode: {
+      a: "Lot EAN ...25043 (45 g)\n197.0 kcal · 6.8 g P\n5.8 g F · 29.4 g C\n56.0 mg Na [PRIMARY]",
+      b: "Lot EAN ...05045 (45 g)\n200.0 kcal · 7.0 g P\n6.0 g F · 29.0 g C\n55.0 mg Na [FLAGGED]"
+    },
+    peel: {
+      a: "Input: '100 g peeled'\nFactor: 1.00x Net Flesh\n89.0 kcal · 22.8 g C\n[VERIFIED NET BASIS]",
+      b: "Input: '100 g unpeeled'\nFactor: 0.64x Net (36% refuse)\n57.0 kcal · 14.6 g C\n[ESTIMATED REFUSE]"
+    }
+  };
+
+  let currentSpecimen = "roll";
+  let stress = 12;
+
+  const hingeDiagram = document.getElementById("hingeDiagram");
+  const stressSlider = document.getElementById("stressSlider");
+  const stressVal = document.getElementById("stressVal");
+  const hingeStateTag = document.getElementById("hingeStateTag");
+  const bindingLawVal = document.getElementById("bindingLawVal");
+  const shadowStateVal = document.getElementById("shadowStateVal");
+  const hysteresisVal = document.getElementById("hysteresisVal");
+  const loggingRuleVal = document.getElementById("loggingRuleVal");
+  const specimenNote = document.getElementById("specimenNote");
+  const headerBadge = document.getElementById("headerBadge");
+
+  const beamGroup = document.getElementById("beamGroup");
+  const rightPanText = document.getElementById("rightPanText");
+  const balanceTag = document.getElementById("balanceTag");
+
+  const receiptA = document.getElementById("receiptA");
+  const receiptB = document.getElementById("receiptB");
+
+  function renderHinge() {
+    const spec = SPECIMENS[currentSpecimen];
+    const torn = stress >= 65;
+    const gap = torn ? ((stress - 64) * 0.28).toFixed(2) : "0.00";
+    const splitPx = torn ? (stress - 60) * 0.45 : 0;
+
+    stressVal.textContent = `${stress}% (${torn ? "Torn" : "Intact"})`;
+    hingeStateTag.textContent = torn ? "HINGE_TORN" : "HINGE_INTACT";
+    hingeStateTag.className = `tag ${torn ? "torn" : "intact"}`;
+    bindingLawVal.textContent = spec.law;
+    shadowStateVal.textContent = torn ? spec.tornState : spec.intactState;
+    hysteresisVal.textContent = torn ? `IRREVERSIBLE (${gap} mm gap)` : "NONE (0.00 mm gap)";
+    loggingRuleVal.textContent = torn ? spec.ruleTorn : spec.ruleIntact;
+    specimenNote.textContent = spec.note;
+    headerBadge.textContent = torn ? "SHADOW LEDGER: TEAR FLAGGED" : "SHADOW LEDGER: CALIBRATED";
+
+    const stroke = torn ? "#fb7185" : "#d4a853";
+    const coreColor = torn ? "rgba(251,113,133,0.18)" : "rgba(94,234,212,0.14)";
+
+    if (spec.mode === "trough") {
+      const lx = 140 - splitPx;
+      const rx = 320 + splitPx;
+      const hingePath = torn
+        ? `<path d="M ${lx},52 L ${lx},125 L ${222 - splitPx * 0.5},138" fill="none" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+           <path d="M ${rx},52 L ${rx},125 L ${238 + splitPx * 0.5},138" fill="none" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+           <line x1="230" y1="122" x2="230" y2="148" stroke="#fb7185" stroke-width="2" stroke-dasharray="3 3"/>`
+        : `<path d="M 140,52 L 140,126 Q 230,148 320,126 L 320,52" fill="none" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>`;
+      hingeDiagram.innerHTML = `
+        <ellipse cx="230" cy="100" rx="64" ry="22" fill="${coreColor}" stroke="rgba(94,234,212,0.45)" stroke-width="1.5"/>
+        ${hingePath}
+        <text x="230" y="28" text-anchor="middle" fill="#8b9bb4" font-size="11" font-family="monospace">
+          ${torn ? "HINGE FAILURE: TWO SEPARATE PLANES DETECTED" : "3-PLANE STARCH TROUGH: HINGE INTACT"}
+        </text>`;
+    } else if (spec.mode === "calzone") {
+      hingeDiagram.innerHTML = `
+        <polygon points="150,128 190,58 270,58 310,128" fill="${coreColor}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+        ${torn ? '<line x1="230" y1="54" x2="230" y2="132" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="4 3"/>' : ""}
+        <text x="230" y="28" text-anchor="middle" fill="#8b9bb4" font-size="11" font-family="monospace">
+          ${torn ? "CRUST BREACH: SODIUM DEBT EXPOSED" : "6-PLANE ENCLOSED SHELL · TAX PENDING"}
+        </text>`;
+    } else {
+      const gapToast = torn ? 26 : 4;
+      hingeDiagram.innerHTML = `
+        <rect x="${135 - gapToast}" y="68" width="90" height="62" rx="6" fill="${coreColor}" stroke="${stroke}" stroke-width="4"/>
+        <rect x="${235 + gapToast}" y="68" width="90" height="62" rx="6" fill="${coreColor}" stroke="${stroke}" stroke-width="4"/>
+        <text x="230" y="28" text-anchor="middle" fill="#8b9bb4" font-size="11" font-family="monospace">
+          ${torn ? "2 × OPEN-FACED PLANES (SEPARATED)" : "HINGE-ADJACENT PAIR (CASE 002)"}
+        </text>`;
+    }
+  }
+
+  document.querySelectorAll("#specimenBar .btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#specimenBar .btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentSpecimen = btn.dataset.specimen;
+      renderHinge();
+    });
+  });
+
+  stressSlider.addEventListener("input", () => {
+    stress = Number(stressSlider.value);
+    renderHinge();
+  });
+
+  document.getElementById("resetHingeBtn").addEventListener("click", () => {
+    stress = 12;
+    stressSlider.value = "12";
+    renderHinge();
+  });
+
+  document.getElementById("tearHingeBtn").addEventListener("click", () => {
+    stress = 84;
+    stressSlider.value = "84";
+    renderHinge();
+  });
+
+  function setBalance(mode) {
+    document.getElementById("treatyBtn").classList.toggle("active", mode === "treaty");
+    document.getElementById("bufferBtn").classList.toggle("active", mode === "buffer");
+    document.getElementById("screwBtn").classList.toggle("active", mode === "screw");
+    if (mode === "treaty") {
+      beamGroup.setAttribute("transform", "rotate(0 180 34)");
+      rightPanText.textContent = "SCREW";
+      balanceTag.textContent = "PEACE TREATY: 0.00°";
+    } else if (mode === "buffer") {
+      beamGroup.setAttribute("transform", "rotate(-8 180 34)");
+      rightPanText.textContent = "+15% BUF";
+      balanceTag.textContent = "TIER 3 BUFFER APPLIED";
+    } else {
+      beamGroup.setAttribute("transform", "rotate(8 180 34)");
+      rightPanText.textContent = "ESTIMATED";
+      balanceTag.textContent = "SCREWS LOGGED ESTIMATED";
+    }
+  }
+
+  document.getElementById("treatyBtn").addEventListener("click", () => setBalance("treaty"));
+  document.getElementById("bufferBtn").addEventListener("click", () => setBalance("buffer"));
+  document.getElementById("screwBtn").addEventListener("click", () => setBalance("screw"));
+
+  function selectCase(key) {
+    document.querySelectorAll("#caseList .case-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.case === key);
+    });
+    receiptA.textContent = CASES[key].a;
+    receiptB.textContent = CASES[key].b;
+    receiptA.style.whiteSpace = "pre-line";
+    receiptB.style.whiteSpace = "pre-line";
+  }
+
+  document.querySelectorAll("#caseList .case-btn").forEach((btn) => {
+    btn.addEventListener("click", () => selectCase(btn.dataset.case));
+  });
+
+  renderHinge();
+  setBalance("treaty");
+  selectCase("polyol");
+})();
+</script>
+</body>
+</html>
