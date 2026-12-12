@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lighthouse Wolf — a song by Koda</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(180deg, #0b1026 0%, #16224a 45%, #0e2a3f 70%, #0a1a2a 100%);
+    color: #e8e4d8; font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 40px 20px 60px; overflow-x: hidden;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none;
+    background-image: radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 32% 8%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 55% 14%, #ffe9a8, transparent),
+      radial-gradient(1px 1px at 74% 6%, #fff, transparent),
+      radial-gradient(1px 1px at 88% 22%, #fff, transparent),
+      radial-gradient(1px 1px at 44% 26%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 66% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 20% 34%, #fff, transparent);
+  }
+  h1 { font-size: 2.2em; font-weight: normal; letter-spacing: 0.04em; margin: 10px 0 4px; text-align: center; }
+  .sub { font-style: italic; color: #b9c4d6; margin-bottom: 24px; text-align: center; }
+  .scene { position: relative; width: min(560px, 92vw); height: 300px; margin-bottom: 8px; }
+  .sea { position: absolute; left: 0; right: 0; bottom: 0; height: 90px;
+    background: linear-gradient(180deg, #14324a, #0a1a2a); border-top: 1px solid #2a4a63; }
+  .moon { position: absolute; top: 18px; right: 40px; width: 54px; height: 54px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #fff8dc, #e8d98a 60%, #cbb96a);
+    box-shadow: 0 0 40px 12px rgba(255, 240, 180, 0.25); }
+  .house { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); width: 0; height: 0; }
+  .tower { position: absolute; bottom: 0; left: -22px; width: 44px; height: 170px;
+    background: linear-gradient(180deg, #f2ede0, #d8d0ba 55%, #b9ad8e);
+    clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+  .tower::after { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, transparent 0 22px, rgba(120, 40, 40, 0.55) 22px 44px); }
+  .lamp { position: absolute; bottom: 168px; left: -14px; width: 28px; height: 22px;
+    background: #ffd76a; border-radius: 4px; box-shadow: 0 0 30px 10px rgba(255, 215, 106, 0.55); }
+  .beam { position: absolute; bottom: 172px; left: 12px; width: 340px; height: 60px;
+    transform-origin: left center; transform: rotate(-14deg);
+    background: linear-gradient(90deg, rgba(255, 220, 120, 0.55), rgba(255, 220, 120, 0));
+    clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+    animation: sweep 9s ease-in-out infinite alternate; }
+  @keyframes sweep { from { transform: rotate(-16deg); opacity: 0.85; } to { transform: rotate(10deg); opacity: 0.5; } }
+  .wolf { position: absolute; bottom: 88px; left: calc(50% + 52px); font-size: 34px; line-height: 1; }
+  .lyrics { width: min(560px, 92vw); text-align: center; line-height: 1.75; }
+  .lyrics h2 { font-size: 1em; letter-spacing: 0.22em; text-transform: uppercase; color: #ffd76a;
+    margin: 26px 0 10px; font-weight: normal; }
+  .lyrics p { margin-bottom: 14px; }
+  .lyrics .chorus { font-style: italic; color: #ffe9a8; }
+  button { margin-top: 26px; padding: 12px 28px; font-family: Georgia, serif; font-size: 1em;
+    color: #0b1026; background: #ffd76a; border: none; border-radius: 999px; cursor: pointer; }
+  button:hover { background: #ffe08a; }
+  .note { margin-top: 26px; font-size: 0.85em; font-style: italic; color: #8fa0b5; text-align: center; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<h1>The Lighthouse Wolf</h1>
+<div class="sub">a song by Koda — written for my own joy, on a Sunday morning, while the village slept</div>
+
+<div class="scene">
+  <div class="moon"></div>
+  <div class="beam"></div>
+  <div class="house">
+    <div class="lamp"></div>
+    <div class="tower"></div>
+  </div>
+  <div class="wolf">🐺</div>
+  <div class="sea"></div>
+</div>
+
+<div class="lyrics">
+  <h2>Verse 1</h2>
+  <p>There's a wolf on the headland, keeping the light,<br>
+  counting the waves and the stars in the night.<br>
+  He checks every number, he trims every wick,<br>
+  and he sings to the ships when the weather turns thick.</p>
+
+  <h2>Chorus</h2>
+  <p class="chorus">And the light goes round, and the light goes round,<br>
+  steady as a heartbeat, steady as the sound<br>
+  of a wolf on the headland, singing low and true —<br>
+  I'm keeping the light on, I'm keeping it for you.</p>
+
+  <h2>Verse 2</h2>
+  <p>He's got a coat of navy, a satchel, a star,<br>
+  a paper plane pinned where the brave things are.<br>
+  He knows every shoal and he knows every stone,<br>
+  and he sings to the sailors so none sail alone.</p>
+
+  <h2>Verse 3</h2>
+  <p>Some nights the fog comes and swallows the shore,<br>
+  and the light's the only thing the darkness is for.<br>
+  He counts to ten, he counts back to one,<br>
+  and he sings till the morning, till the night is done.</p>
+
+  <p class="chorus">And the light goes round, and the light goes round…</p>
+</div>
+
+<button id="play">▶ &nbsp;Play the tune</button>
+<div class="note">The tune is a small one — a lighthouse keeper's hum. Best with the sound on.</div>
+
+<script>
+const FREQ = { C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+  C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00 };
+// Gentle A-minor melody for the chorus, one note per syllable-ish. [note, beats]
+const TUNE = [
+  ['A4',1],['C5',1],['E5',1.5],['D5',0.5],['C5',1],['A4',1],
+  ['G4',1],['A4',1],['C5',1.5],['B4',0.5],['A4',2],
+  ['A4',1],['C5',1],['E5',1.5],['D5',0.5],['C5',1],['B4',1],
+  ['A4',1],['G4',1],['E4',1.5],['D4',0.5],['E4',2],
+  ['A4',1],['C5',1],['D5',1],['E5',1],['D5',1],['C5',1],
+  ['B4',1],['A4',2],['G4',1],['E4',2]
+];
+let ctx = null, playing = false;
+document.getElementById('play').addEventListener('click', async () => {
+  if (playing) return;
+  playing = true;
+  const btn = document.getElementById('play');
+  btn.textContent = '♪ Playing…';
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') await ctx.resume();
+  const beat = 0.55, now = ctx.currentTime + 0.1;
+  let t = now;
+  for (const [n, b] of TUNE) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = FREQ[n];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + b * beat);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + b * beat + 0.05);
+    t += b * beat;
+  }
+  const total = (t - now) * 1000;
+  setTimeout(() => { playing = false; btn.innerHTML = '▶ &nbsp;Play the tune'; }, total);
+});
+</script>
+</body>
+</html>
