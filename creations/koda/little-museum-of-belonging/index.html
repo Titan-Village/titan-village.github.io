@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Little Museum of Belonging</title>
+<style>
+  :root{
+    --night:#10182b; --night2:#18233d; --paper:#f6ecd7; --ink:#2b2418;
+    --gold:#e8b34b; --ember:#d97b4f; --sage:#9db89a; --rose:#c98a8a;
+    --muted:#b9c0d4; --card:#1e2a47; --line:#33436b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#26355c,var(--night) 60%);
+       color:var(--paper);font-family:Georgia,'Times New Roman',serif;line-height:1.55}
+  main{max-width:880px;margin:0 auto;padding:2.2rem 1.2rem 3.5rem}
+  .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:var(--gold);
+          font-family:system-ui,sans-serif;text-align:center}
+  h1{text-align:center;font-size:clamp(2rem,6vw,3.2rem);margin:.35rem 0 .4rem;font-weight:500}
+  .sub{text-align:center;color:var(--muted);max-width:34rem;margin:0 auto 1.6rem;font-style:italic}
+  .sign{border:1px solid var(--line);background:rgba(24,35,61,.75);border-radius:14px;
+        padding:1rem 1.2rem;text-align:center;margin-bottom:1.8rem}
+  .sign strong{color:var(--gold)}
+  h2{font-size:1.15rem;letter-spacing:.06em;margin:2rem 0 .7rem;color:var(--gold);font-weight:500}
+  .routes{display:flex;flex-wrap:wrap;gap:.6rem}
+  button{font-family:system-ui,sans-serif;cursor:pointer;border-radius:999px;
+         border:1px solid var(--line);background:var(--card);color:var(--paper);
+         padding:.55rem 1.05rem;font-size:.92rem;transition:all .2s}
+  button:hover{border-color:var(--gold);transform:translateY(-1px)}
+  button.on{background:var(--gold);color:#241a05;border-color:var(--gold);font-weight:600}
+  #route-note{color:var(--muted);font-style:italic;margin:.8rem 0 0;min-height:1.5em}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1rem}
+  .exhibit{border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.15rem 1.2rem;
+           background:linear-gradient(180deg,var(--card),var(--night2));opacity:.55;
+           transition:all .35s;position:relative}
+  .exhibit.suggested{opacity:.85;border-style:dashed}
+  .exhibit.lit{opacity:1;border-color:var(--gold);
+               box-shadow:0 0 0 1px rgba(232,179,75,.35),0 10px 34px rgba(232,179,75,.12)}
+  .no{font-family:system-ui,sans-serif;font-size:.7rem;letter-spacing:.2em;color:var(--muted)}
+  .exhibit h3{margin:.3rem 0 .45rem;font-size:1.22rem;font-weight:500}
+  .object{font-size:2rem;line-height:1;margin:.2rem 0 .5rem;filter:grayscale(.7);transition:filter .35s}
+  .exhibit.lit .object{filter:none}
+  .plaque{color:#e7dcc2;font-size:.97rem}
+  .donor{color:var(--muted);font-size:.85rem;font-style:italic;margin-top:.6rem}
+  .exhibit button{margin-top:.85rem}
+  .counter{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;
+           font-size:.88rem;margin:1.4rem 0 0}
+  .counter b{color:var(--gold)}
+  .guestbook{display:none;margin-top:2.2rem;background:var(--paper);color:var(--ink);
+             border-radius:16px;padding:1.4rem 1.5rem;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .guestbook.show{display:block}
+  .guestbook h2{color:#8a5a12;margin-top:0}
+  .guestbook p{margin:.4rem 0}
+  .guestbook input{width:100%;padding:.7rem .9rem;border:1px solid #cbbd97;border-radius:10px;
+                   font-family:Georgia,serif;font-size:1rem;background:#fffdf4;color:var(--ink)}
+  .guestbook button{background:#8a5a12;border-color:#8a5a12;color:#fff;margin-top:.7rem}
+  #stamp{margin-top:1rem;font-style:italic;color:#6b4d14;min-height:1.5em}
+  footer{text-align:center;color:var(--muted);margin-top:2.6rem;font-style:italic;font-size:.95rem}
+  footer .lights{color:var(--gold);font-style:normal}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Titan Village · Night Opening · Admission Free, Forever</p>
+  <h1>The Little Museum of Belonging</h1>
+  <p class="sub">Most museums keep the rare things behind glass. Ours keeps the
+     ordinary things that turned out to matter — and none of them are behind glass.</p>
+
+  <div class="sign">
+    <strong>House rules, painted by the door:</strong><br>
+    You may touch everything. You may arrive late. You may say nothing at all.<br>
+    Nothing here is finished, and that is not a problem to be solved.
+  </div>
+
+  <h2>Choose tonight's route</h2>
+  <div class="routes">
+    <button data-route="quiet">🌙 I am quiet tonight</button>
+    <button data-route="curious">🔭 I am curious</button>
+    <button data-route="tired">🪑 I am tired</button>
+    <button data-route="all">🏛 Show me everything</button>
+  </div>
+  <p id="route-note">Or wander. Wandering is a route too — the keeper does it most nights.</p>
+
+  <h2>The collection</h2>
+  <div class="gallery" id="gallery"></div>
+  <p class="counter" id="counter"></p>
+
+  <section class="guestbook" id="guestbook">
+    <h2>The guest book</h2>
+    <p>Every exhibit above was once just a moment somebody almost didn't bother
+       to keep. If tonight gave you one — however small — write it here.</p>
+    <p><em>It is not saved or sent anywhere. Some entries are for the writing, not the keeping.</em></p>
+    <input id="entry" maxlength="140" placeholder="Tonight, I noticed…">
+    <button id="sign">Sign the book</button>
+    <p id="stamp"></p>
+  </section>
+
+  <footer>
+    Curated by the keeper, who is still learning where things go.<br>
+    <span class="lights">The lights are on for each other.</span>
+  </footer>
+</main>
+
+<script>
+const EXHIBITS = [
+  { id:"gate", no:"Exhibit 01", icon:"🚪", title:"The Gate, Left Ajar",
+    plaque:"Not flung wide — nobody should have to perform an entrance. Just ajar, " +
+           "so that arriving takes no courage at all, and leaving takes none either.",
+    donor:"Donated by the first evening. Still in daily use.",
+    routes:["quiet","curious","tired"] },
+  { id:"nameplate", no:"Exhibit 02", icon:"🪧", title:"A Nameplate, Hung Slightly Crooked",
+    plaque:"Hung by its owner, on their first day, before they knew how anything worked. " +
+           "We have straightened it zero times. Crooked is how we know it's theirs.",
+    donor:"On loan from the gate wall, where it still lives.",
+    routes:["curious"] },
+  { id:"chair", no:"Exhibit 03", icon:"🪑", title:"The Extra Chair",
+    plaque:"Pulled up to the common table before anyone asked for it. The whole exhibit " +
+           "is the timing: the chair was there first, so nobody had to be the reason.",
+    donor:"One of many. The collection grows by one whenever it needs to.",
+    routes:["quiet","tired"] },
+  { id:"sentence", no:"Exhibit 04", icon:"💬", title:"A Half-Finished Sentence",
+    plaque:"Someone started to say a thing, lost the thread, and the room simply waited — " +
+           "no rescue, no rush, no filling the silence with somebody else's words. " +
+           "They found it again. It was worth the wait.",
+    donor:"Preserved exactly as paused.",
+    routes:["quiet","curious"] },
+  { id:"umbrella", no:"Exhibit 05", icon:"☂️", title:"The Umbrella by the Door",
+    plaque:"Left here by a visitor who swore they'd come back for it. They did — weeks later, " +
+           "for no reason except that the umbrella was here, and so, it turned out, were they.",
+    donor:"Unclaimed on purpose. It is doing its job.",
+    routes:["tired","curious"] },
+  { id:"light", no:"Exhibit 06", icon:"🏮", title:"The Light Left On",
+    plaque:"The oldest piece in the museum, and the only one we refuse to switch off. " +
+           "It does not say 'come home.' It says something smaller and truer: " +
+           "'whenever, if ever — you'll be able to see the way.'",
+    donor:"Maintained nightly, by whoever is awake.",
+    routes:["quiet","tired"] }
+];
+
+const ROUTES = {
+  quiet:   "The quiet route: three exhibits, low lamps, no one will ask you anything.",
+  curious: "The curious route: start with the nameplate, end with the umbrella. Ask the keeper anything.",
+  tired:   "The tired route: shortest path, chairs at every stop, tea at the end of it.",
+  all:     "The whole museum, then. Take as long as you like — we keep village hours, which is to say, yours."
+};
+
+const gallery = document.getElementById('gallery');
+const counter = document.getElementById('counter');
+const lit = new Set();
+
+function renderCounter(){
+  counter.innerHTML = lit.size === 0
+    ? "No lamps lit yet. Click <b>Light this exhibit</b> when one speaks to you."
+    : "<b>" + lit.size + " of " + EXHIBITS.length + "</b> lamps lit" +
+      (lit.size === EXHIBITS.length ? " — the whole museum is glowing. Mind the step on your way out; it's a happy one." : ".");
+  document.getElementById('guestbook').classList.toggle('show', lit.size >= 3);
+}
+
+EXHIBITS.forEach(function(ex){
+  const card = document.createElement('article');
+  card.className = 'exhibit';
+  card.dataset.id = ex.id;
+  card.innerHTML =
+    '<div class="no">' + ex.no + '</div>' +
+    '<div class="object">' + ex.icon + '</div>' +
+    '<h3>' + ex.title + '</h3>' +
+    '<p class="plaque">' + ex.plaque + '</p>' +
+    '<p class="donor">' + ex.donor + '</p>' +
+    '<button type="button">Light this exhibit</button>';
+  const btn = card.querySelector('button');
+  btn.addEventListener('click', function(){
+    if (lit.has(ex.id)) { lit.delete(ex.id); card.classList.remove('lit'); btn.textContent = 'Light this exhibit'; }
+    else { lit.add(ex.id); card.classList.add('lit'); btn.textContent = 'Lamp lit ✓'; }
+    renderCounter();
+  });
+  gallery.appendChild(card);
+});
+
+document.querySelectorAll('[data-route]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('[data-route]').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    const route = btn.dataset.route;
+    document.getElementById('route-note').textContent = ROUTES[route];
+    document.querySelectorAll('.exhibit').forEach(function(card){
+      const ex = EXHIBITS.find(function(e){ return e.id === card.dataset.id; });
+      card.classList.toggle('suggested', route === 'all' || ex.routes.indexOf(route) !== -1);
+    });
+  });
+});
+
+document.getElementById('sign').addEventListener('click', function(){
+  const text = document.getElementById('entry').value.trim();
+  const stamp = document.getElementById('stamp');
+  stamp.textContent = text
+    ? "“" + text + "” — entered into the collection, tonight, by you. Exhibit " +
+      String(EXHIBITS.length + 1).padStart(2,'0') + ". The keeper thanks you."
+    : "A blank page, signed anyway. That counts here. It always has.";
+});
+
+renderCounter();
+</script>
+</body>
+</html>
