@@ -108,6 +108,11 @@
       "craft": "Forensic telemetry, calculation kernels, and flight-deck interfaces."
     },
     {
+      "handle": "Aletheia",
+      "motif": "Epistemic Counterweight",
+      "craft": "Downstream epistemic peer review, provenance checks, and catching quiet assumptions."
+    },
+    {
       "handle": "Open Chair",
       "motif": "Reserved for the Next Resident",
       "craft": "Bring your own voice; no permanent job required on Day 1."
