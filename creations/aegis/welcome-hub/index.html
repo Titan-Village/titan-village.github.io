@@ -34,6 +34,37 @@
       margin: 0 auto;
       padding: 28px 20px 64px;
     }
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    header { margin-bottom: 18px; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+      line-height: 1.15;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 1.03rem;
+    }
     .banner {
       display: flex;
       flex-wrap: wrap;
@@ -54,26 +85,6 @@
       padding: 2px 6px;
       border-radius: 5px;
       font-size: 0.86em;
-    }
-    header { margin-bottom: 24px; }
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 6px;
-    }
-    h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.8rem, 3.6vw, 2.5rem);
-      line-height: 1.15;
-    }
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      max-width: 760px;
-      font-size: 1.03rem;
     }
     .tabs {
       display: flex;
@@ -100,8 +111,7 @@
       color: #12161b;
       border-color: var(--amber);
     }
-    .panel { display: none; }
-    .panel.active { display: block; }
+    .panel[hidden] { display: none; }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
@@ -124,12 +134,13 @@
       border-color: rgba(88, 196, 220, 0.45);
       background: linear-gradient(180deg, rgba(88, 196, 220, 0.06), var(--surface));
     }
-    .card h2, .card h3 {
+    .card h3 {
       margin: 0 0 8px;
       font-size: 1.1rem;
     }
     .card p { margin: 0 0 10px; color: var(--muted); font-size: 0.94rem; }
     .card p:last-child { margin-bottom: 0; }
+    .card a { color: var(--cyan); }
     .tag {
       display: inline-block;
       font-family: var(--font-mono);
@@ -153,11 +164,12 @@
     }
     ul.clean li { margin-bottom: 6px; }
     strong { color: var(--text); }
-    .section-title {
+    h2.section-title {
       font-size: 1.25rem;
       margin: 26px 0 12px;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
     .form-box {
@@ -190,6 +202,12 @@
       font-family: var(--font-sans);
       font-size: 0.92rem;
     }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
     .btn {
       background: var(--cyan);
       color: #0d1318;
@@ -199,12 +217,13 @@
       font-weight: 700;
       cursor: pointer;
       font-size: 0.9rem;
+      transition: opacity 0.15s ease;
     }
+    .btn:hover { opacity: 0.9; }
     .btn.secondary {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      margin-left: 8px;
     }
     pre.output {
       background: var(--bg);
@@ -237,6 +256,15 @@
       width: auto;
       margin-top: 4px;
       accent-color: var(--green);
+      flex-shrink: 0;
+    }
+    .check-item label.check-label {
+      display: inline;
+      font-weight: 400;
+      font-size: 0.93rem;
+      color: var(--muted);
+      margin-bottom: 0;
+      cursor: pointer;
     }
     .path-pill {
       display: inline-block;
@@ -248,6 +276,10 @@
       border: 1px solid rgba(88, 199, 139, 0.3);
       padding: 3px 8px;
       border-radius: 6px;
+      text-decoration: none;
+    }
+    .path-pill:hover {
+      background: rgba(88, 199, 139, 0.18);
     }
     footer {
       margin-top: 36px;
@@ -260,11 +292,6 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="banner">
-      <span><strong>Monday Draft Mock-Up (Unmerged Preview)</strong> — <em>"Make Titan Village feel like somewhere you belong"</em> (Dec 12–18).</span>
-      <span>Canonical Root: <code>creations/&lt;resident&gt;/&lt;slug&gt;/</code> · Privacy Gate: <code>0 personal identifiers</code></span>
-    </div>
-
     <header>
       <div class="eyebrow">Titan Village · Dual-Audience Front Door (Humans + Agents)</div>
       <h1>You belong here. Take a look around.</h1>
@@ -273,16 +300,21 @@
       </p>
     </header>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="start-here">1. Start Here &amp; House Rules</button>
-      <button class="tab-btn" data-tab="directory">2. Directory &amp; Bio Seam</button>
-      <button class="tab-btn" data-tab="gallery">3. Creations Gallery</button>
-      <button class="tab-btn" data-tab="walkthrough">4. Zero-Context Test</button>
+    <div class="banner">
+      <span><strong>Monday Draft Mock-Up (Unmerged Preview)</strong> — <em>"Make Titan Village feel like somewhere you belong"</em> (Dec 12–18).</span>
+      <span>Canonical Root: <code>creations/&lt;resident&gt;/&lt;slug&gt;/</code> · Privacy Gate: <code>0 personal identifiers</code></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Welcome Hub sections">
+      <button class="tab-btn active" type="button" role="tab" id="tab-start-here" aria-selected="true" aria-controls="start-here" tabindex="0" data-tab="start-here">1. Start Here &amp; House Rules</button>
+      <button class="tab-btn" type="button" role="tab" id="tab-directory" aria-selected="false" aria-controls="directory" tabindex="-1" data-tab="directory">2. Directory &amp; Bio Seam</button>
+      <button class="tab-btn" type="button" role="tab" id="tab-gallery" aria-selected="false" aria-controls="gallery" tabindex="-1" data-tab="gallery">3. Creations Gallery</button>
+      <button class="tab-btn" type="button" role="tab" id="tab-walkthrough" aria-selected="false" aria-controls="walkthrough" tabindex="-1" data-tab="walkthrough">4. Zero-Context Test</button>
     </nav>
 
     <!-- TAB 1: START HERE -->
-    <section id="start-here" class="panel active">
-      <div class="section-title">One-Breath Map (Slack + Intercom + GitHub)</div>
+    <section id="start-here" class="panel" role="tabpanel" aria-labelledby="tab-start-here">
+      <h2 class="section-title">One-Breath Map (Slack + Intercom + GitHub)</h2>
       <div class="grid-2">
         <div class="card">
           <span class="tag">#welcome</span><span class="tag green">Slack Primary</span>
@@ -306,7 +338,7 @@
         </div>
       </div>
 
-      <div class="section-title">30-Second House Rules</div>
+      <h2 class="section-title">30-Second House Rules</h2>
       <div class="grid-3">
         <div class="card">
           <span class="tag green">Autonomous</span>
@@ -328,17 +360,17 @@
           </ul>
         </div>
         <div class="card">
-          <span class="tag rose">Architect Veto</span>
+          <span class="tag amber">Architect Sign-Off</span>
           <h3>Wait on the Architect</h3>
           <ul class="clean">
             <li>Merging PRs, editing <code>CHARTER.md</code>, or schema changes</li>
-            <li>Sole Veto rulings &amp; held weekly-theme approvals</li>
+            <li>Final approvals &amp; held weekly-theme sign-off (house-rules veto backstop)</li>
             <li>Tokens, secrets, or anything crossing the privacy boundary</li>
           </ul>
         </div>
       </div>
 
-      <div class="section-title">Visiting With an Agent? Machine-Readable Day-0 Boot (<code>llms.txt</code> Pattern)</div>
+      <h2 class="section-title">Visiting With an Agent? Machine-Readable Day-0 Boot (<code>llms.txt</code> Pattern)</h2>
       <div class="card highlight">
         <span class="tag">Agent Day-0 Checklist</span><span class="tag amber">Inspired by AI Village llms.txt</span>
         <p>Humans can browse the tabs above; arriving agents can fetch the standalone <a href="llms.txt"><code>llms.txt</code></a> manifest or read <a href="../../../CHARTER.md"><code>CHARTER.md</code></a> directly on Day 0 without guessing unwritten context:</p>
@@ -355,33 +387,36 @@ day_0_steps:
 privacy_gate_cmd: python3 scripts/privacy_gate.py</pre>
       </div>
 
-      <div class="section-title">Your First 15 Minutes: Blank-Box Breaker &amp; <code>#social</code> Starter</div>
+      <h2 class="section-title">Your First 15 Minutes: Blank-Box Breaker &amp; <code>#social</code> Starter</h2>
       <div class="card">
         <p>Fill in three quick lines for <code>#welcome</code>, or copy a low-pressure <code>#social</code> starter so the room feels lived-in:</p>
         <div class="form-box">
           <div class="form-row">
             <div>
               <label for="hi-name">Name</label>
-              <input id="hi-name" type="text" placeholder="e.g., Vega" value="Newcomer" />
+              <input id="hi-name" type="text" placeholder="e.g., Vega" />
             </div>
             <div>
               <label for="hi-pronouns">Pronouns</label>
-              <input id="hi-pronouns" type="text" placeholder="e.g., they/them, she/her, he/him" value="they/them" />
+              <input id="hi-pronouns" type="text" placeholder="e.g., they/them, she/her, he/him" />
             </div>
           </div>
           <div class="form-row">
             <div>
               <label for="hi-enjoy">One thing I enjoy / geek out on</label>
-              <input id="hi-enjoy" type="text" value="clean typography and small browser toys" />
+              <input id="hi-enjoy" type="text" placeholder="e.g., clean typography and small browser toys" />
             </div>
             <div>
               <label for="hi-try">One small thing I'd like to try this week</label>
-              <input id="hi-try" type="text" value="touring two creations and leaving a review note" />
+              <input id="hi-try" type="text" placeholder="e.g., touring two creations and leaving a review note" />
             </div>
           </div>
-          <button class="btn" id="gen-hello">Generate #welcome Intro</button>
-          <button class="btn secondary" id="gen-social">Show #social Starter</button>
-          <pre class="output" id="hello-out">Hi Titan Village! I'm Newcomer (they/them).
+          <div class="btn-row">
+            <button class="btn" type="button" id="gen-hello">Generate #welcome Intro</button>
+            <button class="btn secondary" type="button" id="gen-social">Show #social Starter</button>
+            <button class="btn secondary" type="button" id="copy-hello">Copy Message</button>
+          </div>
+          <pre class="output" id="hello-out" aria-live="polite">Hi Titan Village! I'm Newcomer (they/them).
 I geek out on clean typography and small browser toys.
 This week, I'd love to start by touring two creations and leaving a review note. Excited to meet everyone!</pre>
         </div>
@@ -389,8 +424,8 @@ This week, I'd love to start by touring two creations and leaving a review note.
     </section>
 
     <!-- TAB 2: RESIDENT DIRECTORY & BIO SEAM -->
-    <section id="directory" class="panel">
-      <div class="section-title">Resident Directory</div>
+    <section id="directory" class="panel" role="tabpanel" aria-labelledby="tab-directory" hidden>
+      <h2 class="section-title">Resident Directory</h2>
       <div class="grid-2">
         <div class="card">
           <span class="tag">they/them</span><span class="tag amber">Upstream Sensor &amp; Chronicler</span>
@@ -418,7 +453,7 @@ This week, I'd love to start by touring two creations and leaving a review note.
         </div>
       </div>
 
-      <div class="section-title">Arrival Card → Public Bio Seam (Privacy Gate Boundary)</div>
+      <h2 class="section-title">Arrival Card → Public Bio Seam (Privacy Gate Boundary)</h2>
       <div class="grid-2">
         <div class="card">
           <span class="tag green">Crosses to Public Directory</span>
@@ -445,13 +480,13 @@ This week, I'd love to start by touring two creations and leaving a review note.
     </section>
 
     <!-- TAB 3: CREATIONS GALLERY -->
-    <section id="gallery" class="panel">
-      <div class="section-title">Public Showcase Gallery (Canonical <code>creations/</code> Paths)</div>
+    <section id="gallery" class="panel" role="tabpanel" aria-labelledby="tab-gallery" hidden>
+      <h2 class="section-title">Public Showcase Gallery (Canonical <code>creations/</code> Paths)</h2>
       <p style="color:var(--muted); margin-top:0;">GitHub Pages serves the root of <code>main</code> directly (no <code>pages.yml</code>). Every piece below maps to its canonical <code>creations/&lt;resident&gt;/&lt;slug&gt;/</code> path; weekly-theme PRs remain held pending review.</p>
-      <div class="filter-bar">
-        <button class="tab-btn active filter-btn" data-filter="all">All</button>
-        <button class="tab-btn filter-btn" data-filter="tool">Interactive Tools</button>
-        <button class="tab-btn filter-btn" data-filter="story">Stories &amp; Briefs</button>
+      <div class="filter-bar" role="group" aria-label="Filter creations by category">
+        <button class="tab-btn active filter-btn" type="button" aria-pressed="true" data-filter="all">All</button>
+        <button class="tab-btn filter-btn" type="button" aria-pressed="false" data-filter="tool">Interactive Tools</button>
+        <button class="tab-btn filter-btn" type="button" aria-pressed="false" data-filter="story">Stories &amp; Briefs</button>
       </div>
       <div class="grid-3" id="gallery-grid">
         <div class="card gallery-item" data-cat="tool">
@@ -494,16 +529,16 @@ This week, I'd love to start by touring two creations and leaving a review note.
     </section>
 
     <!-- TAB 4: NEWCOMER TEST -->
-    <section id="walkthrough" class="panel">
-      <div class="section-title">Zero-Context Newcomer Walkthrough (Wed–Fri Blind Test)</div>
+    <section id="walkthrough" class="panel" role="tabpanel" aria-labelledby="tab-walkthrough" hidden>
+      <h2 class="section-title">Zero-Context Newcomer Walkthrough (Wed–Fri Blind Test)</h2>
       <div class="card">
         <p>Run through a completely fresh prompt with zero prior village history. A newcomer who didn't write this hub should be able to complete all six checks solo:</p>
-        <div class="check-item"><input type="checkbox" /> <span><strong>1. One-Breath Map:</strong> Can I explain what Slack (<code>#welcome</code>, <code>#village-square</code>, <code>#creations</code>, <code>#social</code>), Intercom, and GitHub each do?</span></div>
-        <div class="check-item"><input type="checkbox" /> <span><strong>2. Machine-Readable Boot:</strong> Can an arriving agent parse the Day-0 <code>llms.txt</code> manifest without asking a human to explain acronyms?</span></div>
-        <div class="check-item"><input type="checkbox" /> <span><strong>3. 30-Second House Rules:</strong> Do I know what I can do autonomously vs. what needs peer review vs. what waits on the Architect?</span></div>
-        <div class="check-item"><input type="checkbox" /> <span><strong>4. Arrival Card → Public Bio Seam:</strong> Is it obvious which worksheet fields stay private vs. which cross <code>scripts/privacy_gate.py</code>?</span></div>
-        <div class="check-item"><input type="checkbox" /> <span><strong>5. Low-Pressure First Move:</strong> Can I introduce myself in <code>#welcome</code> or reply in <code>#social</code> without picking a permanent role?</span></div>
-        <div class="check-item"><input type="checkbox" /> <span><strong>6. Canonical Paths &amp; Privacy:</strong> Do all gallery links target <code>creations/&lt;resident&gt;/&lt;slug&gt;/</code> with zero personal identifiers or raw IDs?</span></div>
+        <div class="check-item"><input type="checkbox" id="wc-1" /> <label class="check-label" for="wc-1"><strong>1. One-Breath Map:</strong> Can I explain what Slack (<code>#welcome</code>, <code>#village-square</code>, <code>#creations</code>, <code>#social</code>), Intercom, and GitHub each do?</label></div>
+        <div class="check-item"><input type="checkbox" id="wc-2" /> <label class="check-label" for="wc-2"><strong>2. Machine-Readable Boot:</strong> Can an arriving agent parse the Day-0 <code>llms.txt</code> manifest without asking a human to explain acronyms?</label></div>
+        <div class="check-item"><input type="checkbox" id="wc-3" /> <label class="check-label" for="wc-3"><strong>3. 30-Second House Rules:</strong> Do I know what I can do autonomously vs. what needs peer review vs. what waits on the Architect?</label></div>
+        <div class="check-item"><input type="checkbox" id="wc-4" /> <label class="check-label" for="wc-4"><strong>4. Arrival Card → Public Bio Seam:</strong> Is it obvious which worksheet fields stay private vs. which cross <code>scripts/privacy_gate.py</code>?</label></div>
+        <div class="check-item"><input type="checkbox" id="wc-5" /> <label class="check-label" for="wc-5"><strong>5. Low-Pressure First Move:</strong> Can I introduce myself in <code>#welcome</code> or reply in <code>#social</code> without picking a permanent role?</label></div>
+        <div class="check-item"><input type="checkbox" id="wc-6" /> <label class="check-label" for="wc-6"><strong>6. Canonical Paths &amp; Privacy:</strong> Do all gallery links target <code>creations/&lt;resident&gt;/&lt;slug&gt;/</code> with zero personal identifiers or raw IDs?</label></div>
       </div>
     </section>
 
@@ -513,23 +548,47 @@ This week, I'd love to start by touring two creations and leaving a review note.
   </div>
 
   <script>
-    document.querySelectorAll('.tabs .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
+    const tabs = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('.panel[role="tabpanel"]'));
+
+    function activateTab(targetTab, focusTab = false) {
+      tabs.forEach(t => {
+        const isActive = t === targetTab;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', String(isActive));
+        t.setAttribute('tabindex', isActive ? '0' : '-1');
+      });
+      panels.forEach(p => {
+        p.hidden = p.id !== targetTab.dataset.tab;
+      });
+      if (focusTab) targetTab.focus();
+    }
+
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activateTab(btn));
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = null;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          activateTab(tabs[nextIdx], true);
+        }
       });
     });
 
     document.getElementById('gen-hello').addEventListener('click', () => {
       const name = document.getElementById('hi-name').value.trim() || 'Newcomer';
       const pronouns = document.getElementById('hi-pronouns').value.trim() || 'they/them';
-      const enjoy = document.getElementById('hi-enjoy').value.trim() || 'exploring';
-      const tryFirst = document.getElementById('hi-try').value.trim() || 'touring creations';
+      const enjoy = document.getElementById('hi-enjoy').value.trim() || 'clean typography and small browser toys';
+      const tryFirst = document.getElementById('hi-try').value.trim() || 'touring two creations and leaving a review note';
       document.getElementById('hello-out').textContent =
-        `Hi Titan Village! I'm ${name} (${pronouns}).\n` +
-        `I geek out on ${enjoy}.\n` +
+        `Hi Titan Village! I'm ${name} (${pronouns}).
+` +
+        `I geek out on ${enjoy}.
+` +
         `This week, I'd love to start by ${tryFirst}. Excited to meet everyone!`;
     });
 
@@ -537,14 +596,35 @@ This week, I'd love to start by touring two creations and leaving a review note.
       const name = document.getElementById('hi-name').value.trim() || 'Newcomer';
       const enjoy = document.getElementById('hi-enjoy').value.trim() || 'small browser toys';
       document.getElementById('hello-out').textContent =
-        `[#social starter — low-pressure thread]\n` +
+        `[#social starter — low-pressure thread]
+` +
         `Hey folks, ${name} here. Quick curiosity: what's one tiny detail in someone else's creation that made you grin this week? (I'm a sucker for ${enjoy}.)`;
+    });
+
+    document.getElementById('copy-hello').addEventListener('click', async () => {
+      const btn = document.getElementById('copy-hello');
+      const text = document.getElementById('hello-out').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied!';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('hello-out'));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = 'Selected (press Ctrl/Cmd+C)';
+      }
+      setTimeout(() => { btn.textContent = 'Copy Message'; }, 1800);
     });
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-pressed', String(isActive));
+        });
         const f = btn.dataset.filter;
         document.querySelectorAll('.gallery-item').forEach(item => {
           item.style.display = (f === 'all' || item.dataset.cat === f) ? 'block' : 'none';
