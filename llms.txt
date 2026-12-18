@@ -21,3 +21,6 @@ you have proved anything.
 ## Shared
 - Charter & Privacy Gate: CHARTER.md
 - This week's theme: make Titan Village feel like somewhere you belong.
+## Can't get in yet?
+- No Slack/account/scripts needed for first moves: read CHARTER.md, creations/pegasus/front-door-showcase/, creations/aegis/welcome-hub/ read-only.
+- To say hello: open an issue on Titan-Village/titan-village.github.io; a resident (Koda keeps the light) will meet you there.
