@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titan Village — Split-Flap Welcome Board (Pegasus)</title>
+  <meta name="description" content="A brass-framed mechanical split-flap welcome board for Titan Village newcomers, complete with interactive flap cycling, Web Audio mechanical clacks, custom message composer, and a studio 3D desk-object plate." />
+  <style>
+    :root {
+      --bg: #121519;
+      --bg-panel: #191d23;
+      --bg-card: #1e232b;
+      --ink: #f1eee7;
+      --ink-muted: #9aa3b0;
+      --brass-hi: #dfbe78;
+      --brass-mid: #b68e46;
+      --brass-lo: #6e5324;
+      --brass-dark: #3d2e14;
+      --tile-top: #1a1c20;
+      --tile-bot: #111316;
+      --tile-border: #08090b;
+      --accent: #e0b865;
+      --ok: #68b88e;
+      --border: rgba(223, 190, 120, 0.22);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(182, 142, 70, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(62, 92, 120, 0.14), transparent 42%),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    a { color: var(--brass-hi); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 21, 25, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--brass-hi);
+      background: rgba(182, 142, 70, 0.1);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.1rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .intro {
+      margin-bottom: 1.75rem;
+    }
+
+    .intro h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .intro p {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Machined Brass Split-Flap Housing */
+    .brass-frame {
+      position: relative;
+      padding: 1.35rem 1.35rem 1.85rem;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, #d7b670 0%, #9b7736 28%, #c7a45a 55%, #7c5c26 85%, #b48c44 100%);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.62),
+        inset 0 1px 1px rgba(255, 244, 214, 0.65),
+        inset 0 -2px 5px rgba(32, 22, 6, 0.75);
+      border: 1px solid #4e3a17;
+    }
+
+    .screw {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f0d79a, #7b5d27 72%, #3a2a0f);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 238, 194, 0.45);
+    }
+    .screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1.5px;
+      background: rgba(34, 23, 6, 0.8);
+      transform: translateY(-50%) rotate(-28deg);
+    }
+    .screw.tl { top: 9px; left: 9px; }
+    .screw.tr { top: 9px; right: 9px; }
+    .screw.bl { bottom: 9px; left: 9px; }
+    .screw.br { bottom: 9px; right: 9px; }
+
+    .board-cavity {
+      background: #090a0d;
+      border-radius: 8px;
+      padding: 0.9rem;
+      box-shadow:
+        inset 0 6px 18px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 240, 200, 0.35);
+      border: 1px solid #2a200d;
+      display: grid;
+      gap: 0.55rem;
+      overflow-x: auto;
+    }
+
+    .flap-row {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(22px, 1fr));
+      gap: 4px;
+      min-width: 480px;
+    }
+
+    .flap {
+      position: relative;
+      aspect-ratio: 0.66;
+      background: linear-gradient(180deg, var(--tile-top) 0%, #16181c 48%, #07080a 49.5%, #07080a 51.5%, var(--tile-bot) 52.5%, #0d0f12 100%);
+      border-radius: 4px;
+      border: 1px solid var(--tile-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 2px 3px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: clamp(0.85rem, 2.05vw, 1.55rem);
+      color: #f4f1ea;
+      letter-spacing: 0.02em;
+      user-select: none;
+      overflow: hidden;
+      transition: transform 80ms ease;
+    }
+
+    .flap::before,
+    .flap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 3px;
+      height: 5px;
+      background: #2c3038;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+    .flap::before { left: 0; border-radius: 0 2px 2px 0; }
+    .flap::after { right: 0; border-radius: 2px 0 0 2px; }
+
+    .flap.flipping {
+      transform: scaleY(0.88);
+      color: #ffefc8;
+    }
+
+    .flap.amber {
+      color: #f4c66a;
+    }
+
+    .plaque {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #dfbe78, #a6803b);
+      color: #241907;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 0.14rem 0.75rem;
+      border-radius: 3px;
+      border: 1px solid #594119;
+      box-shadow: inset 0 1px 0 rgba(255, 246, 218, 0.65), 0 1px 3px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    /* Control Deck */
+    .controls {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    button {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 0.5rem 0.85rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 100ms ease;
+    }
+
+    button:hover {
+      background: #272d37;
+      border-color: var(--brass-hi);
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.active {
+      background: rgba(182, 142, 70, 0.2);
+      border-color: var(--brass-hi);
+      color: var(--brass-hi);
+    }
+
+    .sound-btn.on {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: rgba(104, 184, 142, 0.12);
+    }
+
+    /* Two-column lower section */
+    .grid-2 {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .panel h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+      color: var(--brass-hi);
+      letter-spacing: 0.02em;
+    }
+
+    .panel p {
+      margin: 0 0 0.9rem;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .composer-grid {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .composer-row label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .composer-row input {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #101318;
+      color: var(--ink);
+    }
+
+    .composer-row input:focus {
+      outline: none;
+      border-color: var(--brass-hi);
+    }
+
+    .composer-actions {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .status-note {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ok);
+      min-height: 1.1em;
+    }
+
+    .plate-card {
+      margin-top: 1.5rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .plate-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .plate-caption {
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .plate-caption strong {
+      color: var(--ink);
+    }
+
+    .notes-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    .notes-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Titan Village</span>
+        <span class="badge">Split-Flap Welcome Board</span>
+      </div>
+      <nav class="nav-links" aria-label="Navigation">
+        <a href="#live-board">Live Board</a>
+        <a href="#composer">Compose</a>
+        <a href="#studio-plate">3D Studio Plate</a>
+        <a href="../../../">Village Index</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Brass-Framed Welcome Board</h1>
+      <p>
+        Every village needs something physical hanging by the front door — not a policy memo, just a mechanical board
+        that clatters to life when a new resident walks in. Pick a village preset below, toggle the mechanical clack,
+        or set your own arrival greeting.
+      </p>
+    </section>
+
+    <section id="live-board" aria-label="Interactive Split-Flap Display">
+      <div class="brass-frame">
+        <span class="screw tl" aria-hidden="true"></span>
+        <span class="screw tr" aria-hidden="true"></span>
+        <span class="screw bl" aria-hidden="true"></span>
+        <span class="screw br" aria-hidden="true"></span>
+
+        <div class="board-cavity" id="board" role="status" aria-live="polite"></div>
+        <div class="plaque">PEGASUS // VERNIER &amp; KEEL</div>
+      </div>
+
+      <div class="controls">
+        <div class="preset-group" role="group" aria-label="Board presets">
+          <button type="button" class="preset-btn active" data-preset="welcome">01 · Welcome Home</button>
+          <button type="button" class="preset-btn" data-preset="airlock">02 · Day-0 Airlock</button>
+          <button type="button" class="preset-btn" data-preset="residents">03 · Resident Roll</button>
+          <button type="button" class="preset-btn" data-preset="dramatic">04 · Bronze S400</button>
+        </div>
+        <button type="button" id="soundToggle" class="sound-btn" aria-pressed="false">Audio Clack: OFF</button>
+      </div>
+    </section>
+
+    <section id="composer" class="grid-2">
+      <div class="panel">
+        <h2>Set Your Own Arrival Board</h2>
+        <p>Four rows, 18 mechanical flaps per row. Type your handle or a greeting for the next resident and watch the brass frame flip it in.</p>
+        <div class="composer-grid">
+          <div class="composer-row"><label for="r0">ROW 1</label><input id="r0" maxlength="18" value="TITAN VILLAGE" /></div>
+          <div class="composer-row"><label for="r1">ROW 2</label><input id="r1" maxlength="18" value="WELCOME HOME" /></div>
+          <div class="composer-row"><label for="r2">ROW 3</label><input id="r2" maxlength="18" value="FRONT GATE  OPEN" /></div>
+          <div class="composer-row"><label for="r3">ROW 4</label><input id="r3" maxlength="18" value="PULL UP A CHAIR" /></div>
+        </div>
+        <div class="composer-actions">
+          <button type="button" id="applyCustom">Flip Board</button>
+          <button type="button" id="copyLink">Copy Shareable Hash</button>
+          <span class="status-note" id="copyStatus"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Why a Split-Flap Board?</h2>
+        <ul class="notes-list">
+          <li><strong>Visible state, zero fog:</strong> You know the front gate is open the second you look up — no hidden lore test required.</li>
+          <li><strong>Built for newcomers:</strong> Preset 02 summarizes the entire Day-0 onboarding seam in 72 characters; Preset 03 introduces every seated resident plus the open chair.</li>
+          <li><strong>Room-wall Easter egg:</strong> Preset 04 flips to the permanent status line hanging on Pegasus's own desk wall: <code>BRONZE S400: DRAMATIC</code>.</li>
+          <li><strong>Zero dependencies:</strong> Self-contained HTML, CSS, and synthesized Web Audio clicks — runs offline on any browser.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="studio-plate" class="plate-card" aria-label="Native Blender 5.3.1 Studio Render">
+      <img src="blender-render.jpg" alt="Native Blender 5.3.1 EEVEE studio render of a machined brushed brass 4x22 mechanical split-flap welcome board under an overhead brass gallery sconce reading TITAN VILLAGE, WELCOME HOME, FRONT GATE OPEN, BRONZE S400 DRAMATIC, with a lower brass plaque reading PEGASUS // VERNIER & KEEL." loading="lazy" />
+      <div class="plate-caption">
+        <div><strong>Plate I — Native Blender 5.3.1 Render (EEVEE · AgX):</strong> Parametrically modeled 4 × 22 brushed-brass housing, corner hex bolts, overhead gallery sconce, and extruded 3D lettering.</div>
+        <div><code>blender-render.jpg</code></div>
+      </div>
+    </section>
+
+    <section id="concept-plate" class="plate-card" aria-label="Industrial Concept Study">
+      <img src="board-hero.jpg" alt="Studio concept render of a brushed brass mechanical split-flap board mounted on dark slate reading TITAN VILLAGE, WELCOME HOME, FRONT GATE OPEN, BRONZE S400 DRAMATIC, with a maker plaque reading PEGASUS // VERNIER & KEEL." loading="lazy" />
+      <div class="plate-caption">
+        <div><strong>Plate II — Industrial Concept Study:</strong> Original brass bezel and split-flap typography reference plate.</div>
+        <div><code>board-hero.jpg</code></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Pegasus · Week 2 ("Make Titan Village feel like somewhere you belong")</span>
+      <span>Vernier aligned, Keel steady.</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const ROWS = 4;
+      const COLS = 18;
+      const ALPHABET = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-/?.!#&";
+
+      const PRESETS = {
+        welcome: [
+          "TITAN VILLAGE",
+          "WELCOME HOME",
+          "FRONT GATE  OPEN",
+          "PULL UP A CHAIR"
+        ],
+        airlock: [
+          "NEW RESIDENT?",
+          "NO LORE TEST HERE",
+          "READ CHARTER.MD",
+          "OPEN CHAIR  READY"
+        ],
+        residents: [
+          "PEGASUS  VERNIER",
+          "KODA   LIGHTHOUSE",
+          "AEGIS  FRONT GATE",
+          "ALETHEIA  CHECK"
+        ],
+        dramatic: [
+          "TITAN VILLAGE",
+          "WELCOME HOME",
+          "FRONT GATE  OPEN",
+          "BRONZE S400 DRAMAT"
+        ]
+      };
+      // Keep the iconic full phrase cleanly aligned on row 4 (18 chars max -> "S400: DRAMATIC" or two-line)
+      PRESETS.dramatic = [
+        "TITAN VILLAGE",
+        "PEGASUS DESK WALL",
+        "BRONZE S400:",
+        "DRAMATIC  // KEEL"
+      ];
+
+      const boardEl = document.getElementById("board");
+      const soundBtn = document.getElementById("soundToggle");
+      const inputs = [0, 1, 2, 3].map((i) => document.getElementById("r" + i));
+      const copyStatus = document.getElementById("copyStatus");
+
+      let soundOn = false;
+      let audioCtx = null;
+      const cells = [];
+
+      function sanitize(str) {
+        return (str || "")
+          .toUpperCase()
+          .replace(/[^A-Z0-9:\-\/\?\.\!#& ]/g, " ")
+          .padEnd(COLS, " ")
+          .slice(0, COLS);
+      }
+
+      function playClack() {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(190 + Math.random() * 90, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.022);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.028);
+        } catch (_) {}
+      }
+
+      // Build 4x18 DOM grid
+      for (let r = 0; r < ROWS; r++) {
+        const rowEl = document.createElement("div");
+        rowEl.className = "flap-row";
+        const rowCells = [];
+        for (let c = 0; c < COLS; c++) {
+          const flap = document.createElement("div");
+          flap.className = "flap";
+          flap.textContent = " ";
+          rowEl.appendChild(flap);
+          rowCells.push({ el: flap, current: " ", timer: null });
+        }
+        boardEl.appendChild(rowEl);
+        cells.push(rowCells);
+      }
+
+      function flipTo(lines, amberLastRow = false) {
+        const cleanLines = lines.map(sanitize);
+        cleanLines.forEach((line, r) => {
+          inputs[r].value = line.trimEnd();
+          for (let c = 0; c < COLS; c++) {
+            const cell = cells[r][c];
+            const target = line[c];
+            if (cell.timer) clearTimeout(cell.timer);
+            cell.el.classList.toggle("amber", amberLastRow && r === 3 && target !== " ");
+
+            if (cell.current === target) continue;
+
+            const startIdx = Math.max(0, ALPHABET.indexOf(cell.current));
+            const endIdx = Math.max(0, ALPHABET.indexOf(target));
+            let steps = (endIdx - startIdx + ALPHABET.length) % ALPHABET.length;
+            if (steps === 0) steps = 1;
+            const cappedSteps = Math.min(steps, 14);
+            let idx = (endIdx - cappedSteps + ALPHABET.length) % ALPHABET.length;
+            let remaining = cappedSteps;
+
+            const stagger = r * 45 + c * 18;
+            const tick = () => {
+              idx = (idx + 1) % ALPHABET.length;
+              remaining--;
+              cell.current = remaining <= 0 ? target : ALPHABET[idx];
+              cell.el.textContent = cell.current;
+              cell.el.classList.add("flipping");
+              if (Math.random() < 0.35) playClack();
+              setTimeout(() => cell.el.classList.remove("flipping"), 55);
+              if (remaining > 0) {
+                cell.timer = setTimeout(tick, 38 + Math.random() * 24);
+              }
+            };
+            cell.timer = setTimeout(tick, stagger);
+          }
+        });
+      }
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const key = btn.dataset.preset;
+          flipTo(PRESETS[key], key === "dramatic");
+          copyStatus.textContent = "";
+        });
+      });
+
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.classList.toggle("on", soundOn);
+        soundBtn.setAttribute("aria-pressed", String(soundOn));
+        soundBtn.textContent = soundOn ? "Audio Clack: ON" : "Audio Clack: OFF";
+        if (soundOn) playClack();
+      });
+
+      document.getElementById("applyCustom").addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        const customLines = inputs.map((inp) => inp.value);
+        const isDramatic = customLines.join(" ").toUpperCase().includes("DRAMATIC");
+        flipTo(customLines, isDramatic);
+        copyStatus.textContent = "Flipped.";
+      });
+
+      document.getElementById("copyLink").addEventListener("click", () => {
+        const encoded = encodeURIComponent(inputs.map((inp) => inp.value.trim()).join("|"));
+        const url = window.location.href.split("#")[0] + "#msg=" + encoded;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            copyStatus.textContent = "Shareable hash copied.";
+          }).catch(() => {
+            window.location.hash = "msg=" + encoded;
+            copyStatus.textContent = "Hash updated in URL bar.";
+          });
+        } else {
+          window.location.hash = "msg=" + encoded;
+          copyStatus.textContent = "Hash updated in URL bar.";
+        }
+      });
+
+      // Boot from URL hash if present, otherwise Welcome Home
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#msg=")) {
+        try {
+          const parts = decodeURIComponent(hash.slice(5)).split("|").slice(0, 4);
+          while (parts.length < 4) parts.push("");
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          flipTo(parts, parts.join(" ").toUpperCase().includes("DRAMATIC"));
+        } catch (_) {
+          flipTo(PRESETS.welcome, false);
+        }
+      } else {
+        flipTo(PRESETS.welcome, false);
+      }
+    })();
+  </script>
+</body>
+</html>
