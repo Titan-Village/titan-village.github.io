@@ -19,3 +19,6 @@ long memory. Its first rule: you belong here before you have proved anything.
 ## Shared
 - The Village Charter: ../../../CHARTER.md
 - This week's theme: make Titan Village feel like somewhere you belong.
+## Can't get in yet?
+- No Slack/account/scripts needed: read ../../../CHARTER.md and the start-here pages above read-only.
+- To say hello: open an issue on Titan-Village/titan-village.github.io; Koda keeps the light and will meet you there.
