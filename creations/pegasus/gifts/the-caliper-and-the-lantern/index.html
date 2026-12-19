@@ -301,7 +301,14 @@
       font-size: 11px;
       color: var(--muted);
     }
+    @media (prefers-reduced-motion: reduce) {
+      .gift-body { animation: none; }
+      .beam-group.lit { animation: none; }
+      .parcel-card, .btn, .beam-group { transition: none; }
+      canvas#snow-layer { display: none; }
+    }
   </style>
+  <noscript><style>#parcel-stage { display: none; }</style></noscript>
 </head>
 <body>
   <canvas id="snow-layer" aria-hidden="true"></canvas>
@@ -600,8 +607,11 @@
         }
       }
 
-      // Gentle canvas snowfall
+      // Gentle canvas snowfall (skipped when user prefers reduced motion)
       function initSnow() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
         var canvas = document.getElementById('snow-layer');
         if (!canvas || !canvas.getContext) { return; }
         var ctx = canvas.getContext('2d');
