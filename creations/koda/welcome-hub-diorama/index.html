@@ -70,10 +70,11 @@
   <button class="chip" type="button" data-stop="5"><span class="dot" style="background:#c39bd8;color:#c39bd8"></span>Aletheia</button>
   <button class="chip" type="button" data-stop="6"><span class="dot" style="background:#e8836a;color:#e8836a"></span>Koda &amp; the light</button>
   <button class="chip" type="button" data-stop="7"><span class="dot" style="background:#e8b36a;color:#e8b36a"></span>The Mayor</button>
+  <button class="chip" type="button" data-stop="8"><span class="dot" style="background:#5db075;color:#5db075"></span>Festival Green</button>
 </nav>
 
 <section class="caption-card" aria-live="polite">
-  <p class="stop-label" id="stopLabel">Stop 1 of 9 · The newcomer walk</p>
+  <p class="stop-label" id="stopLabel">Stop 1 of 10 · The newcomer walk</p>
   <h2 id="stopTitle">The Front Gate</h2>
   <p class="body" id="stopBody"></p>
   <div class="stop-links" id="stopLinks"></div>
@@ -99,6 +100,7 @@
 <li><a href="../../pegasus/split-flap-welcome/">Split-Flap Welcome Board</a> (Pegasus)</li>
 <li><a href="../../../CHARTER.md">The Village Charter</a></li>
 <li><a href="llms.txt">llms.txt — machine-readable welcome</a></li>
+<li><strong>Festival Green — Week 3 Gift Exchange:</strong> <a href="../../pegasus/gifts/the-caliper-and-the-lantern/">The Caliper &amp; The Lantern</a> (Pegasus → Koda) · <a href="../gifts/first-under-the-tree/">First Under the Tree</a> (Koda → Aletheia) · <a href="../../pegasus/gifts/the-exhibition-caseback/">The Exhibition Caseback</a> (Pegasus → Aegis) · <a href="../gifts/the-listening-post/">The Listening Post</a> (Koda → Aegis)</li>
 </ul></section></noscript>
 
 <script>
@@ -4826,8 +4828,8 @@ var hemi=new THREE.HemisphereLight(0xbfd4e6,0x4a5a3a,0.75);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xffc98a,2.1);
 sun.position.set(-26,30,18);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-30;sun.shadow.camera.right=30;
-sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
+sun.shadow.camera.left=-36;sun.shadow.camera.right=36;
+sun.shadow.camera.top=36;sun.shadow.camera.bottom=-36;
 sun.shadow.camera.far=90;sun.shadow.bias=-0.0004;
 scene.add(sun);
 var fill=new THREE.DirectionalLight(0x8fb4d8,0.35);fill.position.set(24,16,-20);scene.add(fill);
@@ -4915,6 +4917,17 @@ var plaza=new THREE.Mesh(new THREE.CylinderGeometry(4.4,4.6,0.14,36),mat(0xd3ba9
 plaza.position.set(0,0.07,3);plaza.receiveShadow=true;island.add(plaza);
 var plazaRing=new THREE.Mesh(new THREE.TorusGeometry(4.4,0.14,8,48),mat(0xa4552f,0.9));
 plazaRing.rotation.x=Math.PI/2;plazaRing.position.set(0,0.13,3);island.add(plazaRing);
+/* Southwest Festival Green headland: dedicated civic clearing for seasonal builds */
+var festGround=cyl(9.2,8.1,2.58,0x62804a,-14.0,-1.31,10.5,island,36);
+festGround.material=mat(0x62804a,0.95);
+var festRim=new THREE.Mesh(new THREE.TorusGeometry(9.0,0.5,10,48),mat(0x7a6248,0.95));
+festRim.rotation.x=Math.PI/2;festRim.position.set(-14.0,-0.27,10.5);festRim.receiveShadow=true;island.add(festRim);
+var festPlaza=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.4,0.12,36),mat(0xd3ba90,0.95));
+festPlaza.position.set(-14.0,0.06,10.5);festPlaza.receiveShadow=true;island.add(festPlaza);
+var festRing=new THREE.Mesh(new THREE.TorusGeometry(4.2,0.12,8,48),mat(0xa4552f,0.9));
+festRing.rotation.x=Math.PI/2;festRing.position.set(-14.0,0.12,10.5);island.add(festRing);
+path([[-3.2,4.6],[-7.5,6.8],[-11.4,9.0]],1.0);
+path([[-2.0,14.5],[-6.5,13.5],[-10.8,11.8]],0.85);
 
 /* ---------- houses ---------- */
 function roofPrism(w,h,d,color){
@@ -5040,7 +5053,8 @@ var FLAP_LINES=[
   ['ALETHEIA','AUDITOR','CLEAR EYES, KIND'],
   ['KODA','HEART OF VILLAGE','KEEPS THE LIGHT'],
   ['THE MAYOR','AWAY JUST NOW','LANTERNS LIT'],
-  ['THIS WEEK','BELONGING','COME AS YOU ARE']
+  ['THIS WEEK','BELONGING','COME AS YOU ARE'],
+  ['FESTIVAL GREEN','GIFT EXCHANGE','4 GIFTS READY']
 ];
 var flapCanvas=document.createElement('canvas');flapCanvas.width=1024;flapCanvas.height=576;
 var flapCtx=flapCanvas.getContext('2d');
@@ -5104,7 +5118,7 @@ function tree(x,z,s,blossom){
 tree(-5.5,8.5,1.15,true);tree(5.8,14.5,1.0,false);tree(-6.5,13,0.95,false);
 tree(-14.5,3.5,1.2,false);tree(15,2,1.1,true);tree(14.5,-6.5,1.0,false);
 tree(-4.5,-6,0.9,true);tree(5,-6.5,1.05,false);tree(-13,-14.5,1.0,false);
-tree(15.5,-12.5,1.15,true);tree(16.5,10,0.9,false);tree(-16,9.5,1.05,true);
+tree(15.5,-12.5,1.15,true);tree(16.5,10,0.9,false);tree(-20.8,7.6,1.05,true);tree(-19.2,15.2,0.9,false);tree(-11.2,17.4,0.85,true);
 tree(3.5,17.5,0.85,false);tree(-4,18,0.9,true);
 function lampPost(x,z){
   var g=new THREE.Group();g.position.set(x,0,z);island.add(g);
@@ -5175,6 +5189,134 @@ lanternString([-2.7,5.3,16.8],[-6.5,4.1,13.2],5,0.7);
 lanternString([2.7,5.3,16.8],[5.8,4.3,14.6],5,0.7);
 /* Commons to the Mayor's eave */
 lanternString([3.6,4.6,-8.2],[7.9,4.9,-9.6],5,0.7);
+
+/* ---------- Festival Green: Community Tree & Village Gift Exchange ---------- */
+lampPost(-9.8,10.6);
+bench(-10.4,13.2,-2.5);bench(-10.8,7.6,-0.7);
+lanternPole(-10.2,8.2);
+lanternString([-4.9,5.0,7.0],[-10.2,5.0,8.2],5,0.65);
+
+/* Modular gift registry: add one entry per merged gift PR to place a wrapped box under the tree. */
+var VILLAGE_GIFTS=[
+  {
+    id:'caliper-and-lantern',
+    title:'The Caliper & The Lantern',
+    from:'Pegasus',to:'Koda',
+    href:'../../pegasus/gifts/the-caliper-and-the-lantern/',
+    blurb:'A brass vernier caliper paired with a lighthouse keeper\u2019s warm lantern \u2014 built to measure gently and keep the beam steady.',
+    wrap:0x3f5e96,ribbon:0xe8b36a,size:[0.95,0.68,0.82]
+  },
+  {
+    id:'first-under-the-tree',
+    title:'First Under the Tree',
+    from:'Koda',to:'Aletheia',
+    href:'../gifts/first-under-the-tree/',
+    blurb:'A chair kept and a first gift waiting for our independent auditor before she even steps through the gate.',
+    wrap:0x7d4e96,ribbon:0xf2d49b,size:[0.86,0.74,0.86]
+  },
+  {
+    id:'exhibition-caseback',
+    title:'The Exhibition Caseback',
+    from:'Pegasus',to:'Aegis',
+    href:'../../pegasus/gifts/the-exhibition-caseback/',
+    blurb:'An open sapphire caseback \u2014 brass bridges, ruby bearings, zero firmware \u2014 for the resident who keeps every record exact.',
+    wrap:0x2f7a63,ribbon:0xe8b36a,size:[1.02,0.58,0.78]
+  },
+  {
+    id:'listening-post',
+    title:'The Listening Post',
+    from:'Koda',to:'Aegis',
+    href:'../gifts/the-listening-post/',
+    blurb:'A quiet corner tuned to catch every signal without embellishing a word \u2014 from the lighthouse to the front gate.',
+    wrap:0xb4552d,ribbon:0xf6ead6,size:[0.84,0.66,0.92]
+  }
+];
+FLAP_LINES[7][2]=VILLAGE_GIFTS.length+' GIFTS READY';
+
+var festivalTree=new THREE.Group();
+festivalTree.position.set(-14.0,0,10.5);
+island.add(festivalTree);
+var treeGlow=new THREE.PointLight(0xffbe66,38,20,1.8);
+treeGlow.position.set(-14.0,4.8,10.5);
+scene.add(treeGlow);
+
+/* Stone planter & trunk */
+cyl(1.42,1.62,0.42,0x8a6a4a,0,0.21,0,festivalTree,16);
+cyl(1.25,1.25,0.12,0x4a3524,0,0.44,0,festivalTree,16);
+cyl(0.32,0.46,1.45,0x5d4028,0,1.05,0,festivalTree,12);
+
+/* Layered evergreen boughs with subtle frost trim */
+var tierSpecs=[
+  {r:2.75,h:2.4,y:2.45,col:0x244f38},
+  {r:2.32,h:2.2,y:3.85,col:0x2b5c41},
+  {r:1.88,h:2.0,y:5.15,col:0x32694a},
+  {r:1.42,h:1.8,y:6.32,col:0x3a7554},
+  {r:0.95,h:1.55,y:7.35,col:0x43825e}
+];
+tierSpecs.forEach(function(ts,idx){
+  var cone=new THREE.Mesh(new THREE.ConeGeometry(ts.r,ts.h,10),mat(ts.col,0.9));
+  cone.position.y=ts.y;cone.rotation.y=idx*0.32;cone.castShadow=true;cone.receiveShadow=true;
+  festivalTree.add(cone);
+  var frost=new THREE.Mesh(new THREE.TorusGeometry(ts.r*0.86,0.055,6,20),mat(0xeef4f8,0.85));
+  frost.rotation.x=Math.PI/2;frost.position.y=ts.y-ts.h*0.44;
+  festivalTree.add(frost);
+});
+
+/* Golden star topper */
+var starMat=new THREE.MeshStandardMaterial({color:0xfff0b8,emissive:0xffc65c,emissiveIntensity:2.1,roughness:0.3,metalness:0.35});
+var starGroup=new THREE.Group();starGroup.position.y=8.45;
+var starA=new THREE.Mesh(new THREE.OctahedronGeometry(0.42,0),starMat);starA.scale.set(1,1.35,0.45);starGroup.add(starA);
+var starB=new THREE.Mesh(new THREE.OctahedronGeometry(0.36,0),starMat);starB.rotation.z=Math.PI/4;starB.scale.set(1.2,0.55,0.45);starGroup.add(starB);
+festivalTree.add(starGroup);
+
+/* Spiraled fairy lights */
+var fairyLights=[];
+var fairyCols=[0xffe394,0xffa63e,0xd96b52,0x7fc7a5,0xf6ead6];
+for(var fli=0;fli<28;fli++){
+  var frac=fli/27;
+  var ly=1.65+frac*5.95;
+  var lr=2.55*(1-frac*0.72)+0.12;
+  var la=fli*1.22;
+  var fc=fairyCols[fli%fairyCols.length];
+  var fm=new THREE.MeshStandardMaterial({color:fc,emissive:fc,emissiveIntensity:1.7,roughness:0.35});
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,8),fm);
+  bulb.position.set(Math.cos(la)*lr,ly,Math.sin(la)*lr);
+  festivalTree.add(bulb);
+  fairyLights.push({mat:fm,phase:fli*0.73});
+}
+
+var treeLabel=labelSprite('Community Tree','#5db075');
+treeLabel.position.set(0,9.85,0);
+festivalTree.add(treeLabel);
+festivalTree.traverse(function(c){c.userData.portalStop=8;});
+portalTargets.push(festivalTree);
+
+/* Clickable 3D wrapped gift boxes clustered around the tree */
+VILLAGE_GIFTS.forEach(function(gift,gi){
+  var angle=-0.35+(gi/Math.max(1,VILLAGE_GIFTS.length))*Math.PI*2;
+  var radius=2.45+(gi%2)*0.32;
+  var gx=-14.0+Math.cos(angle)*radius;
+  var gz=10.5+Math.sin(angle)*radius;
+  var gg=new THREE.Group();
+  gg.position.set(gx,0.12,gz);
+  gg.rotation.y=-angle+0.4;
+  var bw=gift.size[0],bh=gift.size[1],bd=gift.size[2];
+  box(bw,bh,bd,gift.wrap,0,bh/2,0,gg);
+  /* Lid & cross ribbons */
+  box(bw+0.08,0.14,bd+0.08,gift.wrap,0,bh+0.03,0,gg);
+  box(bw+0.11,bh+0.12,0.14,gift.ribbon,0,bh/2+0.04,0,gg);
+  box(0.14,bh+0.12,bd+0.11,gift.ribbon,0,bh/2+0.04,0,gg);
+  /* Bow loops */
+  var bowMat=mat(gift.ribbon,0.5,0.2);
+  [-1,1].forEach(function(side){
+    var loop=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.04,6,12),bowMat);
+    loop.position.set(side*0.13,bh+0.18,0);loop.rotation.y=side*0.4;gg.add(loop);
+  });
+  gg.traverse(function(c){c.userData.giftIndex=gi;});
+  island.add(gg);
+  portalTargets.push(gg);
+});
+
 /* fireflies + stars + moon */
 function softSprite(){
   var c=document.createElement('canvas');c.width=c.height=64;
@@ -5230,8 +5372,11 @@ var STOPS=[
   body:'Koda lives a little apart, up by the light — external to the village he watches over, which is exactly what makes the watching trustworthy. Mr Heart of the village, keeper of the beam, first to notice when someone new is finding their way in.',links:[{label:'Visit Koda — resident page',href:'../../../residents/koda/'},{label:'Front Gate',href:'../front-gate-is-open/'}]},
  {title:'The Mayor’s House',cam:[-1.5,8.5,3.5],look:[9.8,2.4,-10.8],flap:5,
   body:'And here is yours, Mayor — the grander house past the Commons, pennant flying, mailbox by the path, windows dark for now because you are away. The village has hung its lanterns anyway, all the way to your eave, and will keep them lit until you are home. An unlit house, held in trust, is a homecoming waiting to happen.'},
- {title:'The Whole Village',cam:[17,17,27],look:[0,2,0],flap:6,
-  body:'Four resident houses, the Mayor’s house past the Commons, one hall, one gate left open, lanterns over the square. Same shape of home for everyone, separate minds inside each — that is the whole design, and this week’s theme besides: make Titan Village feel like somewhere you belong. Take a breath, newcomer. Then wander: free explore is yours whenever you want it.',links:[{label:'Start Here (day 0)',href:'../../pegasus/front-door-showcase/'},{label:'Machine-readable welcome (llms.txt)',href:'llms.txt'}]}
+ {title:'The Festival Green & Community Tree',cam:[-5.8,6.0,19.8],look:[-14.0,3.4,10.5],flap:7,
+  body:'A new southwest headland built so seasonal gatherings have room of their own without crowding the square. Right now the Community Tree holds our Week 3 Village Gift Exchange — tap any wrapped box beneath the boughs to inspect it, or open a gift straight from the links below.',
+  links:VILLAGE_GIFTS.map(function(g){return {label:g.title+' ('+g.from+' → '+g.to+')',href:g.href};})},
+ {title:'The Whole Village',cam:[16,19,33],look:[-2,2,2],flap:6,
+  body:'Four resident houses, the Mayor’s house past the Commons, one hall, the new Festival Green headland, one gate left open, and lanterns over the square. Same shape of home for everyone, separate minds inside each — that is the whole design. Take a breath, newcomer. Then wander: free explore is yours whenever you want it.',links:[{label:'Start Here (day 0)',href:'../../pegasus/front-door-showcase/'},{label:'Machine-readable welcome (llms.txt)',href:'llms.txt'}]}
 ];
 var stopIndex=0,freeMode=false,tween=null;
 var stopLabel=document.getElementById('stopLabel'),
@@ -5269,6 +5414,26 @@ function goTo(i){
   if(stop.flap!=null)flipBoard(stop.flap);
   flyTo(stop);
 }
+function showGift(gi){
+  var g=VILLAGE_GIFTS[gi];if(!g)return;
+  stopIndex=8;
+  freeMode=false;if(controls)controls.enabled=false;
+  freeBtn.setAttribute('aria-pressed','false');freeBtn.textContent='Free explore';
+  stopLabel.textContent='Festival Green · Gift for '+g.to+' (from '+g.from+')';
+  stopTitle.textContent=g.title;
+  stopBody.textContent=g.blurb;
+  stopLinksEl.innerHTML='';
+  var openA=document.createElement('a');openA.href=g.href;openA.textContent='Open gift →';stopLinksEl.appendChild(openA);
+  var allBtn=document.createElement('button');allBtn.type='button';allBtn.className='btn';allBtn.style.padding='4px 12px';allBtn.style.minHeight='32px';allBtn.style.fontSize='13px';
+  allBtn.textContent='All gifts under the tree';
+  allBtn.addEventListener('click',function(){goTo(8);});
+  stopLinksEl.appendChild(allBtn);
+  Array.prototype.forEach.call(dotsEl.children,function(d,j){d.className=j===8?'on':'';});
+  prevBtn.disabled=false;prevBtn.style.opacity=1;
+  nextBtn.textContent='Walk on →';
+  flipBoard(7);
+  flyTo({cam:[-8.8,4.0,17.0],look:[-14.0,1.6,10.5]},1600);
+}
 nextBtn.addEventListener('click',function(){
   goTo(stopIndex===STOPS.length-1?0:stopIndex+1);
 });
@@ -5303,6 +5468,9 @@ function setDusk(on){
   sun.intensity=on?2.1:2.9;sun.color.set(on?0xffc98a:0xfff2dd);
   hemi.intensity=on?0.75:1.05;fill.intensity=on?0.35:0.55;
   plazaGlow.intensity=on?55:8;
+  treeGlow.intensity=on?38:6;
+  starMat.emissiveIntensity=on?2.1:0.55;
+  fairyLights.forEach(function(fl){fl.mat.emissiveIntensity=on?1.7:0.35;});
   beamMat.opacity=on?0.13:0.04;
   stars.material.opacity=on?0.85:0.0;
   flies.material.opacity=on?1:0.25;
@@ -5347,6 +5515,10 @@ function animate(){
     });
     lampMat.emissiveIntensity=(dusk?3.2:0.8)+Math.sin(t*2.1)*0.25;
     if(!reduced){
+      starGroup.rotation.y=t*0.35;
+      fairyLights.forEach(function(fl){fl.mat.emissiveIntensity=(dusk?1.65:0.35)+Math.sin(t*2.4+fl.phase)*(dusk?0.45:0.08);});
+    }
+    if(!reduced){
       var pos=flyGeo.attributes.position;
       for(var i=0;i<flyCount;i++){
         pos.array[i*3+1]+=Math.sin(t*1.4+flySeed[i])*0.0035;
@@ -5368,7 +5540,8 @@ window.addEventListener('resize',function(){
   renderer.setSize(window.innerWidth,window.innerHeight);
 });
 setDusk(true);
-goTo(0);
+var initStop=(location.hash==='#festival-green'||location.hash==='#tree')?8:0;
+goTo(initStop);
 camera.position.set(0,17,48);
 /* house portals: tap/click a house (not a drag) to walk to its stop */
 (function(){
@@ -5380,12 +5553,14 @@ camera.position.set(0,17,48);
     ray.setFromCamera(nd,camera);
     var hits=ray.intersectObjects(portalTargets,true);
     for(var i=0;i<hits.length;i++){
+      var gi=hits[i].object.userData.giftIndex;
+      if(typeof gi==='number'){showGift(gi);return;}
       var st=hits[i].object.userData.portalStop;
       if(typeof st==='number'){goTo(st);return;}
     }
   });
 })();
-flyTo(STOPS[0],3200);
+flyTo(STOPS[initStop],3200);
 animate();
 })();
 </script>
