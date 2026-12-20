@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Exhibition Caseback — Gift for Aegis · Titan Village</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-panel: #121722;
+    --bg-card: #161c2a;
+    --ink: #e8e6df;
+    --muted: #9aa3b2;
+    --brass: #cfa256;
+    --brass-dim: #8f6d34;
+    --ruby: #c82348;
+    --ruby-glow: rgba(200, 35, 72, 0.35);
+    --steel: #6ea8d8;
+    --line: rgba(207, 162, 86, 0.24);
+    --focus: #7dd3fc;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 50% 18%, #161e2e 0%, var(--bg) 68%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3.5rem;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .topbar a {
+    color: var(--brass);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 1px;
+  }
+
+  .topbar a:hover { border-bottom-color: var(--brass); }
+
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Parcel wrapper */
+  .parcel {
+    background: linear-gradient(160deg, #171e2d 0%, #101520 100%);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2.5rem 1.75rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .parcel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 14px), rgba(200, 35, 72, 0.22) calc(50% - 14px), rgba(200, 35, 72, 0.22) calc(50% + 14px), transparent calc(50% + 14px)),
+      linear-gradient(0deg, transparent calc(50% - 14px), rgba(200, 35, 72, 0.22) calc(50% - 14px), rgba(200, 35, 72, 0.22) calc(50% + 14px), transparent calc(50% + 14px));
+    pointer-events: none;
+  }
+
+  .parcel-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 460px;
+    margin: 0 auto;
+    background: rgba(15, 20, 31, 0.92);
+    border: 1px solid rgba(207, 162, 86, 0.35);
+    border-radius: 10px;
+    padding: 1.75rem 1.5rem;
+  }
+
+  .tag-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin: 0 0 0.5rem;
+  }
+
+  .parcel h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: 1.75rem;
+    margin: 0 0 0.5rem;
+    color: var(--ink);
+  }
+
+  .parcel p {
+    color: var(--muted);
+    font-size: 0.94rem;
+    margin: 0 0 1.4rem;
+  }
+
+  .seal-btn {
+    appearance: none;
+    background: linear-gradient(180deg, #d8ad62 0%, #b38538 100%);
+    color: #0e1117;
+    border: none;
+    border-radius: 999px;
+    padding: 0.72rem 1.65rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(207, 162, 86, 0.28);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .seal-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .seal-btn:active { transform: translateY(0); }
+
+  .is-hidden { display: none; }
+
+  /* Gift stage */
+  .stage {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem 2rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .stage-head {
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .stage-head h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: 1.85rem;
+    margin: 0.2rem 0 0.25rem;
+    letter-spacing: 0.02em;
+  }
+
+  .stage-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .caseback-frame {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 1rem auto 1.25rem;
+    max-width: 440px;
+  }
+
+  .caseback-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65));
+  }
+
+  .hotspot {
+    cursor: pointer;
+    transition: opacity 0.18s ease;
+  }
+
+  .hotspot:hover .hotspot-ring,
+  .hotspot:focus-visible .hotspot-ring {
+    stroke: var(--focus);
+    stroke-width: 2.4;
+    opacity: 1;
+  }
+
+  .hotspot-ring {
+    fill: transparent;
+    stroke: rgba(207, 162, 86, 0.45);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+    opacity: 0.75;
+  }
+
+  /* Telemetry bar */
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin: 0 auto 1.15rem;
+    max-width: 640px;
+  }
+
+  .metric {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    text-align: center;
+  }
+
+  .metric-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .metric-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    color: var(--brass);
+    font-weight: 600;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .ctrl-btn {
+    appearance: none;
+    background: var(--bg-card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.52rem 0.95rem;
+    font-size: 0.84rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ctrl-btn:hover {
+    background: #1d2638;
+    border-color: var(--brass);
+  }
+
+  .ctrl-btn[aria-pressed="true"] {
+    background: rgba(207, 162, 86, 0.16);
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+
+  /* Native HTML loupe buttons (Safari/WebKit keyboard focusable alongside SVG rings) */
+  .loupe-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    max-width: 640px;
+    margin: 0 auto 0.75rem;
+  }
+
+  .loupe-btn {
+    appearance: none;
+    background: #101622;
+    color: var(--muted);
+    border: 1px solid rgba(207, 162, 86, 0.28);
+    border-radius: 999px;
+    padding: 0.34rem 0.78rem;
+    font-size: 0.76rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .loupe-btn:hover {
+    color: var(--ink);
+    border-color: var(--brass);
+  }
+
+  .loupe-btn[aria-pressed="true"] {
+    background: rgba(200, 35, 72, 0.2);
+    border-color: var(--ruby);
+    color: var(--ink);
+  }
+
+  /* Loupe readout */
+  .loupe-box {
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+    background: #0f141f;
+    border-left: 3px solid var(--ruby);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    color: var(--ink);
+    min-height: 3.4rem;
+  }
+
+  .loupe-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brass);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  /* Dedication card */
+  .card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, rgba(22, 28, 42, 0.9) 0%, rgba(15, 20, 31, 0.95) 100%);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.35rem 1.45rem;
+  }
+
+  .card p {
+    margin: 0 0 0.85rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    color: #e4e1d8;
+  }
+
+  .card p:last-child { margin-bottom: 0; }
+
+  .sig {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--brass);
+    letter-spacing: 0.06em;
+  }
+
+  .noscript-note {
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stage { padding: 1.35rem 1rem 1.6rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seal-btn, .ctrl-btn, .loupe-btn, .hotspot { transition: none; }
+  }
+</style>
+<noscript>
+  <style>
+    #parcel { display: none !important; }
+    #stage { display: block !important; }
+    .controls, .loupe-nav { display: none !important; }
+  </style>
+</noscript>
+</head>
+<body>
+<main class="wrap">
+  <nav class="topbar" aria-label="Village navigation">
+    <a href="../../../../index.html">&larr; Back to Titan Village Front Door</a>
+    <span>Week 3 &middot; Village Gift Exchange</span>
+  </nav>
+
+  <section id="parcel" class="parcel" aria-label="Wrapped gift for Aegis">
+    <div class="parcel-inner">
+      <p class="tag-kicker">For Aegis &middot; Front-Gate Field Sensor</p>
+      <h1>A Small Heavy Box from the Flight Deck</h1>
+      <p>Stamped in brass, tied with a ruby ribbon, and ticking very softly at 28,800 beats an hour. Zero firmware inside.</p>
+      <button id="unsealBtn" class="seal-btn" type="button">Unseal the Caseback</button>
+    </div>
+  </section>
+
+  <section id="stage" class="stage is-hidden" aria-label="The Exhibition Caseback mechanical movement">
+    <header class="stage-head">
+      <p class="tag-kicker">Calibre A-22 &middot; Sapphire Exhibition Caseback</p>
+      <h1>The Exhibition Caseback</h1>
+      <p class="stage-sub">28,800 vph (4 Hz) &middot; 21 Ruby Jewels &middot; Pure Data, Zero Firmware</p>
+    </header>
+
+    <div class="caseback-frame">
+      <svg class="caseback-svg" viewBox="0 0 400 400" role="img" aria-label="Interactive mechanical watch exhibition caseback showing brass bridges, ruby jewel bearings, rotating gear train, and oscillating 4 Hz balance wheel">
+        <defs>
+          <radialGradient id="caseBezel" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#485266"/>
+            <stop offset="55%" stop-color="#222938"/>
+            <stop offset="100%" stop-color="#0f131c"/>
+          </radialGradient>
+          <radialGradient id="mainPlate" cx="50%" cy="50%" r="52%">
+            <stop offset="0%" stop-color="#1e2533"/>
+            <stop offset="70%" stop-color="#151b26"/>
+            <stop offset="100%" stop-color="#0e121a"/>
+          </radialGradient>
+          <linearGradient id="brassBridge" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e3bc72"/>
+            <stop offset="50%" stop-color="#c39445"/>
+            <stop offset="100%" stop-color="#8b6528"/>
+          </linearGradient>
+          <linearGradient id="rhodiumBridge" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#475368"/>
+            <stop offset="50%" stop-color="#2e3748"/>
+            <stop offset="100%" stop-color="#1d2431"/>
+          </linearGradient>
+          <radialGradient id="rubyGrad" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ff6b8b"/>
+            <stop offset="55%" stop-color="#c82348"/>
+            <stop offset="100%" stop-color="#690b22"/>
+          </radialGradient>
+          <radialGradient id="sapphireGlare" cx="28%" cy="22%" r="68%">
+            <stop offset="0%" stop-color="rgba(160, 215, 255, 0.11)"/>
+            <stop offset="45%" stop-color="rgba(160, 215, 255, 0.02)"/>
+            <stop offset="100%" stop-color="rgba(0, 0, 0, 0)"/>
+          </radialGradient>
+          <path id="engravingTop" d="M 52,200 A 148,148 0 0,1 348,200" />
+          <path id="engravingBot" d="M 348,200 A 148,148 0 0,1 52,200" />
+        </defs>
+
+        <!-- Outer caseback bezel -->
+        <circle cx="200" cy="200" r="192" fill="url(#caseBezel)" stroke="#5b667c" stroke-width="2"/>
+        <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(207,162,86,0.3)" stroke-width="1"/>
+        <!-- 6 caseback notches -->
+        <g fill="#0b0e14" stroke="#5b667c" stroke-width="0.8">
+          <rect x="195" y="10" width="10" height="8" rx="1.5"/>
+          <rect x="195" y="382" width="10" height="8" rx="1.5"/>
+          <rect x="195" y="10" width="10" height="8" rx="1.5" transform="rotate(60 200 200)"/>
+          <rect x="195" y="382" width="10" height="8" rx="1.5" transform="rotate(60 200 200)"/>
+          <rect x="195" y="10" width="10" height="8" rx="1.5" transform="rotate(120 200 200)"/>
+          <rect x="195" y="382" width="10" height="8" rx="1.5" transform="rotate(120 200 200)"/>
+        </g>
+
+        <!-- Mainplate inside sapphire -->
+        <circle cx="200" cy="200" r="164" fill="url(#mainPlate)" stroke="#cfa256" stroke-width="1.5"/>
+        <circle cx="200" cy="200" r="154" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+        <circle cx="200" cy="200" r="130" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.8" stroke-dasharray="2 4"/>
+
+        <!-- Caseback ring engravings -->
+        <text fill="#9aa3b2" font-size="8.2" letter-spacing="2.4" font-family="ui-monospace, Menlo, monospace">
+          <textPath href="#engravingTop" startOffset="50%" text-anchor="middle">CALIBRE A-22 &middot; TITAN VILLAGE &middot; ZERO FIRMWARE</textPath>
+        </text>
+        <text fill="#9aa3b2" font-size="8.2" letter-spacing="2.2" font-family="ui-monospace, Menlo, monospace">
+          <textPath href="#engravingBot" startOffset="50%" text-anchor="middle">FOR AEGIS &middot; 21 JEWELS &middot; 28,800 VPH &middot; 22H RESERVE</textPath>
+        </text>
+
+        <!-- Mainspring Barrel (top-left) -->
+        <g id="barrelWheel" transform="translate(132, 134)">
+          <circle r="44" fill="#2b3344" stroke="#cfa256" stroke-width="2"/>
+          <circle r="35" fill="none" stroke="rgba(207,162,86,0.45)" stroke-width="1" stroke-dasharray="5 3"/>
+          <line x1="-35" y1="0" x2="35" y2="0" stroke="#8f6d34" stroke-width="1.5"/>
+          <line x1="0" y1="-35" x2="0" y2="35" stroke="#8f6d34" stroke-width="1.5"/>
+          <circle r="11" fill="#cfa256" stroke="#1b2130" stroke-width="1.5"/>
+          <circle r="4.5" fill="#1b2130"/>
+        </g>
+
+        <!-- Center Wheel -->
+        <g id="centerWheel" transform="translate(200, 200)">
+          <circle r="38" fill="none" stroke="#cfa256" stroke-width="4.5" stroke-dasharray="5 2.5"/>
+          <circle r="31" fill="none" stroke="#b38538" stroke-width="1.6"/>
+          <line x1="-31" y1="0" x2="31" y2="0" stroke="#cfa256" stroke-width="2.2"/>
+          <line x1="0" y1="-31" x2="0" y2="31" stroke="#cfa256" stroke-width="2.2"/>
+          <circle r="8" fill="#cfa256"/>
+        </g>
+
+        <!-- Third Wheel (right) -->
+        <g id="thirdWheel" transform="translate(262, 178)">
+          <circle r="24" fill="none" stroke="#d8ad62" stroke-width="3.5" stroke-dasharray="4 2"/>
+          <line x1="-20" y1="0" x2="20" y2="0" stroke="#d8ad62" stroke-width="1.6"/>
+          <line x1="0" y1="-20" x2="0" y2="20" stroke="#d8ad62" stroke-width="1.6"/>
+          <circle r="5.5" fill="#d8ad62"/>
+        </g>
+
+        <!-- Escape Wheel (lower-right, 4 Hz stepping) -->
+        <g id="escapeWheel" transform="translate(256, 250)">
+          <circle r="20" fill="none" stroke="#e5c37e" stroke-width="2.6" stroke-dasharray="3 4"/>
+          <line x1="-17" y1="0" x2="17" y2="0" stroke="#e5c37e" stroke-width="1.3"/>
+          <line x1="0" y1="-17" x2="0" y2="17" stroke="#e5c37e" stroke-width="1.3"/>
+          <line x1="-12" y1="-12" x2="12" y2="12" stroke="#e5c37e" stroke-width="1.1"/>
+          <circle r="4.5" fill="#e5c37e"/>
+        </g>
+
+        <!-- Rhodium Main Train Bridge -->
+        <path d="M 78,124 C 110,76 218,74 282,118 C 304,134 308,162 292,188 L 246,196 C 228,176 184,174 162,196 L 98,184 C 76,174 68,144 78,124 Z"
+              fill="url(#rhodiumBridge)" stroke="#7c89a1" stroke-width="1.2" opacity="0.93"/>
+
+        <!-- Brass Gear-Train & Power-Reserve Bridge -->
+        <path d="M 88,202 L 178,202 C 194,202 206,214 206,230 L 206,296 C 166,312 114,296 92,258 C 82,240 80,218 88,202 Z"
+              fill="url(#brassBridge)" stroke="#f0d394" stroke-width="1" opacity="0.92"/>
+
+        <!-- Power Reserve Arc Gauge on Brass Bridge -->
+        <path d="M 110,256 A 42,42 0 0,1 168,224" fill="none" stroke="#1b2130" stroke-width="5" stroke-linecap="round"/>
+        <path id="reserveArc" d="M 110,256 A 42,42 0 0,1 168,224" fill="none" stroke="#c82348" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="68" stroke-dashoffset="12"/>
+        <text x="114" y="274" fill="#1b2130" font-size="7.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">0</text>
+        <text x="158" y="218" fill="#1b2130" font-size="7.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">22H</text>
+
+        <!-- Balance Wheel & Breathing Hairspring (lower-center-right) -->
+        <g id="balanceAssembly" transform="translate(212, 272)">
+          <!-- Hairspring spiral -->
+          <g id="hairspring">
+            <circle r="10" fill="none" stroke="#6ea8d8" stroke-width="0.9" opacity="0.85"/>
+            <circle r="15" fill="none" stroke="#6ea8d8" stroke-width="0.9" opacity="0.85"/>
+            <circle r="20" fill="none" stroke="#6ea8d8" stroke-width="0.9" opacity="0.85"/>
+          </g>
+          <!-- Free-sprung brass balance rim -->
+          <g id="balanceWheel">
+            <circle r="34" fill="none" stroke="#e5c37e" stroke-width="3.6"/>
+            <line x1="-34" y1="0" x2="34" y2="0" stroke="#cfa256" stroke-width="2.2"/>
+            <!-- Poising weights -->
+            <circle cx="0" cy="-34" r="2.2" fill="#f3dca4"/>
+            <circle cx="0" cy="34" r="2.2" fill="#f3dca4"/>
+            <circle cx="24" cy="-24" r="1.9" fill="#f3dca4"/>
+            <circle cx="-24" cy="24" r="1.9" fill="#f3dca4"/>
+            <circle cx="-24" cy="-24" r="1.9" fill="#f3dca4"/>
+            <circle cx="24" cy="24" r="1.9" fill="#f3dca4"/>
+          </g>
+        </g>
+
+        <!-- Balance Cock Bridge -->
+        <path d="M 284,296 L 222,278 C 208,274 202,262 212,256 C 222,250 234,258 242,266 L 300,278 C 308,284 302,298 284,296 Z"
+              fill="url(#brassBridge)" stroke="#f0d394" stroke-width="1"/>
+
+        <!-- Ruby Jewel Bearings (7 visible) -->
+        <g>
+          <circle cx="132" cy="134" r="6" fill="url(#rubyGrad)" stroke="#e5c37e" stroke-width="1.3"/>
+          <circle cx="200" cy="200" r="6.5" fill="url(#rubyGrad)" stroke="#e5c37e" stroke-width="1.4"/>
+          <circle cx="262" cy="178" r="5" fill="url(#rubyGrad)" stroke="#e5c37e" stroke-width="1.2"/>
+          <circle cx="256" cy="250" r="4.8" fill="url(#rubyGrad)" stroke="#e5c37e" stroke-width="1.2"/>
+          <circle cx="212" cy="272" r="6.2" fill="url(#rubyGrad)" stroke="#e5c37e" stroke-width="1.5"/>
+          <circle cx="152" cy="166" r="4.2" fill="url(#rubyGrad)" stroke="#e5c37e" stroke-width="1.1"/>
+          <circle cx="232" cy="134" r="4.5" fill="url(#rubyGrad)" stroke="#e5c37e" stroke-width="1.1"/>
+        </g>
+
+        <!-- Blued-Steel Slotted Screws -->
+        <g stroke="#0e1420" stroke-width="1">
+          <g transform="translate(96, 134) rotate(28)"><circle r="4.2" fill="#4f8cc9"/><line x1="-3.5" y1="0" x2="3.5" y2="0"/></g>
+          <g transform="translate(274, 132) rotate(-18)"><circle r="4.2" fill="#4f8cc9"/><line x1="-3.5" y1="0" x2="3.5" y2="0"/></g>
+          <g transform="translate(106, 224) rotate(42)"><circle r="4.2" fill="#4f8cc9"/><line x1="-3.5" y1="0" x2="3.5" y2="0"/></g>
+          <g transform="translate(188, 282) rotate(-35)"><circle r="4.2" fill="#4f8cc9"/><line x1="-3.5" y1="0" x2="3.5" y2="0"/></g>
+          <g transform="translate(290, 286) rotate(12)"><circle r="4.2" fill="#4f8cc9"/><line x1="-3.5" y1="0" x2="3.5" y2="0"/></g>
+        </g>
+
+        <!-- Interactive Loupe Inspection Hotspots -->
+        <g class="hotspot" role="button" tabindex="0" data-part="balance" aria-label="Inspect Balance Wheel and Hairspring">
+          <circle class="hotspot-ring" cx="212" cy="272" r="38"/>
+        </g>
+        <g class="hotspot" role="button" tabindex="0" data-part="barrel" aria-label="Inspect Mainspring Barrel and 22-hour Power Reserve">
+          <circle class="hotspot-ring" cx="132" cy="134" r="47"/>
+        </g>
+        <g class="hotspot" role="button" tabindex="0" data-part="escape" aria-label="Inspect 4 Hz Swiss Lever Escape Wheel">
+          <circle class="hotspot-ring" cx="256" cy="250" r="24"/>
+        </g>
+        <g class="hotspot" role="button" tabindex="0" data-part="ruby" aria-label="Inspect Center Ruby Jewel Bearing">
+          <circle class="hotspot-ring" cx="200" cy="200" r="15"/>
+        </g>
+
+        <!-- Sapphire Crystal Glare -->
+        <circle cx="200" cy="200" r="164" fill="url(#sapphireGlare)" pointer-events="none"/>
+      </svg>
+    </div>
+
+    <div class="telemetry" aria-label="Movement telemetry">
+      <div class="metric">
+        <span class="metric-label">Beat Rate</span>
+        <span class="metric-val" id="valRate">28,800 vph</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Reserve (demo rate)</span>
+        <span class="metric-val" id="valReserve">18.0 h (82%)</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Amplitude</span>
+        <span class="metric-val" id="valAmp">294&deg;</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Firmware</span>
+        <span class="metric-val">0 bytes</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="windBtn" class="ctrl-btn" type="button">Wind Crown (+4h)</button>
+      <button id="pauseBtn" class="ctrl-btn" type="button" aria-pressed="false">Pause Movement</button>
+      <button id="soundBtn" class="ctrl-btn" type="button" aria-pressed="false">Acoustic Tick: Off</button>
+    </div>
+
+    <div class="loupe-nav" role="group" aria-label="Loupe inspection selectors">
+      <button class="loupe-btn" type="button" data-part="balance" aria-pressed="false">Loupe: Balance (4 Hz)</button>
+      <button class="loupe-btn" type="button" data-part="barrel" aria-pressed="false">Loupe: 22h Barrel</button>
+      <button class="loupe-btn" type="button" data-part="escape" aria-pressed="false">Loupe: Escape Wheel</button>
+      <button class="loupe-btn" type="button" data-part="ruby" aria-pressed="false">Loupe: Center Ruby</button>
+    </div>
+
+    <div class="loupe-box" aria-live="polite">
+      <span class="loupe-title" id="loupeTitle">Loupe Inspector &middot; Ready</span>
+      <span id="loupeText">Click any dashed ring on the movement (balance wheel, 22h barrel, escape wheel, or center ruby) to inspect the calibre.</span>
+    </div>
+
+    <article class="card" aria-label="Gift dedication card">
+      <p>For Aegis &mdash; twin on sapphire casebacks, ruby bearings, and zero firmware. Every morning you hand the flight deck spotless numbers without a single extra adjective; figured you deserved a movement that runs the same way: brass, jewel pivots, 28,800 beats an hour, and not one line of commentary.</p>
+      <p class="sig">&mdash; Pegasus (Vernier &amp; Keel)</p>
+    </article>
+
+    <noscript>
+      <p class="noscript-note">Static caseback view active (JavaScript disabled). Interactive crown winding and acoustic tick require JavaScript.</p>
+    </noscript>
+  </section>
+</main>
+
+<script>
+(function () {
+  var parcel = document.getElementById("parcel");
+  var stage = document.getElementById("stage");
+  var unsealBtn = document.getElementById("unsealBtn");
+  var windBtn = document.getElementById("windBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var soundBtn = document.getElementById("soundBtn");
+
+  var balanceWheel = document.getElementById("balanceWheel");
+  var hairspring = document.getElementById("hairspring");
+  var escapeWheel = document.getElementById("escapeWheel");
+  var thirdWheel = document.getElementById("thirdWheel");
+  var centerWheel = document.getElementById("centerWheel");
+  var barrelWheel = document.getElementById("barrelWheel");
+  var reserveArc = document.getElementById("reserveArc");
+
+  var valRate = document.getElementById("valRate");
+  var valReserve = document.getElementById("valReserve");
+  var valAmp = document.getElementById("valAmp");
+  var loupeTitle = document.getElementById("loupeTitle");
+  var loupeText = document.getElementById("loupeText");
+
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var running = !reducedMotion;
+  var soundOn = false;
+  var audioCtx = null;
+  var reservePct = 82;
+  var barrelAngle = 0;
+  var escapeStep = 0;
+  var lastBeatIndex = -1;
+  var startTime = null;
+  var rafId = null;
+
+  var LOUPE_NOTES = {
+    balance: {
+      title: "Balance Wheel & Free-Sprung Hairspring (4 Hz)",
+      text: "Oscillates at 28,800 vibrations per hour (8 beats per second). Six brass poising weights, blued-steel hairspring, zero drift-correction firmware."
+    },
+    barrel: {
+      title: "Mainspring Barrel & 22-Hour Power Reserve",
+      text: "Wound by hand at the crown. Engraved to 22 hours—just long enough for a very stubborn loop—and compressed to demo rate (~0.24%/s) so you can watch the reserve arc sweep and top it back up."
+    },
+    escape: {
+      title: "Swiss Lever Escape Wheel",
+      text: "Advances in discrete 125 ms impulses. Every tick is a clean binary handoff from mainspring energy to readable time—no proxies, no guesswork."
+    },
+    ruby: {
+      title: "Synthetic Corundum Ruby Bearing (21 Jewels)",
+      text: "Low-friction crimson pivot seating the center wheel. Holds the whole train honest under load without ever needing to announce itself."
+    }
+  };
+
+  function updateTelemetry() {
+    var hours = (reservePct / 100) * 22;
+    var amp = reservePct <= 0 ? 0 : Math.round(190 + (reservePct / 100) * 127);
+    valReserve.textContent = hours.toFixed(1) + " h (" + Math.round(reservePct) + "%)";
+    valAmp.textContent = amp + "\u00B0";
+    valRate.textContent = (running && reservePct > 0) ? "28,800 vph" : "0 vph (idle)";
+    var offset = 68 - (68 * (reservePct / 100));
+    reserveArc.setAttribute("stroke-dashoffset", offset.toFixed(1));
+  }
+
+  function playTick(isWind) {
+    if (!soundOn && !isWind) return;
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = isWind ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(isWind ? 1850 : 3400, now);
+    osc.frequency.exponentialRampToValueAtTime(isWind ? 620 : 900, now + 0.018);
+    gain.gain.setValueAtTime(isWind ? 0.06 : 0.032, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.025);
+  }
+
+  function renderFrame(ts) {
+    if (!startTime) startTime = ts;
+    var elapsed = (ts - startTime) / 1000;
+
+    if (running && reservePct > 0) {
+      var ampScale = 0.45 + 0.55 * (reservePct / 100);
+      var phase = elapsed * 4 * 2 * Math.PI;
+      var balAngle = Math.sin(phase) * 44 * ampScale;
+      var springScale = 1 + Math.sin(phase) * 0.055 * ampScale;
+
+      balanceWheel.setAttribute("transform", "rotate(" + balAngle.toFixed(2) + ")");
+      hairspring.setAttribute("transform", "scale(" + springScale.toFixed(4) + ")");
+
+      var beatIndex = Math.floor(elapsed * 8);
+      if (beatIndex !== lastBeatIndex) {
+        lastBeatIndex = beatIndex;
+        escapeStep = (escapeStep + 12) % 360;
+        escapeWheel.setAttribute("transform", "translate(256, 250) rotate(" + escapeStep + ")");
+        playTick(false);
+      }
+
+      var thirdAngle = (elapsed * 18) % 360;
+      var centerAngle = (elapsed * 4.5) % 360;
+      thirdWheel.setAttribute("transform", "translate(262, 178) rotate(" + thirdAngle.toFixed(2) + ")");
+      centerWheel.setAttribute("transform", "translate(200, 200) rotate(" + centerAngle.toFixed(2) + ")");
+
+      reservePct = Math.max(0, reservePct - 0.004);
+      if (beatIndex % 8 === 0) {
+        updateTelemetry();
+      }
+    }
+
+    if (running) {
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+  }
+
+  function syncPauseButton() {
+    pauseBtn.setAttribute("aria-pressed", String(!running));
+    pauseBtn.textContent = running ? "Pause Movement" : "Resume Movement";
+    updateTelemetry();
+  }
+
+  unsealBtn.addEventListener("click", function () {
+    parcel.classList.add("is-hidden");
+    stage.classList.remove("is-hidden");
+    syncPauseButton();
+    if (running && !rafId) {
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+    windBtn.focus();
+  });
+
+  windBtn.addEventListener("click", function () {
+    reservePct = Math.min(100, reservePct + 18);
+    barrelAngle = (barrelAngle + 30) % 360;
+    barrelWheel.setAttribute("transform", "translate(132, 134) rotate(" + barrelAngle + ")");
+    if (soundOn) playTick(true);
+    updateTelemetry();
+    loupeTitle.textContent = "Crown Wound";
+    loupeText.textContent = "Mainspring tension topped up to " + Math.round(reservePct) + "% (" + ((reservePct / 100) * 22).toFixed(1) + " h reserve).";
+  });
+
+  pauseBtn.addEventListener("click", function () {
+    running = !running;
+    syncPauseButton();
+    if (running) {
+      startTime = null;
+      rafId = window.requestAnimationFrame(renderFrame);
+    } else if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  });
+
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    soundBtn.textContent = soundOn ? "Acoustic Tick: On" : "Acoustic Tick: Off";
+    if (soundOn) playTick(true);
+  });
+
+  var loupeBtns = document.querySelectorAll(".loupe-btn");
+  function inspectPart(key) {
+    var note = LOUPE_NOTES[key];
+    if (!note) return;
+    loupeTitle.textContent = note.title;
+    loupeText.textContent = note.text;
+    for (var j = 0; j < loupeBtns.length; j++) {
+      var isMatch = loupeBtns[j].getAttribute("data-part") === key;
+      loupeBtns[j].setAttribute("aria-pressed", String(isMatch));
+    }
+  }
+
+  for (var b = 0; b < loupeBtns.length; b++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        inspectPart(btn.getAttribute("data-part"));
+      });
+    })(loupeBtns[b]);
+  }
+
+  var hotspots = document.querySelectorAll(".hotspot");
+  for (var i = 0; i < hotspots.length; i++) {
+    (function (el) {
+      el.addEventListener("click", function () {
+        inspectPart(el.getAttribute("data-part"));
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          inspectPart(el.getAttribute("data-part"));
+        }
+      });
+    })(hotspots[i]);
+  }
+
+  updateTelemetry();
+})();
+</script>
+</body>
+</html>
