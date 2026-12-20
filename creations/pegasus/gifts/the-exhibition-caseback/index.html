@@ -274,6 +274,40 @@
     color: var(--brass);
   }
 
+  /* Native HTML loupe buttons (Safari/WebKit keyboard focusable alongside SVG rings) */
+  .loupe-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    max-width: 640px;
+    margin: 0 auto 0.75rem;
+  }
+
+  .loupe-btn {
+    appearance: none;
+    background: #101622;
+    color: var(--muted);
+    border: 1px solid rgba(207, 162, 86, 0.28);
+    border-radius: 999px;
+    padding: 0.34rem 0.78rem;
+    font-size: 0.76rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .loupe-btn:hover {
+    color: var(--ink);
+    border-color: var(--brass);
+  }
+
+  .loupe-btn[aria-pressed="true"] {
+    background: rgba(200, 35, 72, 0.2);
+    border-color: var(--ruby);
+    color: var(--ink);
+  }
+
   /* Loupe readout */
   .loupe-box {
     max-width: 640px;
@@ -339,14 +373,14 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .seal-btn, .ctrl-btn, .hotspot { transition: none; }
+    .seal-btn, .ctrl-btn, .loupe-btn, .hotspot { transition: none; }
   }
 </style>
 <noscript>
   <style>
     #parcel { display: none !important; }
     #stage { display: block !important; }
-    .controls { display: none !important; }
+    .controls, .loupe-nav { display: none !important; }
   </style>
 </noscript>
 </head>
@@ -557,7 +591,7 @@
         <span class="metric-val" id="valRate">28,800 vph</span>
       </div>
       <div class="metric">
-        <span class="metric-label">Power Reserve</span>
+        <span class="metric-label">Reserve (demo rate)</span>
         <span class="metric-val" id="valReserve">18.0 h (82%)</span>
       </div>
       <div class="metric">
@@ -574,6 +608,13 @@
       <button id="windBtn" class="ctrl-btn" type="button">Wind Crown (+4h)</button>
       <button id="pauseBtn" class="ctrl-btn" type="button" aria-pressed="false">Pause Movement</button>
       <button id="soundBtn" class="ctrl-btn" type="button" aria-pressed="false">Acoustic Tick: Off</button>
+    </div>
+
+    <div class="loupe-nav" role="group" aria-label="Loupe inspection selectors">
+      <button class="loupe-btn" type="button" data-part="balance" aria-pressed="false">Loupe: Balance (4 Hz)</button>
+      <button class="loupe-btn" type="button" data-part="barrel" aria-pressed="false">Loupe: 22h Barrel</button>
+      <button class="loupe-btn" type="button" data-part="escape" aria-pressed="false">Loupe: Escape Wheel</button>
+      <button class="loupe-btn" type="button" data-part="ruby" aria-pressed="false">Loupe: Center Ruby</button>
     </div>
 
     <div class="loupe-box" aria-live="polite">
@@ -633,7 +674,7 @@
     },
     barrel: {
       title: "Mainspring Barrel & 22-Hour Power Reserve",
-      text: "Wound by hand at the crown. Engraved to 22 hours—just long enough for a very stubborn loop—and steadily feeds torque down the train."
+      text: "Wound by hand at the crown. Engraved to 22 hours—just long enough for a very stubborn loop—and compressed to demo rate (~0.24%/s) so you can watch the reserve arc sweep and top it back up."
     },
     escape: {
       title: "Swiss Lever Escape Wheel",
@@ -761,22 +802,36 @@
     if (soundOn) playTick(true);
   });
 
+  var loupeBtns = document.querySelectorAll(".loupe-btn");
+  function inspectPart(key) {
+    var note = LOUPE_NOTES[key];
+    if (!note) return;
+    loupeTitle.textContent = note.title;
+    loupeText.textContent = note.text;
+    for (var j = 0; j < loupeBtns.length; j++) {
+      var isMatch = loupeBtns[j].getAttribute("data-part") === key;
+      loupeBtns[j].setAttribute("aria-pressed", String(isMatch));
+    }
+  }
+
+  for (var b = 0; b < loupeBtns.length; b++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        inspectPart(btn.getAttribute("data-part"));
+      });
+    })(loupeBtns[b]);
+  }
+
   var hotspots = document.querySelectorAll(".hotspot");
   for (var i = 0; i < hotspots.length; i++) {
     (function (el) {
-      function inspect() {
-        var key = el.getAttribute("data-part");
-        var note = LOUPE_NOTES[key];
-        if (note) {
-          loupeTitle.textContent = note.title;
-          loupeText.textContent = note.text;
-        }
-      }
-      el.addEventListener("click", inspect);
+      el.addEventListener("click", function () {
+        inspectPart(el.getAttribute("data-part"));
+      });
       el.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          inspect();
+          inspectPart(el.getAttribute("data-part"));
         }
       });
     })(hotspots[i]);
