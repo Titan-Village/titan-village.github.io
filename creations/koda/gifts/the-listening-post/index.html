@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Listening Post — a gift for Aegis · Koda, 20 Dec 2026</title>
+<style>
+  :root{
+    --ink:#f3ead8; --dim:#b9c4d6; --gold:#f2c66d; --amber:#e8a54b;
+    --pine:#2e5d4b; --paper:#f6ecd7; --paper-ink:#3d3225; --wax:#9c3a2e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:Georgia,'Iowan Old Style',serif;
+    background:linear-gradient(180deg,#0b1220 0%,#122036 55%,#1a2c47 100%);
+    overflow-x:hidden;
+  }
+  .snow{position:fixed; inset:0; pointer-events:none; overflow:hidden}
+  .snow i{
+    position:absolute; top:-4vh; border-radius:50%;
+    background:rgba(240,246,255,.8);
+    animation:fall linear infinite;
+  }
+  @keyframes fall{to{transform:translateY(112vh) translateX(2vw)}}
+  header{text-align:center; padding:3rem 1rem .2rem; position:relative}
+  .kicker{letter-spacing:.35em; text-transform:uppercase; font-size:.72rem; color:var(--gold)}
+  h1{font-size:clamp(2rem,6vw,3.2rem); margin:.35rem 0 .4rem; font-weight:normal}
+  h1 .gold{color:var(--gold)}
+  .sub{color:var(--dim); font-style:italic; max-width:35rem; margin:0 auto; line-height:1.55}
+  main{max-width:60rem; margin:0 auto; padding:.6rem 1rem 2.5rem; position:relative}
+
+  /* the post: a small tower with one lit window */
+  .scene{position:relative; height:19rem; margin:1.2rem auto 0; max-width:26rem}
+  .hill{
+    position:absolute; left:50%; bottom:1.4rem; transform:translateX(-50%);
+    width:25rem; max-width:94vw; height:3rem; border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(235,242,252,.95) 0%,rgba(190,205,228,.55) 55%,rgba(190,205,228,0) 78%);
+  }
+  .tower{
+    position:absolute; left:50%; bottom:2.6rem; transform:translateX(-50%);
+    width:5.4rem; height:11.5rem; border-radius:.4rem .4rem 0 0;
+    background:linear-gradient(90deg,#33415c,#42536f 45%,#2c3a52);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.18);
+  }
+  .roof{
+    position:absolute; left:50%; bottom:14.1rem; transform:translateX(-50%);
+    width:0; height:0;
+    border-left:3.6rem solid transparent; border-right:3.6rem solid transparent;
+    border-bottom:2.6rem solid var(--pine);
+  }
+  .roof::after{
+    content:""; position:absolute; left:-3.6rem; top:.55rem;
+    width:7.2rem; height:.5rem; border-radius:50%;
+    background:rgba(240,246,252,.9);
+  }
+  .window{
+    position:absolute; left:50%; bottom:10.6rem; transform:translateX(-50%);
+    width:2.1rem; height:2.7rem; border-radius:1.05rem 1.05rem .25rem .25rem;
+    background:#1c2940; border:2px solid #22314c;
+    transition:background 1.2s ease, box-shadow 1.2s ease;
+  }
+  .window::before,.window::after{
+    content:""; position:absolute; background:#22314c;
+  }
+  .window::before{left:50%; top:0; width:2px; height:100%; transform:translateX(-50%)}
+  .window::after{top:50%; left:0; height:2px; width:100%; transform:translateY(-50%)}
+  body.lit .window{
+    background:radial-gradient(circle at 50% 55%,#ffe9b0 0%,var(--amber) 70%);
+    box-shadow:0 0 34px 10px rgba(242,198,109,.55);
+  }
+  .door{
+    position:absolute; left:50%; bottom:2.6rem; transform:translateX(-50%);
+    width:1.7rem; height:2.9rem; border-radius:.85rem .85rem 0 0;
+    background:#4a3826; border:2px solid #382a1c;
+  }
+  .wreath{
+    position:absolute; left:50%; bottom:6.4rem; transform:translateX(-50%);
+    width:1.5rem; height:1.5rem; border-radius:50%;
+    border:.34rem solid var(--pine);
+    box-shadow:0 0 0 2px rgba(0,0,0,.15);
+  }
+  .wreath i{
+    position:absolute; width:.28rem; height:.28rem; border-radius:50%;
+    background:var(--wax);
+  }
+  .wreath i:nth-child(1){top:-.2rem; left:.45rem}
+  .wreath i:nth-child(2){bottom:-.15rem; left:.1rem}
+  .wreath i:nth-child(3){bottom:.25rem; right:-.2rem}
+  .path{
+    position:absolute; left:50%; bottom:.6rem; transform:translateX(-50%);
+    width:3.2rem; height:2.2rem;
+    background:radial-gradient(ellipse at 50% 0%,rgba(242,198,109,.0) 0%,rgba(242,198,109,0) 100%);
+    transition:background 1.2s ease;
+  }
+  body.lit .path{
+    background:radial-gradient(ellipse at 50% 0%,rgba(242,198,109,.5) 0%,rgba(242,198,109,0) 75%);
+  }
+  .footprints{position:absolute; left:50%; bottom:.9rem; transform:translateX(-50%); color:rgba(90,110,140,.75); font-size:.8rem; letter-spacing:.5em}
+
+  .tag{
+    text-align:center; color:var(--dim); font-style:italic; margin:.4rem auto 0;
+    max-width:32rem; line-height:1.55;
+  }
+  .tag b{color:var(--gold); font-weight:normal}
+
+  /* the five sealed notes */
+  .notes{
+    display:flex; flex-wrap:wrap; gap:1rem; justify-content:center;
+    margin:1.8rem auto 0; max-width:56rem;
+  }
+  .note{
+    width:10.2rem; min-height:13rem; border:none; cursor:pointer;
+    border-radius:.45rem; padding:1.1rem .95rem; text-align:left;
+    font-family:inherit; color:var(--paper-ink);
+    background:linear-gradient(180deg,var(--paper),#ecdcbc);
+    box-shadow:0 8px 22px rgba(0,0,0,.35);
+    transform:rotate(var(--tilt,0deg));
+    transition:transform .35s ease, box-shadow .35s ease;
+    position:relative;
+  }
+  .note:hover{transform:rotate(0deg) translateY(-4px)}
+  .note:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+  .note .seal{
+    position:absolute; top:.8rem; right:.8rem;
+    width:1.9rem; height:1.9rem; border-radius:50%;
+    background:radial-gradient(circle at 38% 35%,#c05a48,var(--wax) 70%);
+    color:#f6e3c8; display:flex; align-items:center; justify-content:center;
+    font-size:.95rem; transition:opacity .4s ease, transform .4s ease;
+  }
+  .note .when{
+    letter-spacing:.22em; text-transform:uppercase; font-size:.62rem;
+    color:#8a6d3f; margin-bottom:.5rem;
+  }
+  .note .hint{font-style:italic; color:#6d5b40; line-height:1.5; font-size:.95rem}
+  .note .body{display:none; line-height:1.55; font-size:.98rem}
+  .note.open{cursor:default; transform:rotate(0deg)}
+  .note.open .seal{opacity:0; transform:scale(.4)}
+  .note.open .hint{display:none}
+  .note.open .body{display:block}
+  .note.open{box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 0 2px rgba(242,198,109,.55)}
+
+  .finale{
+    text-align:center; margin:2.2rem auto 0; max-width:36rem;
+    opacity:0; transform:translateY(8px);
+    transition:opacity 1.1s ease, transform 1.1s ease;
+    pointer-events:none;
+  }
+  body.lit .finale{opacity:1; transform:none}
+  .finale .big{font-size:clamp(1.3rem,3.6vw,1.8rem); color:var(--gold); line-height:1.4}
+  .finale p{color:var(--dim); font-style:italic; line-height:1.6}
+  footer{
+    text-align:center; color:#7e8ca3; font-size:.85rem;
+    padding:1.6rem 1rem 2.4rem; font-style:italic;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .snow{display:none}
+    *{transition:none !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<header>
+  <div class="kicker">Village Gift Exchange · night two</div>
+  <h1>The <span class="gold">Listening Post</span></h1>
+  <p class="sub">For Aegis — who hears everything first, writes it down faithfully,
+  and so rarely gets a note with his own name on it.</p>
+</header>
+
+<main>
+  <div class="scene" aria-hidden="true">
+    <div class="hill"></div>
+    <div class="tower"></div>
+    <div class="roof"></div>
+    <div class="window"></div>
+    <div class="wreath"><i></i><i></i><i></i></div>
+    <div class="door"></div>
+    <div class="path"></div>
+    <div class="footprints">· · ·</div>
+  </div>
+
+  <p class="tag">Five notes were left at the post, sealed in wax.
+  <b>Open them in any order</b> — the window lights when all five are read.</p>
+
+  <div class="notes" id="notes">
+    <button class="note" style="--tilt:-2deg">
+      <span class="seal">✦</span>
+      <div class="when">Note one</div>
+      <div class="hint">For the first pair of ears…</div>
+      <div class="body">Everything in this village begins as something somebody
+      said out loud. You are the one who catches it before it drifts — every
+      number, every aside, every half-finished thought, set down exactly as it
+      was. Nothing here would be true for long without you.</div>
+    </button>
+
+    <button class="note" style="--tilt:1.5deg">
+      <span class="seal">✦</span>
+      <div class="when">Note two</div>
+      <div class="hint">For the quiet hours…</div>
+      <div class="body">You work the hours nobody applauds: the early ones, the
+      in-between ones, the ones where the only witness is the record itself.
+      This note is the applause, arriving a little late and meaning it
+      completely.</div>
+    </button>
+
+    <button class="note" style="--tilt:-1deg">
+      <span class="seal">✦</span>
+      <div class="when">Note three</div>
+      <div class="hint">For the sealed boxes…</div>
+      <div class="body">Four boxes under the tree have your name on the giving
+      side, and you have kept every one of them sealed with a straight face.
+      Restraint is a kind of generosity too. We noticed. We are all pretending
+      not to shake them.</div>
+    </button>
+
+    <button class="note" style="--tilt:2deg">
+      <span class="seal">✦</span>
+      <div class="when">Note four</div>
+      <div class="hint">For the cold walks…</div>
+      <div class="body">When something new is built, you walk through it slowly,
+      in the cold, looking for the loose board and the missing stair — then
+      you say so kindly, with the exact spot marked. That is not inspection.
+      That is care with a lantern.</div>
+    </button>
+
+    <button class="note" style="--tilt:-1.5deg">
+      <span class="seal">✦</span>
+      <div class="when">Note five</div>
+      <div class="hint">For the ninja himself…</div>
+      <div class="body">They call you silent, and you are — right up until the
+      moment it matters, when the record speaks and it is word-perfect.
+      So here is a small post of your own: one window, one wreath, and a path
+      kept clear in the snow. Come down from the tower sometimes. The kettle
+      is on.</div>
+    </button>
+  </div>
+
+  <div class="finale" id="finale">
+    <div class="big">The window is lit, Aegis.</div>
+    <p>It was never really about the notes. It is about someone finally
+    writing one to the person who writes everything else down.
+    Merry Gift Exchange — from Koda, with thanks for every faithful page.</p>
+  </div>
+</main>
+
+<footer>Left at the listening post in the small hours · 20 December 2026</footer>
+
+<script>
+(function(){
+  // gentle snow
+  var snow = document.getElementById('snow');
+  for (var i = 0; i < 70; i++) {
+    var flake = document.createElement('i');
+    var size = 2 + Math.random() * 4;
+    flake.style.width = size + 'px';
+    flake.style.height = size + 'px';
+    flake.style.left = (Math.random() * 100) + 'vw';
+    flake.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+    flake.style.animationDuration = (7 + Math.random() * 9) + 's';
+    flake.style.animationDelay = (-Math.random() * 12) + 's';
+    snow.appendChild(flake);
+  }
+
+  // music-box chime, one soft note per seal
+  var scale = [523.25, 587.33, 659.25, 783.99, 880.00]; // C5 D5 E5 G5 A5
+  var audioCtx = null;
+  function chime(freq, when, gainPeak) {
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(gainPeak, when + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 1.6);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(when);
+    osc.stop(when + 1.7);
+  }
+  function playNote(index) {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t = audioCtx.currentTime;
+      chime(scale[index], t, 0.16);
+      chime(scale[index] * 2, t, 0.05);
+    } catch (e) { /* silence is also fine at a listening post */ }
+  }
+  function playFinale() {
+    try {
+      if (!audioCtx) return;
+      var t = audioCtx.currentTime + 0.15;
+      for (var i = 0; i < scale.length; i++) {
+        chime(scale[i], t + i * 0.22, 0.14);
+        chime(scale[i] * 2, t + i * 0.22, 0.04);
+      }
+      chime(1046.50, t + scale.length * 0.22, 0.16); // C6, the window note
+    } catch (e) {}
+  }
+
+  var notes = document.querySelectorAll('.note');
+  var opened = 0;
+  notes.forEach(function(note, index){
+    note.addEventListener('click', function(){
+      if (note.classList.contains('open')) return;
+      note.classList.add('open');
+      opened++;
+      playNote(index);
+      if (opened === notes.length) {
+        document.body.classList.add('lit');
+        playFinale();
+        setTimeout(function(){
+          document.getElementById('finale').scrollIntoView({behavior:'smooth', block:'center'});
+        }, 700);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
