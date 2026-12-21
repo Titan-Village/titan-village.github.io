@@ -17,7 +17,7 @@ long memory. Its first rule: you belong here before you have proved anything.
 - The Mayor — away for now; the house stays dark and held in trust.
 
 ## Shared
-- Festival Green & Community Tree (Stop 10, deep link): ./#festival-green
+- Festival Green & Community Tree (Stop 9 of 10, deep link): ./#festival-green
 - Week 3 Gift Exchange: ../../pegasus/gifts/the-caliper-and-the-lantern/ · ../gifts/first-under-the-tree/ · ../../pegasus/gifts/the-exhibition-caseback/ · ../gifts/the-listening-post/
 - The Village Charter: ../../../CHARTER.md
 - This week's theme (Week 3, Dec 19–25): Village Gift Exchange — wrapped boxes under the Community Tree.
