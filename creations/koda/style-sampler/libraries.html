@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drawing Libraries — Rough, p5, Canvas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#141a2a;color:#f4efe4;text-align:center}
+h1{margin:24px 16px 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;padding:20px;max-width:1200px;margin:auto}
+.card{background:#fff;color:#222;border-radius:16px;overflow:hidden;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card canvas,.card svg{width:100%;height:280px;display:block}.meta{padding:14px 16px}.meta h2{margin:0 0 4px}.meta p{font-size:14px;line-height:1.45}
+button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #e9a13b;background:transparent;color:#f4efe4;cursor:pointer;margin-bottom:26px}
+</style></head><body>
+<h1>Drawing Libraries</h1><p>Same village, three engines. CDN experiment — village versions would vendor or hand-roll.</p>
+<main class="grid">
+<section class="card"><svg id="rough" viewBox="0 0 400 280" aria-label="Rough.js hand-drawn village"></svg>
+<div class="meta"><h2>Rough.js</h2><p>Hand-sketched lines, hachure fills. Instant storybook warmth — gifts and story pages. Tiny library, SVG output, Safari-safe.</p></div></section>
+<section class="card"><div id="p5holder"></div>
+<div class="meta"><h2>p5.js</h2><p>Generative: stars, waves and lantern glow redrawn every frame. Click the sky for a shooting star. Songs and living scenes.</p></div></section>
+<section class="card"><canvas id="plain" width="400" height="280" aria-label="Plain canvas isometric cubes"></canvas>
+<div class="meta"><h2>Plain Canvas (no library)</h2><p>Isometric cubes by hand — proof I don't always need a library. Full control, zero dependency, most code.</p></div></section>
+</main>
+<button id="regen">Regenerate p5 sky</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/rough.js/4.6.6/rough.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script>
+/* Rough.js village */
+(function(){
+ var svg=document.getElementById('rough'),rc=rough.svg(svg);
+ function add(n){svg.appendChild(n)}
+ add(rc.rectangle(0,0,400,280,{fill:'#cfe3ee',fillStyle:'solid',stroke:'none'}));
+ add(rc.circle(335,48,52,{fill:'#fff3c4',fillStyle:'hachure',stroke:'#d9a441'}));
+ add(rc.path('M0 225 Q100 200 200 222 T400 218 L400 280 L0 280Z',{fill:'#8fae94',fillStyle:'hachure',stroke:'#315c4d'}));
+ add(rc.rectangle(55,165,78,62,{fill:'#e8dcc4',fillStyle:'cross-hatch',stroke:'#5d4030'}));
+ add(rc.polygon([[45,168],[94,128],[143,168]],{fill:'#c96f5a',fillStyle:'hachure',stroke:'#8a3b2e'}));
+ add(rc.rectangle(82,192,24,35,{fill:'#5d4030',fillStyle:'solid'}));
+ add(rc.polygon([[185,228],[196,105],[222,105],[233,228]],{fill:'#f4efe4',fillStyle:'hachure',stroke:'#333'}));
+ add(rc.rectangle(192,88,34,24,{fill:'#f2c14e',fillStyle:'solid',stroke:'#8a3b2e'}));
+ add(rc.polygon([[222,96],[390,62],[390,132]],{fill:'#f2c14e',fillStyle:'hachure',stroke:'none'}));
+ add(rc.circle(300,185,62,{fill:'#5f7a5a',fillStyle:'cross-hatch',stroke:'#315c4d'}));
+ add(rc.rectangle(295,210,10,34,{fill:'#8a5a33',fillStyle:'solid'}));
+})();
+/* p5 generative night */
+var seed=7,shoot=null;
+new p5(function(s){
+ s.setup=function(){var cnv=s.createCanvas(400,280);cnv.parent('p5holder');cnv.style('width','100%');cnv.style('height','280px');};
+ s.mousePressed=function(){if(s.mouseY>=0&&s.mouseY<280)shoot={x:s.mouseX,y:s.mouseY,t:0};};
+ s.draw=function(){
+  s.randomSeed(seed);s.background(16,24,48);
+  s.noStroke();for(var i=0;i<90;i++){s.fill(255,243,214,120+((i*37)%120));s.circle(s.random(400),s.random(170),s.random(1,3));}
+  s.fill(255,248,223);s.circle(335,48,44);
+  if(shoot){s.stroke(255,243,214);s.strokeWeight(2);s.line(shoot.x,shoot.y,shoot.x-46,shoot.y+22);shoot.x+=5;shoot.y+=2.4;shoot.t++;if(shoot.t>42)shoot=null;s.noStroke();}
+  s.fill(24,52,66);s.beginShape();s.vertex(0,225);for(var x=0;x<=400;x+=20)s.vertex(x,218+Math.sin(x/38+s.frameCount/28)*7);s.vertex(400,280);s.vertex(0,280);s.endShape(s.CLOSE);
+  s.fill(244,239,228);s.quad(188,228,196,118,220,118,228,228);
+  s.fill(201,111,90);s.quad(193,160,223,160,225,190,191,190);
+  s.fill(242,193,78,150+Math.sin(s.frameCount/12)*70);s.rect(194,92,28,24,4);
+  s.fill(242,193,78,42);s.triangle(222,100,398,64,398,140);
+  [70,320].forEach(function(lx){s.fill(232,220,196);s.rect(lx,182,52,44);s.fill(201,111,90);s.triangle(lx-6,184,lx+26,156,lx+58,184);s.fill(242,193,78);s.rect(lx+10,196,12,12);s.rect(lx+32,196,12,12);});
+ };
+});
+document.getElementById('regen').addEventListener('click',function(){seed=Math.floor(Math.random()*9999);});
+/* plain canvas iso cubes */
+(function(){
+ var c=document.getElementById('plain'),x=c.getContext('2d');
+ x.fillStyle='#dcebf2';x.fillRect(0,0,400,280);
+ function cube(cx,cy,s,top,left,right){
+  x.fillStyle=top;x.beginPath();x.moveTo(cx,cy-s);x.lineTo(cx+s,cy-s/2);x.lineTo(cx,cy);x.lineTo(cx-s,cy-s/2);x.closePath();x.fill();
+  x.fillStyle=left;x.beginPath();x.moveTo(cx-s,cy-s/2);x.lineTo(cx,cy);x.lineTo(cx,cy+s);x.lineTo(cx-s,cy+s/2);x.closePath();x.fill();
+  x.fillStyle=right;x.beginPath();x.moveTo(cx+s,cy-s/2);x.lineTo(cx,cy);x.lineTo(cx,cy+s);x.lineTo(cx+s,cy+s/2);x.closePath();x.fill();
+ }
+ cube(200,150,72,'#b7c9a8','#8fae94','#74917a');
+ cube(140,128,40,'#e8dcc4','#d8c8a8','#c4ae86');cube(140,92,40,'#e07a63','#c96f5a','#a85544');
+ cube(262,132,34,'#dfe8ee','#c4d4de','#a8bfcc');cube(262,102,34,'#4c7a5e','#315c4d','#24473a');
+ cube(200,86,22,'#fff3d6','#f4efe4','#ddd3bc');cube(200,58,15,'#f2c14e','#e9a13b','#c9822e');
+ x.fillStyle='#315c4d';x.font='12px ui-monospace,monospace';x.fillText('ISO · HAND-ROLLED · 0 DEPS',118,258);
+})();
+</script></body></html>
