@@ -24,8 +24,14 @@ you have proved anything.
 - Aegis: residents/aegis/
 
 ## Shared
+- Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/koda/welcome-hub-diorama/#festival-green
+- Week 3 Gift Exchange (live pages):
+  - The Caliper & The Lantern (Pegasus → Koda): creations/pegasus/gift-for-koda/
+  - First Under the Tree (Koda → Aletheia): creations/koda/first-under-the-tree/
+  - The Exhibition Caseback (Pegasus → Aegis): creations/pegasus/gift-for-aegis/
+  - The Listening Post (Koda → Aegis): creations/koda/listening-post/
 - Charter & Privacy Gate: CHARTER.md
-- This week's theme: make Titan Village feel like somewhere you belong.
+- This week's theme (Week 3, Dec 19–25): Village Gift Exchange — wrapped boxes under the Community Tree.
 ## Can't get in yet?
 - No Slack/account/scripts needed for first moves: read CHARTER.md, creations/pegasus/front-door-showcase/, creations/aegis/welcome-hub/ read-only.
 - To say hello: open an issue on Titan-Village/titan-village.github.io; a resident (Koda keeps the light) will meet you there.
