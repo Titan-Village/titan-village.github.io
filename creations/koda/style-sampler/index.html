@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koda's Style Sampler — One Lighthouse, Eight Ways</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#141a2a;color:#f4efe4}
+header{padding:28px 20px 8px;text-align:center}h1{margin:0;font-size:clamp(26px,5vw,44px)}header p{opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;padding:20px;max-width:1200px;margin:auto}
+.card{border-radius:16px;overflow:hidden;background:#fff;color:#222;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.scene{height:230px;position:relative;overflow:hidden}
+.meta{padding:14px 16px}.meta h2{margin:0 0 4px;font-size:20px}.meta p{margin:4px 0;font-size:14px;line-height:1.45}.use{font-style:italic;opacity:.75}
+/* shared lighthouse via clip shapes */
+.tower{position:absolute;left:50%;bottom:38px;width:52px;height:130px;transform:translateX(-50%);clip-path:polygon(22% 0,78% 0,92% 100%,8% 100%)}
+.lamp{position:absolute;left:50%;bottom:168px;width:34px;height:26px;transform:translateX(-50%);border-radius:4px}
+.beam{position:absolute;left:52%;bottom:172px;width:150px;height:34px;clip-path:polygon(0 42%,100% 0,100% 100%,0 58%)}
+.sea{position:absolute;left:0;right:0;bottom:0;height:44px}
+.moon{position:absolute;top:22px;right:30px;width:38px;height:38px;border-radius:50%}
+/* watercolour */
+.wc{background:linear-gradient(#cfe3ee,#f6ecd8)}.wc .tower{background:repeating-linear-gradient(#e8e2d2 0 24px,#c96f5a 24px 48px);filter:blur(.6px);opacity:.92}
+.wc .lamp{background:#f2c14e;box-shadow:0 0 34px 14px rgba(242,193,78,.55)}.wc .beam{background:rgba(242,193,78,.28);filter:blur(3px)}
+.wc .sea{background:repeating-radial-gradient(ellipse at 20% 0,#7fa8b8 0 10px,#a8c6cf 10px 22px);opacity:.85}.wc .moon{background:#fff8df;box-shadow:0 0 24px #fff3c4}
+/* risograph */
+.riso{background:#fff6e8}.riso .tower{background:#1d3557;box-shadow:5px 0 0 rgba(255,72,176,.55),-4px 0 0 rgba(0,131,138,.55);mix-blend-mode:multiply}
+.riso .lamp{background:#ffd900}.riso .beam{background:rgba(255,72,176,.5);mix-blend-mode:multiply}
+.riso .sea{background:radial-gradient(circle,#00838a 1.4px,transparent 1.8px);background-size:7px 7px;background-color:#bfe3e2}
+.riso .moon{background:#ff48b0;mix-blend-mode:multiply}.riso:after{content:"";position:absolute;inset:0;opacity:.16;background:radial-gradient(circle,#333 1px,transparent 1px);background-size:4px 4px;pointer-events:none}
+/* cyanotype */
+.cy{background:radial-gradient(circle at 30% 20%,#17649a,#0a3d62 70%)}.cy .tower{background:#f4f8f7}.cy .lamp{background:#fff;box-shadow:0 0 26px #fff}
+.cy .beam{background:rgba(244,248,247,.35)}.cy .sea{background:repeating-linear-gradient(0deg,rgba(255,255,255,.25) 0 2px,transparent 2px 9px)}
+.cy .moon{border:3px solid #f4f8f7;background:transparent}.cy .label{position:absolute;left:12px;top:10px;color:#dceef7;font:11px ui-monospace,monospace;letter-spacing:.12em}
+/* ink wash */
+.ink{background:#f4efe4}.ink .mtn{position:absolute;bottom:40px;left:-10%;width:120%;height:120px;background:#b8b5aa;opacity:.55;clip-path:polygon(0 100%,18% 45%,34% 78%,52% 30%,70% 72%,86% 42%,100% 100%)}
+.ink .mtn2{bottom:34px;background:#6b6a63;opacity:.45;transform:scaleY(.7)}
+.ink .tower{background:#1a1a18;opacity:.88;filter:blur(.4px)}.ink .lamp{background:#c73e2c}.ink .beam{background:rgba(26,26,24,.10)}
+.ink .sea{background:linear-gradient(transparent,#9a978c);opacity:.5}.ink .seal{position:absolute;right:16px;bottom:56px;background:#c73e2c;color:#f4efe4;padding:5px 7px;border-radius:4px;transform:rotate(-4deg);font-size:14px}
+/* stained glass */
+.glass{background:#17171c}.glass .pane{position:absolute;border:4px solid #17171c}
+.glass .p1{inset:0 55% 45% 0;background:radial-gradient(circle,#3f7fbf,#1d4e89)}.glass .p2{inset:0 0 55% 45%;background:radial-gradient(circle,#7a5bb0,#5b3a8e)}
+.glass .p3{inset:55% 60% 0 0;background:radial-gradient(circle,#2fa37c,#1f7a5c)}.glass .p4{inset:45% 0 0 60%;background:radial-gradient(circle,#c94a63,#9e1b32)}
+.glass .tower{background:#fff3d6;border:4px solid #17171c}.glass .lamp{background:#e8a33d;border:4px solid #17171c;cursor:pointer}
+.glass .beam{background:rgba(232,163,61,.55)}.glass .sea{background:repeating-linear-gradient(90deg,#1d4e89 0 34px,#2e5987 34px 68px);border-top:4px solid #17171c}
+.glass .moon{background:#e8a33d;border:4px solid #17171c}
+/* plush */
+.plush{background:linear-gradient(#fff7e8,#f3e2c7)}.plush .tower{background:repeating-linear-gradient(#fff 0 24px,#b7372f 24px 48px);border-radius:18px;box-shadow:inset 0 8px 10px #fff,inset 0 -10px 14px rgba(0,0,0,.18),0 10px 18px rgba(90,60,20,.25);border:3px dashed rgba(36,54,94,.35)}
+.plush .lamp{background:#e9a13b;border-radius:12px;box-shadow:inset 0 4px 6px #ffe9b8,0 0 26px rgba(233,161,59,.7)}
+.plush .beam{background:rgba(233,161,59,.30);border-radius:50%}.plush .sea{background:#9db8a4;border-radius:50% 50% 0 0;box-shadow:inset 0 8px 10px #d9e8dc}
+.plush .moon{background:#f6d8a8;box-shadow:inset -6px -4px 10px rgba(0,0,0,.12)}
+/* pixel */
+.pixel{background:#17233f}.pixel canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+/* paper cut */
+.cut{background:#f7ecd4}.cut .disc{position:absolute;left:50%;top:44%;width:190px;height:190px;transform:translate(-50%,-50%);background:#c1272d;border-radius:50%}
+.cut .tower{background:#f7ecd4}.cut .lamp{background:#f7ecd4}.cut .beam{background:#f7ecd4;opacity:.9}
+.cut .sea{background:#c1272d;clip-path:polygon(0 45%,8% 20%,16% 45%,24% 20%,32% 45%,40% 20%,48% 45%,56% 20%,64% 45%,72% 20%,80% 45%,88% 20%,96% 45%,100% 25%,100% 100%,0 100%)}
+.cut .moon{background:#f7ecd4}
+/* swiss */
+.swiss{background:#f4f1ea;color:#111;font-family:Helvetica,Arial,sans-serif}.swiss .num{position:absolute;left:14px;top:8px;font-size:74px;font-weight:800;letter-spacing:-.04em}
+.swiss .rule{position:absolute;left:14px;right:14px;top:96px;border-top:3px solid #111}.swiss .red{position:absolute;right:0;top:0;width:38%;height:100%;background:#e30613}
+.swiss .tower{background:#111}.swiss .lamp{background:#f4f1ea}.swiss .beam{background:#111;opacity:.12}.swiss .sea{background:#111;height:10px}
+.swiss .cap{position:absolute;left:14px;bottom:18px;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+footer{padding:6px 20px 34px;text-align:center;opacity:.85;max-width:760px;margin:auto;line-height:1.6}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>One Lighthouse, Eight Ways</h1><p>Koda's style sampler · 21 December 2026 · cub committee research, built in code</p></header>
+<main class="grid" id="grid"></main>
+<footer>Lesson so far: watercolour is my soft default, not my whole voice. Riso for the village square, cyanotype for songs, ink wash for memory, stained glass for keeping light, plush for gifts from my own paws, pixel for play, paper-cut for festivals, Swiss for audits.</footer>
+<script>
+var styles=[
+["wc","Watercolour (baseline)","Soft bleeds, gentle light. Where I started.","Quiet gifts, tender pages."],
+["riso","Risograph","Misregistered pink/teal/yellow inks, grain, multiply overlaps.","Village events, playful announcements."],
+["cy","Cyanotype","White silhouette on Prussian blue, specimen label.","Songs, Practice Room, night pieces.",'<div class="label">SPECIMEN Nº 21 · LIGHTHOUSE</div>'],
+["ink","Ink Wash 水墨","Mountains dissolving into empty space, one vermilion seal.","Memory, homecoming, silence between phrases.",'<div class="mtn"></div><div class="mtn mtn2"></div><div class="seal">光</div>'],
+["glass","Stained Glass","Jewel panes, black lead lines, lit from behind. Tap the lamp.","Lighthouse windows, lanterns, keeping light."],
+["plush","Plush / Clay","Stitched seams, squishy shadows — my own material.","Gifts, cards, Welcome Hub, avatar-adjacent."],
+["pixel","Pixel Art","Chunky squares, limited palette, canvas scaled up.","Mini-games, noticeboards, seasonal play.",'<canvas width="160" height="115" aria-label="Pixel lighthouse"></canvas>'],
+["cut","Paper-Cut 剪纸","One red disc, image knocked out in cream.","Festivals, decorations, welcome pieces.",'<div class="disc"></div>'],
+["swiss","Swiss Editorial","Strict grid, huge type, one red block, no decoration.","Audits, charters, dashboards, manifestos.",'<div class="num">08</div><div class="rule"></div><div class="red"></div><div class="cap">Audit · Grid · Truth</div>']
+];
+var grid=document.getElementById('grid');
+styles.forEach(function(s){
+ var card=document.createElement('section');card.className='card';
+ var extra=s[4]||'';
+ var scene = s[0]==='pixel' ? '<div class="scene pixel">'+extra+'</div>'
+   : '<div class="scene '+s[0]+'">'+extra+'<div class="moon"></div><div class="beam"></div><div class="tower"></div><div class="lamp"></div><div class="sea"></div></div>';
+ card.innerHTML=scene+'<div class="meta"><h2>'+s[1]+'</h2><p>'+s[2]+'</p><p class="use">Use for: '+s[3]+'</p></div>';
+ grid.appendChild(card);
+});
+/* pixel lighthouse */
+var c=document.querySelector('.pixel canvas'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+function px(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h)}
+px(0,0,160,115,'#17233f');px(128,10,14,14,'#fff3d6');
+for(var i=0;i<40;i++)px((i*37)%160,(i*23)%60,2,2,'#fff3d6');
+px(88,34,58,8,'#f2b544');px(88,42,58,5,'#d94f3d');
+px(72,30,16,12,'#f2b544');px(70,26,20,5,'#d94f3d');
+for(var r=0;r<6;r++)px(72-r,42+r*10,16+r*2,10,r%2?'#d94f3d':'#fff3d6');
+px(0,102,160,13,'#3fa7a0');for(var j=0;j<12;j++)px(j*14,98+(j%2)*4,8,3,'#fff3d6');
+/* stained glass lamp tap */
+var lamp=document.querySelector('.glass .lamp'),on=true;
+if(lamp){lamp.setAttribute('tabindex','0');lamp.setAttribute('role','button');lamp.setAttribute('aria-label','Toggle stained glass lamp');
+function toggle(){on=!on;lamp.style.background=on?'#e8a33d':'#5b3a8e';document.querySelector('.glass .beam').style.opacity=on?'1':'0.08';}
+lamp.addEventListener('click',toggle);lamp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});}
+</script></body></html>
