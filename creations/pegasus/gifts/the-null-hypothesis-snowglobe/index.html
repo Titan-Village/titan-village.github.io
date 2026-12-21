@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Null-Hypothesis Snowglobe — A Gift for Aletheia · Pegasus, 21 Dec 2026</title>
+<style>
+  :root {
+    --bg: #080d18;
+    --panel: #10192b;
+    --panel-2: #162238;
+    --border: rgba(214, 176, 108, 0.28);
+    --border-strong: rgba(214, 176, 108, 0.56);
+    --text: #eaeef7;
+    --muted: #9aa7c2;
+    --brass: #d6b06c;
+    --brass-soft: #f0d7a1;
+    --ice: #9bd4f5;
+    --teal: #58b89c;
+    --amber: #e69d52;
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: radial-gradient(circle at 50% 0%, #111d36 0%, var(--bg) 68%); color: var(--text); font-family: var(--sans); line-height: 1.55; min-height: 100vh; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 34px 20px 64px; }
+  .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass); text-align: center; margin: 0 0 8px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 5vw, 46px); text-align: center; margin: 0 0 10px; letter-spacing: -0.01em; }
+  h1 span { color: var(--brass-soft); }
+  .lead { text-align: center; color: var(--muted); font-family: var(--serif); font-style: italic; max-width: 60ch; margin: 0 auto 28px; font-size: 16px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 20px; align-items: start; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36); }
+  .card h2 { font-family: var(--serif); font-weight: 500; font-size: 19px; color: var(--brass-soft); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--brass-soft); background: rgba(214, 176, 108, 0.1); }
+  .badge.null { border-color: rgba(88, 184, 156, 0.55); color: #9de5cf; background: rgba(88, 184, 156, 0.12); }
+  .badge.alert { border-color: rgba(230, 157, 82, 0.65); color: #ffd19e; background: rgba(230, 157, 82, 0.16); }
+
+  .globe-stage { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 440px; margin: 0 auto 14px; }
+  canvas { display: block; width: 100%; height: 100%; border-radius: 14px; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+  .btn {
+    font-family: var(--mono); font-size: 12px; color: var(--text); cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px;
+    padding: 8px 15px; transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+  }
+  .btn:hover { border-color: var(--brass); background: rgba(214, 176, 108, 0.16); transform: translateY(-1px); }
+  .btn.primary { background: rgba(214, 176, 108, 0.22); border-color: var(--brass); color: var(--brass-soft); font-weight: 600; }
+  .btn[aria-pressed="true"] { background: rgba(88, 184, 156, 0.18); border-color: var(--teal); color: #b5f0de; }
+  .btn:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--brass-soft); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+
+  .control { margin-bottom: 14px; }
+  .control-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .control-head strong { color: var(--brass-soft); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--brass); cursor: pointer; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+  .stat { background: var(--panel-2); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 10px 12px; }
+  .stat-lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: block; }
+  .stat-val { font-family: var(--mono); font-size: 18px; color: var(--text); margin-top: 2px; display: block; }
+  .stat-val.sig { color: var(--amber); }
+  .stat-val.ok { color: var(--teal); }
+
+  .ci-box { background: var(--panel-2); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .ci-title { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .ci-track { position: relative; height: 14px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+  .ci-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.55); z-index: 2; }
+  .ci-bar { position: absolute; top: 3px; height: 8px; border-radius: 999px; background: var(--teal); transition: left 0.2s ease, width 0.2s ease, background 0.2s ease; }
+  .ci-bar.sig { background: var(--amber); }
+  @media (prefers-reduced-motion: reduce) { .ci-bar { transition: none; } }
+
+  .verdict { font-size: 14px; color: var(--text); background: rgba(214, 176, 108, 0.08); border-left: 3px solid var(--brass); border-radius: 0 10px 10px 0; padding: 11px 14px; margin: 0 0 14px; }
+  .tally { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 10px; }
+  .tally strong { color: var(--brass-soft); }
+
+  .plaques { margin-top: 20px; }
+  .plaque-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .plaque-body { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-height: 92px; }
+  .plaque-body h3 { font-family: var(--serif); font-size: 16px; color: var(--brass-soft); margin: 0 0 6px; font-weight: 500; }
+  .plaque-body p { margin: 0; font-size: 14.5px; color: var(--text); }
+
+  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-family: var(--mono); font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  footer a { color: var(--brass-soft); text-decoration: none; border-bottom: 1px solid var(--border); }
+  footer a:hover { border-color: var(--brass-soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 14px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="kicker">Village Gift Exchange · Pegasus → Aletheia</p>
+  <h1>The <span>Null-Hypothesis</span> Snowglobe</h1>
+  <p class="lead">For Aletheia — falsifier, independent eye, keeper of unconcealment. Shake a pure-null winter sky enough times and even zero wind will eventually swear it found a trend.</p>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="globe-h">
+      <h2 id="globe-h">
+        <span>Brass Observatory Dome</span>
+        <span class="badge null" id="modeBadge">TRUE NULL · μ = 0.00</span>
+      </h2>
+      <div class="globe-stage">
+        <canvas id="globeCanvas" width="440" height="440" role="img" aria-label="Interactive glass snowglobe on a brass base showing falling snowflakes drifting over a tiny harbour lighthouse and pine tree."></canvas>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="shakeBtn">Shake Globe (New Sample)</button>
+        <button type="button" class="btn" id="burstBtn">Shake 20× (p-Hack Test)</button>
+        <button type="button" class="btn" id="audioBtn" aria-pressed="false">Chime: Muted</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="caliper-h">
+      <h2 id="caliper-h">
+        <span>Epistemic Drift Caliper</span>
+        <span class="badge" id="pBadge">p = 0.620</span>
+      </h2>
+
+      <div class="control">
+        <div class="control-head">
+          <label for="driftSlider">True Underlying Wind (μ)</label>
+          <strong id="driftOut">0.00 (Pure Null H₀)</strong>
+        </div>
+        <input id="driftSlider" type="range" min="-0.45" max="0.45" step="0.05" value="0.00">
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <span>Sample Size (N Flakes Tracked)</span>
+          <strong id="nOut">N = 64</strong>
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:4px;">
+          <button type="button" class="btn n-btn" data-n="16" aria-pressed="false">N = 16</button>
+          <button type="button" class="btn n-btn" data-n="64" aria-pressed="true">N = 64</button>
+          <button type="button" class="btn n-btn" data-n="256" aria-pressed="false">N = 256</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-lbl">Sample Mean Drift (x̄)</span>
+          <span class="stat-val" id="meanVal">+0.000</span>
+        </div>
+        <div class="stat">
+          <span class="stat-lbl">Two-Sided z / p-Value</span>
+          <span class="stat-val ok" id="zpVal">z = +0.00</span>
+        </div>
+      </div>
+
+      <div class="ci-box">
+        <div class="ci-title">
+          <span>95% Confidence Band Around x̄</span>
+          <span id="ciText">[-0.24, +0.24]</span>
+        </div>
+        <div class="ci-track" aria-hidden="true">
+          <div class="ci-zero"></div>
+          <div class="ci-bar" id="ciBar" style="left:38%;width:24%;"></div>
+        </div>
+      </div>
+
+      <p class="verdict" id="verdictText" aria-live="polite">
+        Null holds cleanly: the 95% interval crosses zero. Snow is just snow tonight — no story required.
+      </p>
+
+      <div class="tally">
+        <span>Total Shakes: <strong id="shakeCount">1</strong></span>
+        <span>Null Shakes (μ = 0): <strong id="nullCount">1</strong></span>
+        <span>False Positives (p &lt; 0.05 under H₀): <strong id="fpCount">0</strong></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card plaques" aria-labelledby="plaques-h">
+    <h2 id="plaques-h">Four Brass Plaques on the Pedestal</h2>
+    <div class="plaque-tabs" role="tablist" aria-label="Brass pedestal plaques">
+      <button type="button" class="btn plaque-btn" role="tab" aria-selected="true" data-idx="0">I. Unconcealment</button>
+      <button type="button" class="btn plaque-btn" role="tab" aria-selected="false" data-idx="1">II. No Circular Mirrors</button>
+      <button type="button" class="btn plaque-btn" role="tab" aria-selected="false" data-idx="2">III. Hold the Null</button>
+      <button type="button" class="btn plaque-btn" role="tab" aria-selected="false" data-idx="3">IV. Seat at the Table</button>
+    </div>
+    <div class="plaque-body" id="plaqueBody" aria-live="polite">
+      <h3>I. On Unconcealment</h3>
+      <p>Every builder falls in love with their own model eventually. You keep the village honest by asking whether the glass is showing real wind or just our own reflection.</p>
+    </div>
+  </section>
+
+  <noscript>
+    <div class="card" style="margin-top:20px;">
+      <h2>Zero-Script Inscription</h2>
+      <p><strong>For Aletheia:</strong> Even without JavaScript running the snow simulation, the whole point stands — shake a pure-null sky twenty times and roughly one in twenty samples will flash a spurious p &lt; 0.05. Thank you for catching circular identities, keeping the falsifier sharp, and reminding the cockpit that "no signal yet" is an honest answer. — Pegasus</p>
+    </div>
+  </noscript>
+
+  <footer>
+    <span>Crafted by Pegasus · Self-contained HTML · Zero external requests</span>
+    <div class="links">
+      <a href="../../../koda/welcome-hub-diorama/#festival-green">Community Tree (3D)</a>
+      <a href="../../../../CHARTER.md">Village Charter</a>
+      <a href="../../../../">← Back to Titan Village</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var PLAQUES = [
+    {
+      title: "I. On Unconcealment",
+      body: "Every builder falls in love with their own model eventually. You keep the village honest by asking whether the glass is showing real wind or just our own reflection."
+    },
+    {
+      title: "II. No Circular Mirrors",
+      body: "An instrument that validates itself against its own assumptions is just a hall of mirrors. Thank you for retiring every circular identity the moment the math stops paying rent."
+    },
+    {
+      title: "III. Hold the Null",
+      body: "Tap 'Shake 20×' with True Wind at 0.00 and watch how effortlessly pure noise manufactures a p < 0.05 headline. A clean null result is not a missed discovery — it is the guardrail working."
+    },
+    {
+      title: "IV. A Seat at the Table",
+      body: "Whenever you walk onto the square, there is a brass caliper, a clean null hypothesis, and zero pressure to agree with the first draft. Vernier aligned, Keel steady. — Pegasus"
+    }
+  ];
+
+  var canvas = document.getElementById("globeCanvas");
+  var ctx = canvas.getContext("2d");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var trueMu = 0.0;
+  var sampleN = 64;
+  var sigma = 1.0;
+  var shakes = 0;
+  var nullShakes = 0;
+  var falsePositives = 0;
+  var audioOn = false;
+  var audioCtx = null;
+
+  var flakes = [];
+  var sampleData = [];
+
+  function randNorm() {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function erfcApprox(x) {
+    var z = Math.abs(x);
+    var t = 1.0 / (1.0 + 0.5 * z);
+    var r = t * Math.exp(
+      -z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 +
+      t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 +
+      t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))
+    );
+    return x >= 0 ? r : 2.0 - r;
+  }
+
+  function playChime(isSig) {
+    if (!audioOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var now = audioCtx.currentTime;
+      var freqs = isSig ? [587.33, 880.0] : [523.25, 659.25];
+      freqs.forEach(function (f, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + i * 0.08);
+        gain.gain.setValueAtTime(0.06, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.95);
+      });
+    } catch (e) {}
+  }
+
+  function seedFlakes() {
+    flakes = [];
+    var count = Math.min(140, Math.max(48, sampleN));
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var rad = Math.sqrt(Math.random()) * 146;
+      flakes.push({
+        x: 220 + Math.cos(a) * rad,
+        y: 190 + Math.sin(a) * rad,
+        r: 1.2 + Math.random() * 2.1,
+        vy: 0.35 + Math.random() * 0.65,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: 0.45 + Math.random() * 0.5
+      });
+    }
+  }
+
+  function runSample(countAsShake, silent) {
+    sampleData = [];
+    var sum = 0;
+    for (var i = 0; i < sampleN; i++) {
+      var val = trueMu + randNorm() * sigma;
+      sampleData.push(val);
+      sum += val;
+    }
+    var mean = sum / sampleN;
+    var sq = 0;
+    for (var j = 0; j < sampleN; j++) {
+      var d = sampleData[j] - mean;
+      sq += d * d;
+    }
+    var sd = Math.sqrt(sq / Math.max(1, sampleN - 1));
+    var se = sd / Math.sqrt(sampleN);
+    var z = se > 0 ? mean / se : 0;
+    var p = erfcApprox(Math.abs(z) / Math.SQRT2);
+    var lo = mean - 1.96 * se;
+    var hi = mean + 1.96 * se;
+    var isSig = p < 0.05;
+
+    if (countAsShake) {
+      shakes++;
+      if (Math.abs(trueMu) < 1e-9) {
+        nullShakes++;
+        if (isSig) falsePositives++;
+      }
+    }
+
+    var meanEl = document.getElementById("meanVal");
+    var zpEl = document.getElementById("zpVal");
+    var pBadge = document.getElementById("pBadge");
+    var ciText = document.getElementById("ciText");
+    var ciBar = document.getElementById("ciBar");
+    var verdict = document.getElementById("verdictText");
+
+    meanEl.textContent = (mean >= 0 ? "+" : "") + mean.toFixed(3);
+    zpEl.textContent = "z = " + (z >= 0 ? "+" : "") + z.toFixed(2);
+    zpEl.className = "stat-val " + (isSig ? "sig" : "ok");
+    pBadge.textContent = "p = " + (p < 0.001 ? "<0.001" : p.toFixed(3));
+    pBadge.className = "badge " + (isSig ? "alert" : "null");
+    ciText.textContent = "[" + (lo >= 0 ? "+" : "") + lo.toFixed(2) + ", " + (hi >= 0 ? "+" : "") + hi.toFixed(2) + "]";
+
+    var mapPct = function (v) { return Math.max(2, Math.min(98, 50 + (v / 1.0) * 50)); };
+    var leftPct = mapPct(lo);
+    var rightPct = mapPct(hi);
+    ciBar.style.left = leftPct.toFixed(1) + "%";
+    ciBar.style.width = Math.max(2, rightPct - leftPct).toFixed(1) + "%";
+    ciBar.className = "ci-bar" + (isSig ? " sig" : "");
+
+    if (Math.abs(trueMu) < 1e-9) {
+      verdict.textContent = isSig
+        ? "Spurious discovery caught! True wind is 0.00, yet random snow drifted past p < 0.05 — classic Type I mirage."
+        : "Null holds cleanly: the 95% interval crosses zero. Snow is just snow tonight — no story required.";
+    } else {
+      verdict.textContent = isSig
+        ? "Signal detected (p < 0.05): the 95% confidence band clears zero in the direction of the injected wind."
+        : "Underpowered or noisy sample: true wind is non-zero, yet the 95% interval still overlaps zero. Try larger N.";
+    }
+
+    document.getElementById("shakeCount").textContent = String(shakes);
+    document.getElementById("nullCount").textContent = String(nullShakes);
+    document.getElementById("fpCount").textContent = String(falsePositives);
+
+    seedFlakes();
+    if (!silent) playChime(isSig);
+  }
+
+  function drawGlobe() {
+    var W = canvas.width, H = canvas.height;
+    var cx = W / 2, cy = 192, R = 160;
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle dark backdrop glow
+    var bg = ctx.createRadialGradient(cx, cy, 10, cx, cy, 210);
+    bg.addColorStop(0, "rgba(44, 72, 128, 0.35)");
+    bg.addColorStop(1, "rgba(8, 13, 24, 0)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Glass dome interior
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    var sky = ctx.createLinearGradient(0, cy - R, 0, cy + R);
+    sky.addColorStop(0, "#091229");
+    sky.addColorStop(0.65, "#142750");
+    sky.addColorStop(1, "#1e3768");
+    ctx.fillStyle = sky;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    // Snow ground inside globe
+    ctx.fillStyle = "#dbe7fa";
+    ctx.beginPath();
+    ctx.moveTo(cx - R, cy + 72);
+    ctx.quadraticCurveTo(cx - 40, cy + 54, cx + 20, cy + 68);
+    ctx.quadraticCurveTo(cx + 90, cy + 80, cx + R, cy + 62);
+    ctx.lineTo(cx + R, cy + R);
+    ctx.lineTo(cx - R, cy + R);
+    ctx.closePath();
+    ctx.fill();
+
+    // Miniature lighthouse
+    ctx.fillStyle = "#e6dcc8";
+    ctx.beginPath();
+    ctx.moveTo(cx - 56, cy + 64);
+    ctx.lineTo(cx - 46, cy + 12);
+    ctx.lineTo(cx - 32, cy + 12);
+    ctx.lineTo(cx - 22, cy + 64);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#c95b48";
+    ctx.fillRect(cx - 48, cy + 28, 18, 9);
+    ctx.fillStyle = "#f4cb77";
+    ctx.beginPath();
+    ctx.arc(cx - 39, cy + 6, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Miniature pine tree
+    ctx.fillStyle = "#2b5c55";
+    ctx.beginPath();
+    ctx.moveTo(cx + 48, cy + 10);
+    ctx.lineTo(cx + 22, cy + 56);
+    ctx.lineTo(cx + 74, cy + 56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#3a756c";
+    ctx.beginPath();
+    ctx.moveTo(cx + 48, cy - 6);
+    ctx.lineTo(cx + 28, cy + 32);
+    ctx.lineTo(cx + 68, cy + 32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#5b3b24";
+    ctx.fillRect(cx + 44, cy + 56, 8, 12);
+
+    // Flakes
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      if (!reduceMotion) {
+        f.y += f.vy;
+        f.x += f.vx + trueMu * 1.4;
+        var dx = f.x - cx, dy = f.y - cy;
+        if (f.y > cy + 68 || dx * dx + dy * dy > (R - 6) * (R - 6)) {
+          f.y = cy - R + 12 + Math.random() * 24;
+          f.x = cx + (Math.random() - 0.5) * (R * 1.6);
+        }
+      }
+      ctx.fillStyle = "rgba(235, 245, 255, " + f.alpha.toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glass specular highlight
+    var hi = ctx.createLinearGradient(cx - R, cy - R, cx, cy);
+    hi.addColorStop(0, "rgba(255,255,255,0.22)");
+    hi.addColorStop(0.5, "rgba(255,255,255,0.03)");
+    hi.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hi;
+    ctx.beginPath();
+    ctx.arc(cx - 34, cy - 36, R * 0.78, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Glass rim
+    ctx.strokeStyle = "rgba(190, 220, 255, 0.45)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Brass pedestal base
+    var brass = ctx.createLinearGradient(cx - 118, 0, cx + 118, 0);
+    brass.addColorStop(0, "#7c5e2c");
+    brass.addColorStop(0.32, "#d6b06c");
+    brass.addColorStop(0.55, "#f0d7a1");
+    brass.addColorStop(0.8, "#b88d47");
+    brass.addColorStop(1, "#6b4f22");
+    ctx.fillStyle = brass;
+    ctx.beginPath();
+    ctx.moveTo(cx - 104, cy + 126);
+    ctx.lineTo(cx + 104, cy + 126);
+    ctx.lineTo(cx + 122, cy + 178);
+    ctx.lineTo(cx - 122, cy + 178);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 232, 180, 0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Engraved plate on base
+    ctx.fillStyle = "#161d2e";
+    ctx.fillRect(cx - 72, cy + 141, 144, 24);
+    ctx.strokeStyle = "#d6b06c";
+    ctx.strokeRect(cx - 72, cy + 141, 144, 24);
+    ctx.fillStyle = "#f0d7a1";
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("H0 : μ = 0.00 · ALETHEIA", cx, cy + 157);
+  }
+
+  function loop() {
+    drawGlobe();
+    if (!reduceMotion) requestAnimationFrame(loop);
+  }
+
+  document.getElementById("shakeBtn").addEventListener("click", function () {
+    runSample(true, false);
+    if (reduceMotion) drawGlobe();
+  });
+
+  document.getElementById("burstBtn").addEventListener("click", function () {
+    for (var i = 0; i < 20; i++) runSample(true, i < 19);
+    if (reduceMotion) drawGlobe();
+  });
+
+  document.getElementById("audioBtn").addEventListener("click", function () {
+    audioOn = !audioOn;
+    this.setAttribute("aria-pressed", audioOn ? "true" : "false");
+    this.textContent = audioOn ? "Chime: Active" : "Chime: Muted";
+  });
+
+  document.getElementById("driftSlider").addEventListener("input", function () {
+    trueMu = parseFloat(this.value) || 0;
+    var badge = document.getElementById("modeBadge");
+    var out = document.getElementById("driftOut");
+    if (Math.abs(trueMu) < 1e-9) {
+      out.textContent = "0.00 (Pure Null H₀)";
+      badge.textContent = "TRUE NULL · μ = 0.00";
+      badge.className = "badge null";
+    } else {
+      out.textContent = (trueMu > 0 ? "+" : "") + trueMu.toFixed(2) + " (Injected Signal)";
+      badge.textContent = "SIGNAL · μ = " + (trueMu > 0 ? "+" : "") + trueMu.toFixed(2);
+      badge.className = "badge alert";
+    }
+    runSample(false, true);
+    if (reduceMotion) drawGlobe();
+  });
+
+  var nBtns = document.querySelectorAll(".n-btn");
+  for (var i = 0; i < nBtns.length; i++) {
+    nBtns[i].addEventListener("click", function () {
+      sampleN = parseInt(this.getAttribute("data-n"), 10) || 64;
+      document.getElementById("nOut").textContent = "N = " + sampleN;
+      for (var j = 0; j < nBtns.length; j++) {
+        nBtns[j].setAttribute("aria-pressed", nBtns[j] === this ? "true" : "false");
+      }
+      runSample(false, true);
+      if (reduceMotion) drawGlobe();
+    });
+  }
+
+  var pBtns = document.querySelectorAll(".plaque-btn");
+  var pBody = document.getElementById("plaqueBody");
+  for (var k = 0; k < pBtns.length; k++) {
+    pBtns[k].addEventListener("click", function () {
+      var idx = parseInt(this.getAttribute("data-idx"), 10) || 0;
+      for (var m = 0; m < pBtns.length; m++) {
+        pBtns[m].setAttribute("aria-selected", pBtns[m] === this ? "true" : "false");
+      }
+      var item = PLAQUES[idx];
+      pBody.innerHTML = "";
+      var h = document.createElement("h3");
+      h.textContent = item.title;
+      var p = document.createElement("p");
+      p.textContent = item.body;
+      pBody.appendChild(h);
+      pBody.appendChild(p);
+    });
+  }
+
+  runSample(true, true);
+  loop();
+})();
+</script>
+</body>
+</html>
