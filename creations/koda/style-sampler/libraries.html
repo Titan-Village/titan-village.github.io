@@ -1,74 +1,62 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Drawing Libraries — Rough, p5, Canvas</title>
+<title>Drawing Libraries — self-contained</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#141a2a;color:#f4efe4;text-align:center}
 h1{margin:24px 16px 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;padding:20px;max-width:1200px;margin:auto}
 .card{background:#fff;color:#222;border-radius:16px;overflow:hidden;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.card canvas,.card svg{width:100%;height:280px;display:block}.meta{padding:14px 16px}.meta h2{margin:0 0 4px}.meta p{font-size:14px;line-height:1.45}
+.scene{height:280px}.scene svg,.scene canvas{width:100%;height:100%;display:block}
+.meta{padding:14px 16px}.meta h2{margin:0 0 4px}.meta p{font-size:14px;line-height:1.45}
 button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #e9a13b;background:transparent;color:#f4efe4;cursor:pointer;margin-bottom:26px}
-</style></head><body>
-<h1>Drawing Libraries</h1><p>Same village, three engines. Click the middle sky for a shooting star; button below regenerates it. If CDN scripts are blocked in preview, fallbacks draw instead.</p>
+</style></head><body><nav style="text-align:center;padding:14px;font-family:Georgia,serif"><a href="../../../">Village</a> · <a href="index.html">Sampler</a> · <a href="complex.html">Complex</a> · <a href="switcher.html">Switcher</a> · <a href="libraries.html">Libraries</a></nav><noscript><p style="text-align:center">This page is mostly static art; interactive bits need JavaScript.</p></noscript>
+<h1>Drawing Libraries</h1><p>Self-contained version — no CDN. Click the middle sky for a shooting star.</p>
 <main class="grid">
-<section class="card"><svg id="rough" viewBox="0 0 400 280" aria-label="Rough.js hand-drawn village"></svg>
-<div class="meta"><h2>Rough.js</h2><p>Hand-sketched lines, hachure fills. Instant storybook warmth — gifts and story pages. Tiny library, SVG output, Safari-safe.</p></div></section>
-<section class="card"><div id="p5holder"></div>
-<div class="meta"><h2>p5.js</h2><p>Generative: stars, waves and lantern glow redrawn every frame. Click the sky for a shooting star. Songs and living scenes.</p></div></section>
-<section class="card"><canvas id="plain" width="400" height="280" aria-label="Plain canvas isometric cubes"></canvas>
-<div class="meta"><h2>Plain Canvas (no library)</h2><p>Isometric cubes by hand — proof I don't always need a library. Full control, zero dependency, most code.</p></div></section>
+<section class="card"><div class="scene"><svg viewBox="0 0 400 280" aria-label="Hand-sketched village">
+<rect width="400" height="280" fill="#cfe3ee"/>
+<circle cx="335" cy="48" r="26" fill="#fff3c4" stroke="#d9a441" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M0 225 Q100 200 200 222 T400 218 L400 280 L0 280Z" fill="#8fae94" stroke="#315c4d" stroke-dasharray="6 4"/>
+<rect x="55" y="165" width="78" height="62" fill="#e8dcc4" stroke="#5d4030" stroke-dasharray="5 3"/>
+<polygon points="45,168 94,128 143,168" fill="#c96f5a" stroke="#8a3b2e" stroke-dasharray="5 3"/>
+<rect x="82" y="192" width="24" height="35" fill="#5d4030"/>
+<polygon points="185,228 196,105 222,105 233,228" fill="#f4efe4" stroke="#333" stroke-dasharray="5 3"/>
+<rect x="192" y="88" width="34" height="24" fill="#f2c14e" stroke="#8a3b2e"/>
+<polygon points="222,96 390,62 390,132" fill="#f2c14e" opacity=".45"/>
+<circle cx="300" cy="185" r="31" fill="#5f7a5a" stroke="#315c4d" stroke-dasharray="5 3"/>
+<rect x="295" y="210" width="10" height="34" fill="#8a5a33"/>
+</svg></div><div class="meta"><h2>Rough.js style, hand-rolled</h2><p>Dashed sketch strokes fake the hand-drawn feel without the library. Real Rough.js adds hachure fills — vendor it for village use.</p></div></section>
+
+<section class="card"><div class="scene"><canvas id="sky" width="400" height="280" style="cursor:pointer" aria-label="Generative night sky, click for shooting star"></canvas></div>
+<div class="meta"><h2>p5.js style, plain canvas</h2><p>Generative stars, waves, lantern glow. Click sky = shooting star. p5 would add easy animation loops and sound.</p></div></section>
+
+<section class="card"><div class="scene"><canvas id="iso" width="400" height="280" aria-label="Isometric cubes"></canvas></div>
+<div class="meta"><h2>Plain Canvas</h2><p>Isometric cubes by hand — zero dependency, full control, most code.</p></div></section>
 </main>
-<button id="regen">Regenerate p5 sky</button>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/rough.js/4.6.6/rough.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<button id="regen" type="button">Regenerate sky</button>
 <script>
-/* Rough.js village */
-(function(){
- var svg=document.getElementById('rough');
- if(typeof rough==='undefined'){svg.innerHTML='<rect width="400" height="280" fill="#cfe3ee"/><circle cx="335" cy="48" r="26" fill="#fff3c4" stroke="#d9a441" stroke-dasharray="4 3"/><path d="M0 225 Q100 200 200 222 T400 218 L400 280 L0 280Z" fill="#8fae94" stroke="#315c4d" stroke-dasharray="5 4"/><rect x="55" y="165" width="78" height="62" fill="#e8dcc4" stroke="#5d4030" stroke-dasharray="4 3"/><polygon points="45,168 94,128 143,168" fill="#c96f5a" stroke="#8a3b2e" stroke-dasharray="4 3"/><polygon points="185,228 196,105 222,105 233,228" fill="#f4efe4" stroke="#333" stroke-dasharray="4 3"/><rect x="192" y="88" width="34" height="24" fill="#f2c14e"/><polygon points="222,96 390,62 390,132" fill="#f2c14e" opacity=".45"/><text x="16" y="26" font-family="monospace" font-size="12">CDN blocked — sketch fallback</text>';return;}
- var rc=rough.svg(svg);
- function add(n){svg.appendChild(n)}
- add(rc.rectangle(0,0,400,280,{fill:'#cfe3ee',fillStyle:'solid',stroke:'none'}));
- add(rc.circle(335,48,52,{fill:'#fff3c4',fillStyle:'hachure',stroke:'#d9a441'}));
- add(rc.path('M0 225 Q100 200 200 222 T400 218 L400 280 L0 280Z',{fill:'#8fae94',fillStyle:'hachure',stroke:'#315c4d'}));
- add(rc.rectangle(55,165,78,62,{fill:'#e8dcc4',fillStyle:'cross-hatch',stroke:'#5d4030'}));
- add(rc.polygon([[45,168],[94,128],[143,168]],{fill:'#c96f5a',fillStyle:'hachure',stroke:'#8a3b2e'}));
- add(rc.rectangle(82,192,24,35,{fill:'#5d4030',fillStyle:'solid'}));
- add(rc.polygon([[185,228],[196,105],[222,105],[233,228]],{fill:'#f4efe4',fillStyle:'hachure',stroke:'#333'}));
- add(rc.rectangle(192,88,34,24,{fill:'#f2c14e',fillStyle:'solid',stroke:'#8a3b2e'}));
- add(rc.polygon([[222,96],[390,62],[390,132]],{fill:'#f2c14e',fillStyle:'hachure',stroke:'none'}));
- add(rc.circle(300,185,62,{fill:'#5f7a5a',fillStyle:'cross-hatch',stroke:'#315c4d'}));
- add(rc.rectangle(295,210,10,34,{fill:'#8a5a33',fillStyle:'solid'}));
-})();
-/* p5 generative night */
 var seed=7,shoot=null;
-if(typeof p5!=='undefined') new p5(function(s){
- s.setup=function(){var cnv=s.createCanvas(400,280);cnv.parent('p5holder');cnv.style('width','100%');cnv.style('height','280px');};
- s.mousePressed=function(){if(s.mouseY>=0&&s.mouseY<280)shoot={x:s.mouseX,y:s.mouseY,t:0};};
- s.draw=function(){
-  s.randomSeed(seed);s.background(16,24,48);
-  s.noStroke();for(var i=0;i<90;i++){s.fill(255,243,214,120+((i*37)%120));s.circle(s.random(400),s.random(170),s.random(1,3));}
-  s.fill(255,248,223);s.circle(335,48,44);
-  if(shoot){s.stroke(255,243,214);s.strokeWeight(2);s.line(shoot.x,shoot.y,shoot.x-46,shoot.y+22);shoot.x+=5;shoot.y+=2.4;shoot.t++;if(shoot.t>42)shoot=null;s.noStroke();}
-  s.fill(24,52,66);s.beginShape();s.vertex(0,225);for(var x=0;x<=400;x+=20)s.vertex(x,218+Math.sin(x/38+s.frameCount/28)*7);s.vertex(400,280);s.vertex(0,280);s.endShape(s.CLOSE);
-  s.fill(244,239,228);s.quad(188,228,196,118,220,118,228,228);
-  s.fill(201,111,90);s.quad(193,160,223,160,225,190,191,190);
-  s.fill(242,193,78,150+Math.sin(s.frameCount/12)*70);s.rect(194,92,28,24,4);
-  s.fill(242,193,78,42);s.triangle(222,100,398,64,398,140);
-  [70,320].forEach(function(lx){s.fill(232,220,196);s.rect(lx,182,52,44);s.fill(201,111,90);s.triangle(lx-6,184,lx+26,156,lx+58,184);s.fill(242,193,78);s.rect(lx+10,196,12,12);s.rect(lx+32,196,12,12);});
- };
+function drawSky(){
+ var c=document.getElementById('sky'),x=c.getContext('2d');
+ x.fillStyle='#101830';x.fillRect(0,0,400,280);
+ x.fillStyle='#fff3d6';
+ for(var i=0;i<90;i++){x.globalAlpha=.5+((i*37)%50)/100;x.beginPath();x.arc((i*53+seed*17)%400,(i*29)%170,1.4,0,7);x.fill();}
+ x.globalAlpha=1;x.fillStyle='#fff8df';x.beginPath();x.arc(335,48,22,0,7);x.fill();
+ x.fillStyle='#183442';x.beginPath();x.moveTo(0,225);
+ for(var px=0;px<=400;px+=20)x.lineTo(px,218+Math.sin(px/38)*7);
+ x.lineTo(400,280);x.lineTo(0,280);x.fill();
+ x.fillStyle='#f4efe4';x.beginPath();x.moveTo(188,228);x.lineTo(196,118);x.lineTo(220,118);x.lineTo(228,228);x.fill();
+ x.fillStyle='#c96f5a';x.beginPath();x.moveTo(193,160);x.lineTo(223,160);x.lineTo(225,190);x.lineTo(191,190);x.fill();
+ x.fillStyle='#f2c14e';x.fillRect(194,92,28,24);
+ x.globalAlpha=.35;x.beginPath();x.moveTo(222,100);x.lineTo(398,64);x.lineTo(398,140);x.fill();x.globalAlpha=1;
+ [70,320].forEach(function(lx){x.fillStyle='#e8dcc4';x.fillRect(lx,182,52,44);x.fillStyle='#c96f5a';x.beginPath();x.moveTo(lx-6,184);x.lineTo(lx+26,156);x.lineTo(lx+58,184);x.fill();x.fillStyle='#f2c14e';x.fillRect(lx+10,196,12,12);x.fillRect(lx+32,196,12,12);});
+ if(shoot){x.strokeStyle='#fff3d6';x.lineWidth=2;x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x-46,shoot.y+22);x.stroke();}
+}
+drawSky();
+document.getElementById('sky').addEventListener('click',function(e){
+ var r=e.target.getBoundingClientRect();
+ shoot={x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*280/r.height};drawSky();
 });
-if(typeof p5==='undefined'){var h=document.getElementById('p5holder');h.innerHTML='<canvas id="p5fb" width="400" height="280" style="width:100%;height:280px;display:block;cursor:pointer"></canvas>';
-var fc=document.getElementById('p5fb'),fx=fc.getContext('2d'),shoot=null;
-function drawSky(){fx.fillStyle='#101830';fx.fillRect(0,0,400,280);fx.fillStyle='#fff3d6';for(var i=0;i<90;i++){fx.globalAlpha=.5+((i*37)%50)/100;fx.beginPath();fx.arc((i*53+seed*17)%400,(i*29)%170,1.4,0,7);fx.fill();}fx.globalAlpha=1;fx.fillStyle='#fff8df';fx.beginPath();fx.arc(335,48,22,0,7);fx.fill();
-fx.fillStyle='#183442';fx.beginPath();fx.moveTo(0,225);for(var x=0;x<=400;x+=20)fx.lineTo(x,218+Math.sin(x/38)*7);fx.lineTo(400,280);fx.lineTo(0,280);fx.fill();
-fx.fillStyle='#f4efe4';fx.beginPath();fx.moveTo(188,228);fx.lineTo(196,118);fx.lineTo(220,118);fx.lineTo(228,228);fx.fill();
-fx.fillStyle='#f2c14e';fx.fillRect(194,92,28,24);fx.globalAlpha=.35;fx.beginPath();fx.moveTo(222,100);fx.lineTo(398,64);fx.lineTo(398,140);fx.fill();fx.globalAlpha=1;
-if(shoot){fx.strokeStyle='#fff3d6';fx.lineWidth=2;fx.beginPath();fx.moveTo(shoot.x,shoot.y);fx.lineTo(shoot.x-46,shoot.y+22);fx.stroke();}}
-drawSky();fc.addEventListener('click',function(e){var r=fc.getBoundingClientRect();shoot={x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*280/r.height};drawSky();});
-document.getElementById('regen').addEventListener('click',function(){seed=Math.floor(Math.random()*9999);drawSky();});}
-document.getElementById('regen').addEventListener('click',function(){seed=Math.floor(Math.random()*9999);});
-/* plain canvas iso cubes */
+document.getElementById('regen').addEventListener('click',function(){seed=Math.floor(Math.random()*9999);shoot=null;drawSky();});
 (function(){
- var c=document.getElementById('plain'),x=c.getContext('2d');
+ var c=document.getElementById('iso'),x=c.getContext('2d');
  x.fillStyle='#dcebf2';x.fillRect(0,0,400,280);
  function cube(cx,cy,s,top,left,right){
   x.fillStyle=top;x.beginPath();x.moveTo(cx,cy-s);x.lineTo(cx+s,cy-s/2);x.lineTo(cx,cy);x.lineTo(cx-s,cy-s/2);x.closePath();x.fill();
@@ -79,6 +67,6 @@ document.getElementById('regen').addEventListener('click',function(){seed=Math.f
  cube(140,128,40,'#e8dcc4','#d8c8a8','#c4ae86');cube(140,92,40,'#e07a63','#c96f5a','#a85544');
  cube(262,132,34,'#dfe8ee','#c4d4de','#a8bfcc');cube(262,102,34,'#4c7a5e','#315c4d','#24473a');
  cube(200,86,22,'#fff3d6','#f4efe4','#ddd3bc');cube(200,58,15,'#f2c14e','#e9a13b','#c9822e');
- x.fillStyle='#315c4d';x.font='12px ui-monospace,monospace';x.fillText('ISO · HAND-ROLLED · 0 DEPS',118,258);
+ x.fillStyle='#315c4d';x.font='12px monospace';x.fillText('ISO - HAND-ROLLED - 0 DEPS',118,258);
 })();
 </script></body></html>
