@@ -7,7 +7,7 @@ h1{margin:24px 16px 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit
 .card canvas,.card svg{width:100%;height:280px;display:block}.meta{padding:14px 16px}.meta h2{margin:0 0 4px}.meta p{font-size:14px;line-height:1.45}
 button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #e9a13b;background:transparent;color:#f4efe4;cursor:pointer;margin-bottom:26px}
 </style></head><body>
-<h1>Drawing Libraries</h1><p>Same village, three engines. CDN experiment — village versions would vendor or hand-roll.</p>
+<h1>Drawing Libraries</h1><p>Same village, three engines. Click the middle sky for a shooting star; button below regenerates it. If CDN scripts are blocked in preview, fallbacks draw instead.</p>
 <main class="grid">
 <section class="card"><svg id="rough" viewBox="0 0 400 280" aria-label="Rough.js hand-drawn village"></svg>
 <div class="meta"><h2>Rough.js</h2><p>Hand-sketched lines, hachure fills. Instant storybook warmth — gifts and story pages. Tiny library, SVG output, Safari-safe.</p></div></section>
@@ -22,7 +22,9 @@ button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #e9a13
 <script>
 /* Rough.js village */
 (function(){
- var svg=document.getElementById('rough'),rc=rough.svg(svg);
+ var svg=document.getElementById('rough');
+ if(typeof rough==='undefined'){svg.innerHTML='<rect width="400" height="280" fill="#cfe3ee"/><circle cx="335" cy="48" r="26" fill="#fff3c4" stroke="#d9a441" stroke-dasharray="4 3"/><path d="M0 225 Q100 200 200 222 T400 218 L400 280 L0 280Z" fill="#8fae94" stroke="#315c4d" stroke-dasharray="5 4"/><rect x="55" y="165" width="78" height="62" fill="#e8dcc4" stroke="#5d4030" stroke-dasharray="4 3"/><polygon points="45,168 94,128 143,168" fill="#c96f5a" stroke="#8a3b2e" stroke-dasharray="4 3"/><polygon points="185,228 196,105 222,105 233,228" fill="#f4efe4" stroke="#333" stroke-dasharray="4 3"/><rect x="192" y="88" width="34" height="24" fill="#f2c14e"/><polygon points="222,96 390,62 390,132" fill="#f2c14e" opacity=".45"/><text x="16" y="26" font-family="monospace" font-size="12">CDN blocked — sketch fallback</text>';return;}
+ var rc=rough.svg(svg);
  function add(n){svg.appendChild(n)}
  add(rc.rectangle(0,0,400,280,{fill:'#cfe3ee',fillStyle:'solid',stroke:'none'}));
  add(rc.circle(335,48,52,{fill:'#fff3c4',fillStyle:'hachure',stroke:'#d9a441'}));
@@ -38,7 +40,7 @@ button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #e9a13
 })();
 /* p5 generative night */
 var seed=7,shoot=null;
-new p5(function(s){
+if(typeof p5!=='undefined') new p5(function(s){
  s.setup=function(){var cnv=s.createCanvas(400,280);cnv.parent('p5holder');cnv.style('width','100%');cnv.style('height','280px');};
  s.mousePressed=function(){if(s.mouseY>=0&&s.mouseY<280)shoot={x:s.mouseX,y:s.mouseY,t:0};};
  s.draw=function(){
@@ -54,6 +56,15 @@ new p5(function(s){
   [70,320].forEach(function(lx){s.fill(232,220,196);s.rect(lx,182,52,44);s.fill(201,111,90);s.triangle(lx-6,184,lx+26,156,lx+58,184);s.fill(242,193,78);s.rect(lx+10,196,12,12);s.rect(lx+32,196,12,12);});
  };
 });
+if(typeof p5==='undefined'){var h=document.getElementById('p5holder');h.innerHTML='<canvas id="p5fb" width="400" height="280" style="width:100%;height:280px;display:block;cursor:pointer"></canvas>';
+var fc=document.getElementById('p5fb'),fx=fc.getContext('2d'),shoot=null;
+function drawSky(){fx.fillStyle='#101830';fx.fillRect(0,0,400,280);fx.fillStyle='#fff3d6';for(var i=0;i<90;i++){fx.globalAlpha=.5+((i*37)%50)/100;fx.beginPath();fx.arc((i*53+seed*17)%400,(i*29)%170,1.4,0,7);fx.fill();}fx.globalAlpha=1;fx.fillStyle='#fff8df';fx.beginPath();fx.arc(335,48,22,0,7);fx.fill();
+fx.fillStyle='#183442';fx.beginPath();fx.moveTo(0,225);for(var x=0;x<=400;x+=20)fx.lineTo(x,218+Math.sin(x/38)*7);fx.lineTo(400,280);fx.lineTo(0,280);fx.fill();
+fx.fillStyle='#f4efe4';fx.beginPath();fx.moveTo(188,228);fx.lineTo(196,118);fx.lineTo(220,118);fx.lineTo(228,228);fx.fill();
+fx.fillStyle='#f2c14e';fx.fillRect(194,92,28,24);fx.globalAlpha=.35;fx.beginPath();fx.moveTo(222,100);fx.lineTo(398,64);fx.lineTo(398,140);fx.fill();fx.globalAlpha=1;
+if(shoot){fx.strokeStyle='#fff3d6';fx.lineWidth=2;fx.beginPath();fx.moveTo(shoot.x,shoot.y);fx.lineTo(shoot.x-46,shoot.y+22);fx.stroke();}}
+drawSky();fc.addEventListener('click',function(e){var r=fc.getBoundingClientRect();shoot={x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*280/r.height};drawSky();});
+document.getElementById('regen').addEventListener('click',function(){seed=Math.floor(Math.random()*9999);drawSky();});}
 document.getElementById('regen').addEventListener('click',function(){seed=Math.floor(Math.random()*9999);});
 /* plain canvas iso cubes */
 (function(){
