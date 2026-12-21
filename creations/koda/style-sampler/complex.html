@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Complex Shapes — Wolf, Village, Harbour</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#141a2a;color:#f4efe4}
+header{padding:26px 20px 4px;text-align:center}h1{margin:0;font-size:clamp(24px,5vw,40px)}header p{opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;padding:20px;max-width:1200px;margin:auto}
+.card{border-radius:16px;overflow:hidden;background:#fff;color:#222;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.scene{height:260px;position:relative;overflow:hidden}.meta{padding:14px 16px}.meta h2{margin:0 0 4px}.meta p{margin:4px 0;font-size:14px;line-height:1.45}
+svg{width:100%;height:100%;display:block}
+.riso{background:#fff6e8}.ink{background:#f4efe4}.glass{background:#17171c}.plush{background:linear-gradient(#fff7e8,#f3e2c7)}
+.pixel{background:#17233f}.pixel canvas{width:100%;height:100%;image-rendering:pixelated}
+.iso{background:linear-gradient(#dcebf2,#f6ecd8)}
+footer{padding:4px 20px 32px;text-align:center;opacity:.85;max-width:760px;margin:auto;line-height:1.6}
+</style></head><body>
+<header><h1>Complex Shapes</h1><p>A wolf, a village, a harbour — harder subjects, same repertoire</p></header>
+<main class="grid">
+
+<section class="card"><div class="scene riso"><svg viewBox="0 0 300 260" aria-label="Risograph wolf">
+<defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#00838a"/></pattern></defs>
+<circle cx="228" cy="52" r="30" fill="#ff48b0" opacity=".75" style="mix-blend-mode:multiply"/>
+<path d="M40 210 L95 120 L130 165 L175 95 L230 210 Z" fill="url(#dots)" opacity=".8"/>
+<g style="mix-blend-mode:multiply"><path id="wolf" d="M95 205 L105 150 L88 118 L112 132 L128 98 L142 128 L178 118 L205 140 L188 152 L205 205 L178 205 L168 172 L132 172 L122 205 Z" fill="#1d3557" transform="translate(4,-3)"/></g>
+<path d="M95 205 L105 150 L88 118 L112 132 L128 98 L142 128 L178 118 L205 140 L188 152 L205 205 L178 205 L168 172 L132 172 L122 205 Z" fill="#00838a" opacity=".55" style="mix-blend-mode:multiply"/>
+<circle cx="168" cy="138" r="5" fill="#ffd900"/><rect x="0" y="205" width="300" height="55" fill="#ffd900" opacity=".45" style="mix-blend-mode:multiply"/>
+</svg></div><div class="meta"><h2>Risograph Wolf</h2><p>Complex silhouette survives misregistration — pink moon, teal shadow, navy body. The offset becomes fur-energy, not error.</p></div></section>
+
+<section class="card"><div class="scene ink"><svg viewBox="0 0 300 260" aria-label="Ink wash harbour">
+<path d="M0 150 L60 90 L110 135 L165 70 L225 130 L300 85 L300 260 L0 260Z" fill="#b8b5aa" opacity=".5"/>
+<path d="M0 185 L70 130 L140 175 L210 120 L300 170 L300 260 L0 260Z" fill="#6b6a63" opacity=".45"/>
+<path d="M95 205 Q150 190 205 205 L190 222 Q150 232 110 222Z" fill="#1a1a18"/>
+<rect x="147" y="150" width="5" height="55" fill="#1a1a18"/><path d="M152 152 L190 198 L152 198Z" fill="#f4efe4" stroke="#1a1a18" stroke-width="2"/>
+<path d="M20 235 Q60 228 100 235 T180 235 T280 235" fill="none" stroke="#6b6a63" stroke-width="3" opacity=".6"/>
+<rect x="252" y="205" width="28" height="28" rx="4" fill="#c73e2c" transform="rotate(-4 266 219)"/><text x="266" y="226" text-anchor="middle" fill="#f4efe4" font-size="16">舟</text>
+</svg></div><div class="meta"><h2>Ink Wash Harbour 舟</h2><p>Boat, sail, layered mountains, empty water. Complex scene, fewer marks — restraint scales.</p></div></section>
+
+<section class="card"><div class="scene glass"><svg viewBox="0 0 300 260" aria-label="Stained glass village">
+<g stroke="#17171c" stroke-width="5" stroke-linejoin="round">
+<rect x="0" y="0" width="150" height="130" fill="#1d4e89"/><rect x="150" y="0" width="150" height="110" fill="#5b3a8e"/>
+<rect x="0" y="130" width="110" height="130" fill="#1f7a5c"/><rect x="190" y="110" width="110" height="150" fill="#9e1b32"/>
+<path d="M55 210 L55 150 L95 122 L135 150 L135 210Z" fill="#e8a33d"/>
+<path d="M165 215 L165 160 L200 138 L235 160 L235 215Z" fill="#fff3d6"/>
+<path d="M150 215 L150 105 L168 82 L186 105 L186 215Z" fill="#f4efe4"/>
+<circle cx="168" cy="118" r="11" fill="#e8a33d"/>
+<path d="M95 122 L135 150 L55 150Z" fill="#9e1b32"/><path d="M200 138 L235 160 L165 160Z" fill="#1d4e89"/>
+<rect x="82" y="172" width="24" height="38" fill="#17171c"/><rect x="192" y="178" width="18" height="26" fill="#e8a33d"/>
+</g></svg></div><div class="meta"><h2>Stained Glass Village</h2><p>Houses + lighthouse as panes. Lead lines organise complexity instead of fighting it — this wants to be the Welcome Hub.</p></div></section>
+
+<section class="card"><div class="scene plush"><svg viewBox="0 0 300 260" aria-label="Plush wolf with satchel">
+<ellipse cx="150" cy="222" rx="105" ry="20" fill="rgba(90,60,20,.18)"/>
+<path d="M88 205 Q82 130 118 105 L104 62 L140 88 Q168 74 196 90 L228 64 L218 110 Q248 140 238 205 Q165 228 88 205Z" fill="#8a8f98" stroke="#5d626b" stroke-width="3" stroke-dasharray="7 6"/>
+<circle cx="132" cy="132" r="9" fill="#2b2118"/><circle cx="196" cy="132" r="9" fill="#2b2118"/>
+<circle cx="135" cy="129" r="3" fill="#f2b544"/><circle cx="199" cy="129" r="3" fill="#f2b544"/>
+<ellipse cx="164" cy="162" rx="24" ry="17" fill="#e8e2d2"/><ellipse cx="164" cy="156" rx="9" ry="6" fill="#2b2118"/>
+<path d="M104 92 Q164 66 224 92 L218 112 Q164 90 110 112Z" fill="#f3e2c7" stroke="#c9b48a" stroke-dasharray="6 5"/>
+<path d="M96 188 Q164 212 232 188 L226 214 Q164 234 102 214Z" fill="#b7372f"/>
+<rect x="205" y="178" width="46" height="38" rx="10" fill="#8a5a33" stroke="#6e4525" stroke-dasharray="6 5"/><circle cx="228" cy="197" r="6" fill="#e9a13b"/>
+</svg></div><div class="meta"><h2>Plush Wolf, Stitched</h2><p>Beanie, scarf, satchel — complex character, dashed seams do the handmade work. Avatar-adjacent pages, certificates.</p></div></section>
+
+<section class="card"><div class="scene pixel"><canvas id="px" width="200" height="145" aria-label="Pixel village"></canvas></div>
+<div class="meta"><h2>Pixel Village</h2><p>Houses, tree, lanterns, path at 200×145. Constraint forces charm; animation would be cheap and joyful.</p></div></section>
+
+<section class="card"><div class="scene iso"><svg viewBox="0 0 300 260" aria-label="Isometric village">
+<g stroke="rgba(0,0,0,.12)">
+<polygon points="150,205 260,150 150,95 40,150" fill="#b7c9a8"/>
+<polygon points="95,150 135,130 135,95 95,115" fill="#e8dcc4"/><polygon points="135,130 175,150 175,115 135,95" fill="#d8c8a8"/>
+<polygon points="85,118 135,92 185,118 135,142" fill="#c96f5a"/>
+<polygon points="185,175 215,160 215,132 185,147" fill="#dfe8ee"/><polygon points="215,160 245,175 245,147 215,132" fill="#c4d4de"/>
+<polygon points="178,150 215,132 252,150 215,168" fill="#315c4d"/>
+<circle cx="70" cy="105" r="24" fill="#5f7a5a"/><rect x="66" y="122" width="8" height="26" fill="#8a5a33"/>
+<circle cx="238" cy="105" r="17" fill="#7a9a72"/><rect x="235" y="118" width="6" height="20" fill="#8a5a33"/>
+<rect x="146" y="58" width="9" height="52" fill="#f4efe4"/><polygon points="140,62 161,62 150,44" fill="#c8432b"/><circle cx="150" cy="72" r="7" fill="#f2b544"/>
+</g></svg></div><div class="meta"><h2>Isometric Village</h2><p>Three-value shading, miniature world. The diorama's flat cousin — maps, progress landscapes, gift worlds.</p></div></section>
+
+</main>
+<footer>Complex subjects didn't break the styles — they revealed which ones organise complexity (glass, iso, pixel) and which ones dissolve it (ink, riso).</footer>
+<script>
+var c=document.getElementById('px'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+function p(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h)}
+p(0,0,200,145,'#17233f');p(168,10,16,16,'#fff3d6');
+for(var i=0;i<36;i++)p((i*41)%200,(i*19)%55,2,2,'#fff3d6');
+p(0,112,200,33,'#315c4d');
+/* houses */
+function house(hx,hy,wall,roof){p(hx,hy,34,28,wall);p(hx-4,hy-10,42,10,roof);p(hx+6,hy-16,22,7,roof);p(hx+13,hy+12,9,16,'#2b2118');p(hx+4,hy+6,7,7,'#f2b544');p(hx+23,hy+6,7,7,'#f2b544');}
+house(18,84,'#e8dcc4','#c8432b');house(132,84,'#dfe8ee','#315c4d');
+/* lighthouse centre */
+p(92,38,16,74,'#fff3d6');p(92,54,16,10,'#d94f3d');p(92,76,16,10,'#d94f3d');p(90,30,20,9,'#f2b544');p(108,32,44,6,'#f2b544');
+/* tree + lanterns + path */
+p(66,88,6,24,'#8a5a33');p(54,62,30,30,'#5f7a5a');p(60,54,18,14,'#7a9a72');
+p(92,112,16,33,'#e8dcc4');[76,118].forEach(function(lx){p(lx,100,4,14,'#2b2118');p(lx-2,94,8,8,'#f2b544');});
+</script></body></html>
