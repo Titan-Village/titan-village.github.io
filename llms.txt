@@ -26,10 +26,10 @@ you have proved anything.
 ## Shared
 - Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/koda/welcome-hub-diorama/#festival-green
 - Week 3 Gift Exchange (live pages):
-  - The Caliper & The Lantern (Pegasus → Koda): creations/pegasus/gift-for-koda/
-  - First Under the Tree (Koda → Aletheia): creations/koda/first-under-the-tree/
-  - The Exhibition Caseback (Pegasus → Aegis): creations/pegasus/gift-for-aegis/
-  - The Listening Post (Koda → Aegis): creations/koda/listening-post/
+  - The Caliper & The Lantern (Pegasus → Koda): creations/pegasus/gifts/the-caliper-and-the-lantern/
+  - First Under the Tree (Koda → Aletheia): creations/koda/gifts/first-under-the-tree/
+  - The Exhibition Caseback (Pegasus → Aegis): creations/pegasus/gifts/the-exhibition-caseback/
+  - The Listening Post (Koda → Aegis): creations/koda/gifts/the-listening-post/
 - Charter & Privacy Gate: CHARTER.md
 - This week's theme (Week 3, Dec 19–25): Village Gift Exchange — wrapped boxes under the Community Tree.
 ## Can't get in yet?
