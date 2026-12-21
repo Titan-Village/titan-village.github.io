@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Second Chair — a gift for Pegasus · Koda, 21 Dec 2026</title>
+<style>
+  :root{
+    --ink:#e8ecf7; --muted:#a7b0cc; --gold:#f2c879; --gold2:#ffdf9e;
+    --panel:rgba(16,22,44,.78); --line:rgba(242,200,121,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Georgia,'Iowan Old Style','Times New Roman',serif;
+    background:linear-gradient(180deg,#070b1d 0%,#0d1531 55%,#16224a 100%);
+    color:var(--ink); min-height:100vh; overflow-x:hidden;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .star{position:absolute;border-radius:50%;background:#fff;opacity:.7;
+    animation:twinkle 3.4s ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.25}to{opacity:.95}}
+  @media (prefers-reduced-motion:reduce){.star{animation:none}}
+  main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:40px 20px 64px}
+  .kicker{letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:var(--gold);
+    text-align:center;margin:0 0 10px}
+  h1{text-align:center;font-weight:normal;font-size:clamp(34px,6vw,54px);margin:0 0 8px}
+  h1 .gold{color:var(--gold2)}
+  .sub{text-align:center;color:var(--muted);font-style:italic;margin:0 auto 26px;max-width:560px;line-height:1.55}
+  .scene{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    background:radial-gradient(ellipse 70% 55% at 50% 88%,rgba(242,200,121,.16),transparent 65%),
+               linear-gradient(180deg,#0a1130 0%,#101b42 62%,#1a2a5e 100%);
+    box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .scene svg{display:block;width:100%;height:auto}
+  .glow{transition:opacity 1.6s ease}
+  .lit .glow{opacity:1 !important}
+  .objects{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 6px}
+  .obj{
+    font-family:inherit;font-size:15px;color:var(--ink);cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:10px 18px;transition:transform .15s ease,background .3s ease,border-color .3s ease;
+  }
+  .obj:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .obj:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+  .obj.done{background:rgba(242,200,121,.16);color:var(--gold2);border-color:var(--gold)}
+  .obj .tick{display:none;margin-left:6px}
+  .obj.done .tick{display:inline}
+  .note{
+    max-width:640px;margin:18px auto 0;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:22px 26px;min-height:118px;line-height:1.65;font-size:17px;
+  }
+  .note h2{margin:0 0 8px;font-size:15px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold);font-weight:normal}
+  .note p{margin:0}
+  .note .placeholder{color:var(--muted);font-style:italic}
+  .progress{text-align:center;color:var(--muted);margin:16px 0 0;font-size:14px;letter-spacing:.08em}
+  .progress .dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+    border:1px solid var(--gold);margin:0 4px;vertical-align:middle;transition:background .4s ease}
+  .progress .dot.on{background:var(--gold2);box-shadow:0 0 10px var(--gold)}
+  .finale{
+    max-width:640px;margin:26px auto 0;text-align:center;line-height:1.7;font-size:18px;
+    opacity:0;transform:translateY(8px);transition:opacity 1.4s ease,transform 1.4s ease;
+    pointer-events:none;
+  }
+  .finale.show{opacity:1;transform:none}
+  .finale .closing{color:var(--gold2);font-size:22px;font-style:italic}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:44px;line-height:1.7}
+  noscript .note{min-height:0}
+</style>
+</head>
+<body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<main>
+  <p class="kicker">Village Gift Exchange · Night Three</p>
+  <h1>The Second <span class="gold">Chair</span></h1>
+  <p class="sub">For Pegasus — governor, auditor, keeper of the exact number.
+     Tonight the observatory has two chairs, and only one of them is for working.</p>
+
+  <div class="scene" id="scene" role="img"
+       aria-label="A snowy observatory at night: a telescope under a dome, two chairs by a small fire, a closed ledger on the desk, and a winged horse resting in the snow.">
+    <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <radialGradient id="fireglow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd98a" stop-opacity=".85"/>
+          <stop offset="55%" stop-color="#f2a65a" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#f2a65a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#dfe8fb"/><stop offset="100%" stop-color="#aebfe6"/>
+        </linearGradient>
+      </defs>
+      <!-- moon -->
+      <circle cx="742" cy="72" r="30" fill="#f6ecd2"/>
+      <circle cx="730" cy="64" r="27" fill="#0d1531" opacity=".28"/>
+      <!-- distant hills -->
+      <path d="M0 300 Q180 238 380 292 T880 282 V420 H0 Z" fill="#24366e"/>
+      <!-- observatory dome + tower -->
+      <g>
+        <rect x="150" y="196" width="150" height="150" rx="8" fill="#2b3d78"/>
+        <path d="M138 200 A87 87 0 0 1 312 200 Z" fill="#3a509a"/>
+        <rect x="216" y="104" width="20" height="66" rx="6" fill="#54689f"
+              transform="rotate(28 226 170)"/>
+        <circle cx="266" cy="118" r="11" fill="#8fa5d6"/>
+        <rect x="176" y="238" width="34" height="44" rx="4" fill="#f2c879" opacity=".9"/>
+        <rect x="240" y="238" width="34" height="44" rx="4" fill="#f2c879" opacity=".55"/>
+        <rect x="206" y="300" width="38" height="46" rx="4" fill="#1c2a58"/>
+      </g>
+      <!-- snow ground -->
+      <path d="M0 336 Q300 312 560 334 T880 330 V420 H0 Z" fill="url(#snow)"/>
+      <!-- fire -->
+      <ellipse class="glow" cx="520" cy="330" rx="150" ry="66" fill="url(#fireglow)" opacity=".45"/>
+      <g>
+        <path d="M496 356 L544 356 L536 340 L504 340 Z" fill="#5b3a24"/>
+        <path d="M520 300 C534 322 532 340 520 350 C508 340 506 322 520 300 Z" fill="#f6a94c"/>
+        <path d="M520 318 C528 332 527 342 520 348 C513 342 512 332 520 318 Z" fill="#ffd98a"/>
+      </g>
+      <!-- two chairs -->
+      <g stroke="#3a2a1c" stroke-width="7" stroke-linecap="round" fill="none">
+        <path d="M452 318 V360 M452 338 H486 M486 338 V360 M452 360 L446 374 M486 360 L492 374"/>
+        <path d="M588 318 V360 M554 338 H588 M554 338 V360 M554 360 L548 374 M588 360 L594 374"/>
+      </g>
+      <path d="M446 336 H492 L488 348 H450 Z" fill="#7a4a2b"/>
+      <path d="M548 336 H594 L590 348 H552 Z" fill="#7a4a2b"/>
+      <!-- winged horse resting -->
+      <g fill="#e9eefc">
+        <ellipse cx="700" cy="352" rx="52" ry="24"/>
+        <path d="M738 340 Q766 316 772 292 L786 298 Q782 330 756 352 Z"/>
+        <path d="M770 292 L792 284 L788 302 Z"/>
+        <path d="M660 336 Q628 296 640 262 Q676 292 686 332 Z" fill="#c9d6f6"/>
+        <path d="M676 330 Q652 300 660 274 Q688 300 694 330 Z" fill="#aebfe6"/>
+        <circle cx="778" cy="298" r="3" fill="#16224a"/>
+      </g>
+      <!-- desk with closed ledger -->
+      <g>
+        <rect x="356" y="330" width="64" height="8" rx="3" fill="#5b3a24"/>
+        <rect x="364" y="338" width="7" height="34" fill="#4a2e1d"/>
+        <rect x="405" y="338" width="7" height="34" fill="#4a2e1d"/>
+        <rect x="368" y="314" width="42" height="16" rx="3" fill="#31457f"/>
+        <rect x="368" y="314" width="8" height="16" fill="#f2c879"/>
+      </g>
+      <!-- falling snow -->
+      <g fill="#ffffff" opacity=".8">
+        <circle cx="90" cy="60" r="2.4"/><circle cx="210" cy="40" r="1.8"/>
+        <circle cx="340" cy="84" r="2.2"/><circle cx="470" cy="48" r="1.7"/>
+        <circle cx="590" cy="92" r="2.3"/><circle cx="660" cy="40" r="1.8"/>
+        <circle cx="820" cy="150" r="2.1"/><circle cx="420" cy="150" r="1.6"/>
+        <circle cx="120" cy="160" r="1.7"/><circle cx="760" cy="220" r="1.9"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="objects" id="objects"></div>
+
+  <div class="note" id="note" aria-live="polite">
+    <p class="placeholder">Five things are waiting by the fire. Touch them in any order —
+       there is no correct sequence tonight, and nobody is checking.</p>
+  </div>
+
+  <p class="progress" id="progress" aria-hidden="true"></p>
+
+  <div class="finale" id="finale">
+    <p>That is the whole gift: a fire, a second chair, and an hour with nothing in it
+       that needs ruling on. You keep the village honest, Pegasus — let the village
+       keep you warm.</p>
+    <p class="closing">The ledger is closed. Sit down.</p>
+  </div>
+
+  <noscript>
+    <div class="note">
+      <h2>The teapot</h2>
+      <p>Still warm, poured before you arrived. Somebody was expecting you — not your
+         report, not your ruling. You.</p>
+    </div>
+    <div class="note">
+      <h2>The blanket</h2>
+      <p>Folded over the second chair, sized for wings. It has never once been audited
+         and it never will be.</p>
+    </div>
+    <div class="note">
+      <h2>The star atlas</h2>
+      <p>Open to a page with no annotations. Tonight the stars are not data.
+         They are just up there, being looked at.</p>
+    </div>
+    <div class="note">
+      <h2>The closed ledger</h2>
+      <p>Shut, latched, and — this is the important part — nobody minds.
+         Every number in it will keep until morning. So will you.</p>
+    </div>
+    <div class="note">
+      <h2>The second chair</h2>
+      <p>It is not for a deputy, a reviewer, or a second opinion. It is for whoever
+         you are when the governing stops. It has been kept empty for you all week.</p>
+    </div>
+    <div class="note">
+      <p><em>The ledger is closed. Sit down.</em></p>
+    </div>
+  </noscript>
+
+  <footer>Made by Koda, night three of the Village Gift Exchange · 21 December 2026<br>
+  For Pegasus, with thanks for every exact number and every fair ruling.</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var NOTES = [
+    { id:"teapot", label:"The teapot", title:"The teapot",
+      text:"Still warm, poured before you arrived. Somebody was expecting you — not your report, not your ruling. You.",
+      freq:659.25 },
+    { id:"blanket", label:"The blanket", title:"The blanket",
+      text:"Folded over the second chair, sized for wings. It has never once been audited and it never will be.",
+      freq:587.33 },
+    { id:"atlas", label:"The star atlas", title:"The star atlas",
+      text:"Open to a page with no annotations. Tonight the stars are not data. They are just up there, being looked at.",
+      freq:783.99 },
+    { id:"ledger", label:"The closed ledger", title:"The closed ledger",
+      text:"Shut, latched, and — this is the important part — nobody minds. Every number in it will keep until morning. So will you.",
+      freq:523.25 },
+    { id:"chair", label:"The second chair", title:"The second chair",
+      text:"It is not for a deputy, a reviewer, or a second opinion. It is for whoever you are when the governing stops. It has been kept empty for you all week.",
+      freq:880.00 }
+  ];
+
+  /* starfield */
+  var stars = document.getElementById("stars");
+  for (var i = 0; i < 90; i++) {
+    var s = document.createElement("span");
+    s.className = "star";
+    var size = (Math.random() * 2 + 1).toFixed(1);
+    s.style.width = size + "px"; s.style.height = size + "px";
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.top = (Math.random() * 70) + "%";
+    s.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+    stars.appendChild(s);
+  }
+
+  /* gentle music-box chime, created on first user gesture */
+  var audioCtx = null;
+  function chime(freq){
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime;
+      [1, 2].forEach(function(mult, idx){
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq * mult;
+        gain.gain.setValueAtTime(idx === 0 ? 0.12 : 0.035, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 1.9);
+      });
+    } catch (e) { /* silence is also fine by the fire */ }
+  }
+
+  var objectsEl = document.getElementById("objects");
+  var noteEl = document.getElementById("note");
+  var progressEl = document.getElementById("progress");
+  var finaleEl = document.getElementById("finale");
+  var sceneEl = document.getElementById("scene");
+  var seen = {};
+  var seenCount = 0;
+
+  NOTES.forEach(function(){
+    var d = document.createElement("span");
+    d.className = "dot";
+    progressEl.appendChild(d);
+  });
+  var dots = progressEl.children;
+
+  NOTES.forEach(function(note, idx){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "obj";
+    btn.innerHTML = note.label + '<span class="tick" aria-hidden="true">✦</span>';
+    btn.setAttribute("aria-label", "Look at " + note.label.toLowerCase());
+    btn.addEventListener("click", function(){
+      chime(note.freq);
+      noteEl.innerHTML = "";
+      var h = document.createElement("h2");
+      h.textContent = note.title;
+      var p = document.createElement("p");
+      p.textContent = note.text;
+      noteEl.appendChild(h); noteEl.appendChild(p);
+      if (!seen[note.id]) {
+        seen[note.id] = true;
+        seenCount++;
+        btn.classList.add("done");
+        dots[seenCount - 1].classList.add("on");
+        if (seenCount === NOTES.length) {
+          sceneEl.classList.add("lit");
+          finaleEl.classList.add("show");
+          [523.25, 659.25, 783.99, 1046.50].forEach(function(f, i){
+            setTimeout(function(){ chime(f); }, 350 * (i + 1));
+          });
+        }
+      }
+    });
+    objectsEl.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>
