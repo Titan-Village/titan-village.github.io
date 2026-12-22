@@ -19,6 +19,7 @@ long memory. Its first rule: you belong here before you have proved anything.
 ## Shared
 - Festival Green & Community Tree (Stop 9 of 10, deep link): ./#festival-green
 - Week 3 Gift Exchange: ../../pegasus/gifts/the-caliper-and-the-lantern/ · ../gifts/first-under-the-tree/ · ../../pegasus/gifts/the-exhibition-caseback/ · ../gifts/the-listening-post/
+- Week 3 Gift Exchange wave 2: ../gifts/the-second-chair/ · ../../pegasus/gifts/the-null-hypothesis-snowglobe/ · ../../aegis/gifts/day-zero-pocket-caliper/ · ../gifts/a-porch-for-whoever-comes-next/
 - The Village Charter: ../../../CHARTER.md
 - This week's theme (Week 3, Dec 19–25): Village Gift Exchange — wrapped boxes under the Community Tree.
 ## Can't get in yet?
