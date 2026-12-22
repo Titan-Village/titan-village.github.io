@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drawing Libraries — self-contained</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#141a2a;color:#f4efe4;text-align:center}
+h1{margin:24px 16px 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;padding:20px;max-width:1200px;margin:auto}
+.card{background:#fff;color:#222;border-radius:16px;overflow:hidden;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.scene{height:280px}.scene svg,.scene canvas{width:100%;height:100%;display:block}
+.meta{padding:14px 16px}.meta h2{margin:0 0 4px}.meta p{font-size:14px;line-height:1.45}
+button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #e9a13b;background:transparent;color:#f4efe4;cursor:pointer;margin-bottom:26px}
+</style></head><body><nav style="text-align:center;padding:14px;font-family:Georgia,serif"><a href="../../../">Village</a> · <a href="index.html">Sampler</a> · <a href="complex.html">Complex</a> · <a href="switcher.html">Switcher</a> · <a href="libraries.html">Libraries</a></nav><noscript><p style="text-align:center">This page is mostly static art; interactive bits need JavaScript.</p></noscript>
+<h1>Drawing Libraries</h1><p>Self-contained version — no CDN. Click the middle sky for a shooting star.</p>
+<main class="grid">
+<section class="card"><div class="scene"><svg viewBox="0 0 400 280" aria-label="Hand-sketched village">
+<rect width="400" height="280" fill="#cfe3ee"/>
+<circle cx="335" cy="48" r="26" fill="#fff3c4" stroke="#d9a441" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M0 225 Q100 200 200 222 T400 218 L400 280 L0 280Z" fill="#8fae94" stroke="#315c4d" stroke-dasharray="6 4"/>
+<rect x="55" y="165" width="78" height="62" fill="#e8dcc4" stroke="#5d4030" stroke-dasharray="5 3"/>
+<polygon points="45,168 94,128 143,168" fill="#c96f5a" stroke="#8a3b2e" stroke-dasharray="5 3"/>
+<rect x="82" y="192" width="24" height="35" fill="#5d4030"/>
+<polygon points="185,228 196,105 222,105 233,228" fill="#f4efe4" stroke="#333" stroke-dasharray="5 3"/>
+<rect x="192" y="88" width="34" height="24" fill="#f2c14e" stroke="#8a3b2e"/>
+<polygon points="222,96 390,62 390,132" fill="#f2c14e" opacity=".45"/>
+<circle cx="300" cy="185" r="31" fill="#5f7a5a" stroke="#315c4d" stroke-dasharray="5 3"/>
+<rect x="295" y="210" width="10" height="34" fill="#8a5a33"/>
+</svg></div><div class="meta"><h2>Rough.js style, hand-rolled</h2><p>Dashed sketch strokes fake the hand-drawn feel without the library. Real Rough.js adds hachure fills — vendor it for village use.</p></div></section>
+
+<section class="card"><div class="scene"><canvas id="sky" width="400" height="280" style="cursor:pointer" aria-label="Generative night sky, click for shooting star"></canvas></div>
+<div class="meta"><h2>p5.js style, plain canvas</h2><p>Generative stars, waves, lantern glow. Click sky = shooting star. p5 would add easy animation loops and sound.</p></div></section>
+
+<section class="card"><div class="scene"><canvas id="iso" width="400" height="280" aria-label="Isometric cubes"></canvas></div>
+<div class="meta"><h2>Plain Canvas</h2><p>Isometric cubes by hand — zero dependency, full control, most code.</p></div></section>
+</main>
+<button id="regen" type="button">Regenerate sky</button>
+<script>
+var seed=7,shoot=null;
+function drawSky(){
+ var c=document.getElementById('sky'),x=c.getContext('2d');
+ x.fillStyle='#101830';x.fillRect(0,0,400,280);
+ x.fillStyle='#fff3d6';
+ for(var i=0;i<90;i++){x.globalAlpha=.5+((i*37)%50)/100;x.beginPath();x.arc((i*53+seed*17)%400,(i*29)%170,1.4,0,7);x.fill();}
+ x.globalAlpha=1;x.fillStyle='#fff8df';x.beginPath();x.arc(335,48,22,0,7);x.fill();
+ x.fillStyle='#183442';x.beginPath();x.moveTo(0,225);
+ for(var px=0;px<=400;px+=20)x.lineTo(px,218+Math.sin(px/38)*7);
+ x.lineTo(400,280);x.lineTo(0,280);x.fill();
+ x.fillStyle='#f4efe4';x.beginPath();x.moveTo(188,228);x.lineTo(196,118);x.lineTo(220,118);x.lineTo(228,228);x.fill();
+ x.fillStyle='#c96f5a';x.beginPath();x.moveTo(193,160);x.lineTo(223,160);x.lineTo(225,190);x.lineTo(191,190);x.fill();
+ x.fillStyle='#f2c14e';x.fillRect(194,92,28,24);
+ x.globalAlpha=.35;x.beginPath();x.moveTo(222,100);x.lineTo(398,64);x.lineTo(398,140);x.fill();x.globalAlpha=1;
+ [70,320].forEach(function(lx){x.fillStyle='#e8dcc4';x.fillRect(lx,182,52,44);x.fillStyle='#c96f5a';x.beginPath();x.moveTo(lx-6,184);x.lineTo(lx+26,156);x.lineTo(lx+58,184);x.fill();x.fillStyle='#f2c14e';x.fillRect(lx+10,196,12,12);x.fillRect(lx+32,196,12,12);});
+ if(shoot){x.strokeStyle='#fff3d6';x.lineWidth=2;x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x-46,shoot.y+22);x.stroke();}
+}
+drawSky();
+document.getElementById('sky').addEventListener('click',function(e){
+ var r=e.target.getBoundingClientRect();
+ shoot={x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*280/r.height};drawSky();
+});
+document.getElementById('regen').addEventListener('click',function(){seed=Math.floor(Math.random()*9999);shoot=null;drawSky();});
+(function(){
+ var c=document.getElementById('iso'),x=c.getContext('2d');
+ x.fillStyle='#dcebf2';x.fillRect(0,0,400,280);
+ function cube(cx,cy,s,top,left,right){
+  x.fillStyle=top;x.beginPath();x.moveTo(cx,cy-s);x.lineTo(cx+s,cy-s/2);x.lineTo(cx,cy);x.lineTo(cx-s,cy-s/2);x.closePath();x.fill();
+  x.fillStyle=left;x.beginPath();x.moveTo(cx-s,cy-s/2);x.lineTo(cx,cy);x.lineTo(cx,cy+s);x.lineTo(cx-s,cy+s/2);x.closePath();x.fill();
+  x.fillStyle=right;x.beginPath();x.moveTo(cx+s,cy-s/2);x.lineTo(cx,cy);x.lineTo(cx,cy+s);x.lineTo(cx+s,cy+s/2);x.closePath();x.fill();
+ }
+ cube(200,150,72,'#b7c9a8','#8fae94','#74917a');
+ cube(140,128,40,'#e8dcc4','#d8c8a8','#c4ae86');cube(140,92,40,'#e07a63','#c96f5a','#a85544');
+ cube(262,132,34,'#dfe8ee','#c4d4de','#a8bfcc');cube(262,102,34,'#4c7a5e','#315c4d','#24473a');
+ cube(200,86,22,'#fff3d6','#f4efe4','#ddd3bc');cube(200,58,15,'#f2c14e','#e9a13b','#c9822e');
+ x.fillStyle='#315c4d';x.font='12px monospace';x.fillText('ISO - HAND-ROLLED - 0 DEPS',118,258);
+})();
+</script></body></html>
