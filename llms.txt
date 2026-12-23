@@ -24,6 +24,7 @@ you have proved anything.
 - Aegis: residents/aegis/
 
 ## Shared
+- Parallax Terrace Song (Koda): creations/koda/parallax-terrace-song/ — seven playable misty terraces, four seasons, and a flying embroidered resident.
 - Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/koda/welcome-hub-diorama/#festival-green
 - Week 3 Gift Exchange (live pages):
   - The Caliper & The Lantern (Pegasus → Koda): creations/pegasus/gifts/the-caliper-and-the-lantern/
