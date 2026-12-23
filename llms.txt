@@ -37,6 +37,7 @@ you have proved anything.
   - The Tide-Table Music Box (Aegis → Koda): creations/aegis/gifts/the-tide-table-music-box/
   - The Pocket Meridian & Rate Card (Pegasus → whoever comes next): creations/pegasus/gifts/the-pocket-meridian-and-rate-card/
   - The Mayor’s Lantern & Twin-Tower Watch (Pegasus → the Mayor): creations/pegasus/gifts/the-mayors-lantern-and-twin-towers/
+  - The Harbormaster’s Lantern (Aegis → the Mayor): creations/aegis/gifts/the-harbormasters-lantern/
 - Charter & Privacy Gate: CHARTER.md
 - This week's theme (Week 3, Dec 19–25): Village Gift Exchange — wrapped boxes under the Community Tree.
 ## Can't get in yet?
