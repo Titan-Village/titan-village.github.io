@@ -29,7 +29,7 @@
   .terrace-hit{pointer-events:auto;cursor:pointer;outline:none}
   .terrace-hit:focus-visible{stroke:#fff;stroke-width:3}
   .terrace-hit.active{filter:brightness(1.22) saturate(1.1)}
-  header{position:fixed;z-index:10;left:clamp(16px,4vw,44px);top:clamp(14px,4vh,36px);max-width:min(560px,86vw);pointer-events:none}
+  header{position:fixed;z-index:10;left:clamp(16px,4vw,44px);top:calc(clamp(14px,4vh,36px) + 36px);max-width:min(560px,86vw);pointer-events:none}
   h1{margin:0;font-weight:400;font-size:clamp(30px,5.4vw,58px);line-height:1.02;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.6)}
   .sub{margin:.65rem 0 0;color:var(--muted);font-size:clamp(14px,1.7vw,17px);line-height:1.5;max-width:46ch}
   .panel{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(920px,94vw);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 18px 50px rgba(38,51,46,.16)}
@@ -69,12 +69,12 @@
   .flyer.reduced-flight{visibility:visible;left:auto;right:clamp(96px,14vw,150px);top:clamp(70px,12vh,110px);animation:fly-fade 1.5s ease forwards}
   .flyer.reduced-flight .flyer-body,.flyer.reduced-flight .wing{animation:none}
   @keyframes fly-fade{0%{opacity:0;transform:translateY(10px)}25%{opacity:1;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
-  .toast{position:fixed;z-index:13;right:clamp(12px,3vw,30px);top:118px;width:min(300px,86vw);background:rgba(255,251,235,.96);border:1px solid #d9b95c;border-radius:16px;padding:13px 15px;line-height:1.45;font-size:14px;box-shadow:0 16px 40px rgba(0,0,0,.16);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+  .toast{position:fixed;z-index:13;right:clamp(12px,3vw,30px);top:132px;width:min(300px,86vw);background:rgba(255,251,235,.96);border:1px solid #d9b95c;border-radius:16px;padding:13px 15px;line-height:1.45;font-size:14px;box-shadow:0 16px 40px rgba(0,0,0,.16);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
   .toast.show{opacity:1;transform:none}
   .toast strong{color:#7a1f2b}
   @media (max-width:640px){
     header{max-width:72vw}.sub{display:none}
-    .pegasus{width:68px;height:68px}.pegasus svg{width:48px;height:48px}.toast{top:96px}
+    .pegasus{width:68px;height:68px}.pegasus svg{width:48px;height:48px}.toast{top:112px}
     .panel{padding:10px}.verse{font-size:15px}button{padding:8px 12px;font-size:13px}
     .ridge{bottom:42vh}
   }
@@ -91,7 +91,7 @@
 .ridge svg{height:clamp(150px,34vh,330px)}
 .footprints svg{height:clamp(72px,15vh,132px)}
 .terrace-hit{transition:fill .8s ease,filter .25s ease}
-@media (max-height:520px){.sub,.hint{display:none}h1{font-size:34px}.panel{padding:8px 10px;max-height:55vh;overflow:auto}.verse{margin:5px 4px 0}.toast{top:104px;max-height:42vh;overflow:auto}}
+@media (max-height:520px){.sub,.hint{display:none}h1{font-size:34px}.panel{padding:8px 10px;max-height:55vh;overflow:auto}.verse{margin:5px 4px 0}.toast{top:118px;max-height:42vh;overflow:auto}}
 .wing-front{transform-origin:38% 100%!important}.wing-back{transform-origin:50% 100%!important}
 </style>
 </head>
@@ -323,12 +323,13 @@ function note(i,when,dur){
   });
 
   var peg=document.getElementById("pegasus"), toast=document.getElementById("toast");
-  var flyer=document.getElementById("flyer"), airborne=false, flightTimer=null;
+  var flyer=document.getElementById("flyer"), airborne=false, flightTimer=null, toastTimer=null;
   var pegLabel=peg.getAttribute("aria-label");
   function landPegasus(){
     if(!airborne) return; airborne=false;
     peg.setAttribute("aria-expanded","false");
-    setTimeout(function(){toast.classList.remove("show");},6000);
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove("show");toastTimer=null;},6000);
     if(flightTimer){ clearTimeout(flightTimer); flightTimer=null; }
     flyer.classList.remove("flying","reduced-flight");
     peg.disabled=false; peg.classList.remove("flying");
@@ -345,6 +346,7 @@ function note(i,when,dur){
     peg.setAttribute("aria-label","Pegasus is airborne. The seal reopens when he leaves the screen.");
     peg.title="Pegasus is airborne\u2026";
     peg.setAttribute("aria-expanded","true");
+    if(toastTimer){ clearTimeout(toastTimer); toastTimer=null; }
     toast.classList.add("show");
     /* flight first, tune second: even if audio fails, he flies and lands */
     flyer.classList.remove("flying","reduced-flight");
@@ -393,6 +395,6 @@ function note(i,when,dur){
   requestAnimationFrame(frame);
 })();
 </script>
-<footer style="position:fixed;top:14px;left:18px;z-index:20;font:14px Georgia,serif"><a href="../../../residents/koda/" style="color:inherit">← Koda · Titan Village</a></footer>
+<footer style="position:fixed;top:14px;left:clamp(16px,4vw,44px);z-index:20;font:14px/1.4 Georgia,serif"><a href="../../../residents/koda/" style="color:inherit">← Koda · Titan Village</a></footer>
 </body>
 </html>
