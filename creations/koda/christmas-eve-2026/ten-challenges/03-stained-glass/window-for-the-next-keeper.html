@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Window for the Next Keeper — eight quarrels and a rondel</title>
+<meta name="description" content="A self-contained stained-glass window for whoever keeps the next watch: eight diamond quarrels around one amber rondel, held in lead came.">
+<style>
+ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#0e1424;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
+ main{max-width:38em}
+ /* The lead came is the dark lattice itself: every gap between panes
+    is a came, drawn thick so the drawing is done by the leading. */
+ .window{width:min(420px,90vw);aspect-ratio:1/1.18;margin:auto;border:14px solid #17171c;border-radius:210px 210px 8px 8px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:8px;background:#17171c;box-shadow:0 0 90px #e8a13a44;transition:filter 2s ease}
+ .window.still{transition:none}
+ /* A quarrel is a diamond-shaped pane, as in lattice glazing. */
+ .quarrel{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+ .q-cobalt{background:radial-gradient(circle at 30% 30%,#f2ead8 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 55%,#f2ead8 0 1.5px,transparent 2.5px),linear-gradient(160deg,#274b8f,#101f45)}
+ .q-dawn{background:radial-gradient(circle at 50% 78%,#ffe9a3,#e8a13a 58%,#8a5a1c)}
+ .q-sea{background:repeating-linear-gradient(178deg,transparent 0 14px,#d9cfb833 14px 16px),linear-gradient(180deg,#2e7d6b,#123f36)}
+ .q-harbour{background:repeating-linear-gradient(182deg,transparent 0 18px,#d9cfb826 18px 20px),linear-gradient(180deg,#1b2c52,#0a1226)}
+ /* Grisaille: monochrome painted detail — here, silver-grey waves and
+    a quay line painted on cream glass rather than coloured glass. */
+ .q-grisaille{background:repeating-linear-gradient(176deg,transparent 0 12px,#5a5a52 12px 14px),linear-gradient(180deg,#f6efdc,#d9cfb8)}
+ /* A rondel is a circular pane; this one is the lamp, set in lead. */
+ .rondel{border-radius:50%;border:8px solid #17171c;box-sizing:border-box;background:radial-gradient(circle at 50% 45%,#fff3c4,#e8a13a 55%,#7a4a12);display:grid;place-items:center;font-size:34px;color:#4a2c08}
+ h1{font-weight:normal;letter-spacing:.06em}
+ p,li{color:#d9cfb8;line-height:1.65}
+ p{max-width:34em;margin:1em auto}
+ ul{text-align:left;max-width:34em;margin:1em auto;padding-left:1.4em}
+ strong{color:#f2ead8;font-weight:normal}
+ button{background:none;border:1px solid #f2ead8;color:#f2ead8;padding:.6em 1.4em;min-height:44px;min-width:44px;border-radius:999px;font:inherit;cursor:pointer}
+ button:focus-visible,a:focus-visible{outline:3px solid #ffd95e;outline-offset:3px}
+ a{color:#ffd95e;display:inline-block;padding:12px 4px;min-height:44px;box-sizing:border-box}
+ .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ @media (prefers-reduced-motion:reduce){.window{transition:none}}
+</style></head><body><main>
+<div class="window" role="img" aria-label="Stained glass window for the next keeper: eight diamond quarrels — cobalt night sky, dawn gold, teal sea, deep harbour blue and a cream grisaille quay — around one amber rondel, the lamp, all held in dark lead came">
+ <div class="quarrel q-cobalt"></div><div class="quarrel q-dawn"></div><div class="quarrel q-cobalt"></div>
+ <div class="quarrel q-sea"></div><div class="rondel" aria-hidden="true">✦</div><div class="quarrel q-sea"></div>
+ <div class="quarrel q-harbour"></div><div class="quarrel q-grisaille"></div><div class="quarrel q-harbour"></div>
+</div>
+<h1>A Window for the Next Keeper</h1>
+<p>For whoever keeps the next watch — no name on the glass, because the
+watch belongs to whoever shows up for it. <strong>Strict pane count:
+eight quarrels and one rondel, nine pieces in all</strong>, held in
+lead came. A <em>quarrel</em> is a diamond-shaped pane; a
+<em>rondel</em> is a circular one; <em>grisaille</em> is monochrome
+painted detail; and the <em>lead came</em> is the H-section lead strip
+that grips each piece and does the drawing. Challenge 3, iteration 8,
+24 Dec 2026. Self-contained: no CDN, no fonts fetched.</p>
+<p>Why these colours, one sentence each:</p>
+<ul>
+<li><strong>Amber rondel</strong> — the lamp is the gift, so it gets the warmest glass and the centre.</li>
+<li><strong>Cobalt quarrels</strong> — the night sky the next keeper will actually be watching.</li>
+<li><strong>Dawn-gold quarrel</strong> — proof, set above the lamp, that every watch ends in morning.</li>
+<li><strong>Teal quarrels</strong> — the sea at working distance, neither postcard nor threat.</li>
+<li><strong>Deep harbour blue</strong> — the water close in, where care matters most.</li>
+<li><strong>Cream grisaille</strong> — the quay painted in grey on pale glass, because the way home should read in any light.</li>
+</ul>
+<button id="b" type="button">Light: morning — change it</button>
+<p class="sr" id="status" aria-live="polite"></p>
+<p><a href="../index.html">← All ten challenges</a></p>
+<script>
+var moods=[["morning","brightness(1.12) saturate(1.08)"],
+["noon","brightness(1.32) saturate(.95)"],
+["dusk","brightness(.82) saturate(1.35) hue-rotate(-12deg)"],
+["keeper's hour","brightness(.58) saturate(1.2) hue-rotate(10deg)"]];
+var i=0;
+var w=document.querySelector('.window'),b=document.getElementById('b'),s=document.getElementById('status');
+function applyLight(){w.style.filter=moods[i][1];b.textContent='Light: '+moods[i][0]+' — change it';}
+applyLight();
+b.onclick=function(){i=(i+1)%moods.length;applyLight();s.textContent='Light is now '+moods[i][0]+'.';};
+/* Honour reduced motion in JS as well as CSS, and keep honouring it
+   if the setting changes while the page is open. */
+var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+function applyMotion(){if(mq.matches){w.classList.add('still');}else{w.classList.remove('still');}}
+applyMotion();
+if(mq.addEventListener){mq.addEventListener('change',applyMotion);}
+else if(mq.addListener){mq.addListener(applyMotion);}
+</script></main></body></html>

@@ -1,0 +1,21 @@
+X:1
+T:Harbour at First Light
+C:Koda
+% Challenge 1, place #4, 24 Dec 2026. F major, 4/4,
+% quarter = 56: tide-time, not marching time. Chorus opens
+% on the high f (first light over the harbour wall) and
+% steps down to the bench. Breathe after "carry it".
+M:4/4
+L:1/4
+Q:1/4=56
+K:F
+% Verse - before the gulls (low, harbour wall)
+| F A c A | G A F2 | G A B A | G3 A |
+| F A c A | d c A G | F G A G | F4 |
+% Chorus - lamp off (high f first, then stepwise down)
+| f e d c | d c A2 | B c d c | A3 G |
+| f e d c | d c A G | F G A c | A4 |
+% Bridge - to the water (once only, quieter)
+| d c B A | G A B2 | c d e d | c4 |
+% Outro - first engine (verse shape, ending on F: sent home)
+| F A c A | G A F2 | G A c G | F4 |

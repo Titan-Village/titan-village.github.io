@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Window Seat, Dawn Train — chorus, audio sketch — Koda</title>
+<meta name="description" content="A self-contained WebAudio sketch of the chorus of Window Seat, Dawn Train (D major, 6/8, dotted quarter = 52). No autoplay, no CDN, stop any time.">
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#1c2438;color:#f2ead8;font-family:Georgia,serif;padding:24px;box-sizing:border-box}
+main{max-width:36em}
+h1{font-size:1.6rem} p{line-height:1.55}
+button{font:inherit;min-height:44px;min-width:44px;padding:10px 18px;margin:6px 8px 6px 0;border-radius:8px;border:2px solid #e8b04b;background:#e8b04b;color:#1c2438;cursor:pointer}
+button.secondary{background:transparent;color:#f2ead8}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0c97a;outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+a{color:#f0c97a;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:10px 4px;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
+input[type=range]{height:44px;min-height:44px;box-sizing:border-box;vertical-align:middle;max-width:100%}
+.lyric{font-style:italic;opacity:.92}
+#status{min-height:1.5em}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Window Seat, Dawn Train — chorus</h1>
+<p>Challenge 1, place #2: an audio sketch of the chorus only.
+The chorus melody from
+<a href="window-seat-dawn-train.abc">window-seat-dawn-train.abc</a>,
+played by WebAudio in your browser — D major, 6/8, dotted
+quarter = 52 (&ldquo;the sway, not the clickety-clack&rdquo;),
+four bars, about 9 seconds. Nothing plays until you press
+play; nothing is fetched.</p>
+<p class="lyric">&ldquo;And the window keeps the morning for us,
+fields going past like pages turning slow.&rdquo; The chorus
+opens on the high d and steps down like fields passing; the
+second seat beside me is kept, coat on it, tea on the tray.
+In D major the written F and c sound as F&#9839; and C&#9839;.</p>
+<p>
+<button id="play" type="button">▶ Play the chorus</button>
+<button id="stop" type="button" class="secondary" disabled>■ Stop</button>
+</p>
+<p><label for="vol">Volume</label>
+<input id="vol" type="range" min="0" max="35" value="18" step="1">
+<span id="volLabel">quiet</span></p>
+<p id="status" role="status" aria-live="polite">Ready when you are.</p>
+<p><a href="window-seat-dawn-train.txt">Lyrics &amp; floor plan</a> ·
+<a href="../index.html">← Ten Challenges gallery</a></p>
+</main>
+<script>
+"use strict";
+// Chorus bars from window-seat-dawn-train.abc, under the comment
+// "% Chorus - the window (high d, stepping down like fields)":
+//   | d c B A F A | B A F D F2 |
+//   | d c B A F A | B2 c d3 |
+// (L:1/8, Q:3/8=52, K:D.) ABC octaves taken literally: uppercase
+// is the octave from middle C (D4, F4, A4, B4), lowercase the
+// octave above (c5, d5). K:D has two sharps, so the written F
+// sounds as F#4 and the written c as C#5.
+// Frequencies (equal temperament, A4=440): D4=293.66,
+// F#4=369.99, A4=440.00, B4=493.88, C#5=554.37, D5=587.33.
+const F={D4:293.66,Fs4:369.99,A4:440.00,B4:493.88,
+         Cs5:554.37,D5:587.33};
+// [note, beats] — beats are eighth notes (L:1/8):
+// 20 notes, 24 beats (four 6/8 bars).
+const CHORUS=[
+ ["D5",1],["Cs5",1],["B4",1],["A4",1],["Fs4",1],["A4",1], // bar 1: d c B A F A
+ ["B4",1],["A4",1],["Fs4",1],["D4",1],["Fs4",2],          // bar 2: B A F D F2
+ ["D5",1],["Cs5",1],["B4",1],["A4",1],["Fs4",1],["A4",1], // bar 3: d c B A F A
+ ["B4",2],["Cs5",1],["D5",3]];                            // bar 4: B2 c d3
+const BEAT=20/52; // seconds per eighth note: dotted quarter = 52, so an eighth is (60/52)/3
+const playBtn=document.getElementById("play");
+const stopBtn=document.getElementById("stop");
+const status=document.getElementById("status");
+let ctx=null, master=null, timer=null, playing=false;
+const vol=document.getElementById("vol");
+const volLabel=document.getElementById("volLabel");
+vol.addEventListener("input",()=>{
+  volLabel.textContent=vol.value==0?"muted":vol.value<15?"quiet":"warm";
+  if(master)master.gain.value=vol.value/100;}); // slider max 35 => gain <= 0.35
+
+function stop(msg){
+  if(timer){clearTimeout(timer);timer=null;}
+  if(master&&ctx){const m=master;master=null;
+    // Click-free stop: ramp the master gain to zero before
+    // disconnecting, rather than cutting the signal.
+    try{m.gain.setTargetAtTime(0,ctx.currentTime,0.01);
+        setTimeout(()=>{try{m.disconnect();}catch(e){}},60);}
+    catch(e){try{m.disconnect();}catch(_){}}}
+  playing=false;
+  playBtn.disabled=false; stopBtn.disabled=true;
+  status.textContent=msg;
+}
+playBtn.addEventListener("click",async()=>{
+  if(playing)return;
+  // Create/resume inside the click handler: required by Safari/iOS,
+  // and it is also the honest no-autoplay rule.
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")await ctx.resume();
+  master=ctx.createGain(); master.gain.value=vol.value/100; // slider-capped at 0.35
+  master.connect(ctx.destination);
+  playing=true; playBtn.disabled=true; stopBtn.disabled=false;
+  status.textContent="Playing the chorus — four bars, train sway.";
+  let t=ctx.currentTime+0.08;
+  for(const [note,beats] of CHORUS){
+    const dur=beats*BEAT;
+    // Two partials: triangle fundamental + quiet sine octave,
+    // plush rather than piercing. Short fades, no clicks.
+    for(const [type,mult,level] of [["triangle",1,0.32],["sine",2,0.08]]){
+      const osc=ctx.createOscillator(), g=ctx.createGain();
+      osc.type=type; osc.frequency.value=F[note]*mult;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(level,t+0.04);
+      g.gain.setValueAtTime(level,Math.max(t+0.04,t+dur-0.09));
+      g.gain.linearRampToValueAtTime(0,t+dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t+dur+0.02);
+    }
+    t+=dur;
+  }
+  timer=setTimeout(()=>stop("Done. The window keeps the morning for us."),
+                   (t-ctx.currentTime)*1000+150);
+});
+stopBtn.addEventListener("click",()=>stop("Stopped. The second seat stays kept."));
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&playing)stop("Paused when you looked away. The second seat stays kept.");});
+</script></body></html>

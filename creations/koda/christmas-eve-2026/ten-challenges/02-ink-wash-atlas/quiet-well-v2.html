@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Quiet Well, re-inked — ink wash atlas plate 4 v2</title>
+<meta name="description" content="Plate 4 re-inked: the well mouth as one turning stroke with a gap where you lean in, three ink densities held even in motion, and a moon reflection that breaks into paper shards and re-forms.">
+<style>
+ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#e9e2d0;color:#494844;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
+ main{max-width:52em;width:100%}
+ svg{width:min(800px,94vw);height:auto;display:block;margin:auto;background:#f4efe4;border:1px solid #494844}
+ h1{font-weight:normal;letter-spacing:.06em;margin:.7em 0 .2em}
+ p{line-height:1.65;max-width:36em;margin:.7em auto}
+ button{background:none;border:1px solid #494844;color:#494844;padding:.6em 1.3em;min-height:44px;min-width:44px;border-radius:999px;font:inherit;cursor:pointer;margin:.25em}
+ button:focus-visible,a:focus-visible{outline:3px solid #494844;outline-offset:3px}
+ a{color:#494844;display:inline-block;padding:12px 4px;min-height:44px;box-sizing:border-box}
+ .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style></head><body><main>
+<!-- Plate 4 v2, re-inked 24 Dec 2026 (iteration 41), paying the
+     debts the margin note admitted and stroke study 03 rehearsed.
+     v1 (quiet-well.html) is kept intact for comparison.
+     1. The mouth is ONE turning stroke, not an ellipse element:
+        far arc thin (2.6), near arc weight gathering in eight
+        butt-capped segments, width 2.6+6.4*sin(mid)^0.8 up to 8.91,
+        with a gap at 112-130 degrees, front-left, where you lean
+        in. There is no ellipse element anywhere in this file:
+        water, reflection, ripples and leaves are all paths.
+     2. Exactly three densities, .28/.55/.85, lettering included,
+        in motion as at rest. Ink lives in three isolated groups,
+        one per density, opaque inside the group: overlaps and
+        butt joints inside a group composite once, at the group's
+        density, so joinery cannot smuggle in a fourth. Paper
+        accents (mortar, snow, reflection shards, ripples) step
+        only through .85/.55/.28. The script sets opacity only
+        from that list, discretely; there are no CSS transitions
+        or animations to tween through intermediate values.
+        HTML lettering is #494844, the .85 blend of ink on paper.
+        The gold keeper's mark is a signature, declared not-ink.
+     3. Drawing water BREAKS the reflection: the reserved-paper
+        moon is replaced by five paper shards that drift apart
+        and step down .85 to .55 to .28, then drift home and step
+        back up as stillness settles, and the whole moon returns.
+     Seasons change dressing only. Reduced motion opens composed
+     and swaps states discretely. Without script it is a still
+     winter plate; the buttons then do nothing, honestly. -->
+<svg id="plate" viewBox="0 0 800 560" role="img" aria-label="Ink wash: a stone well under a pine branch on a winter night, rope and bucket hanging from a crossbar, the well mouth one turning stroke with a gap at the near edge, the moon reflected as reserved paper in dark water, empty paper and silence above">
+<title>The Quiet Well, re-inked — ink wash atlas plate 4 v2, 24 Dec 2026</title>
+<rect width="800" height="560" fill="#f4efe4"/>
+<!-- .28: where the telling thins — moon, far fan, blossom, stone, far ground, fallen leaves -->
+<g opacity=".28" fill="#2b2b28">
+<path d="M640 92 a30 30 0 1 0 22 50 a28 28 0 1 1 -22 -50 Z"/>
+<path d="M250 151 Q235 176 222 185 M253 150 Q241 175 231 184 M255 150 Q244 178 235 190 M258 149 Q249 180 242 194 M261 148 Q255 177 251 189 M263 148 Q260 179 258 193 M266 149 Q266 178 266 191 M269 150 Q271 178 273 190 M271 150 Q276 179 280 191 M274 151 Q282 179 288 191" fill="none" stroke="#2b2b28" stroke-width="2.4" stroke-linecap="round"/>
+<g id="season-spring" style="display:none">
+<circle cx="96" cy="150" r="5"/><circle cx="128" cy="112" r="4"/>
+<circle cx="176" cy="158" r="5"/><circle cx="214" cy="128" r="4"/>
+<circle cx="252" cy="168" r="4"/><circle cx="66" cy="126" r="4"/>
+</g>
+<path d="M210.0 402.0 L210.8 406.4 L213.3 410.7 L217.3 415.0 L223.0 419.1 L230.1 423.0 L238.6 426.7 L248.5 430.1 L259.6 433.2 L271.8 436.0 L285.0 438.4 L299.0 440.4 L313.6 441.9 L328.8 443.1 L344.3 443.8 L360.0 444.0 L375.7 443.8 L391.2 443.1 L406.4 441.9 L421.0 440.4 L435.0 438.4 L448.2 436.0 L460.4 433.2 L471.5 430.1 L481.4 426.7 L489.9 423.0 L497.0 419.1 L502.7 415.0 L506.7 410.7 L509.2 406.4 L510.0 402.0 L492.0 488.0 L430.0 500.0 L360.0 504.0 L290.0 500.0 L228.0 488.0 L214.0 430.0 Z"/>
+<path d="M578 495 C 650 490, 710 497, 762 492" fill="none" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/>
+<g id="season-autumn-28" style="display:none"><path d="M-7 0 Q0 -4 7 0 Q0 4 -7 0 Z" transform="translate(196 500) rotate(-12)"/><path d="M-7 0 Q0 -4 7 0 Q0 4 -7 0 Z" transform="translate(600 501) rotate(10)"/><path d="M-7 0 Q0 -4 7 0 Q0 4 -7 0 Z" transform="translate(118 501) rotate(6)"/></g>
+</g>
+<!-- .55: told shape — limb, near fans, summer fullness, posts, water, near ground, leaves -->
+<g opacity=".55" fill="#2b2b28">
+<path d="M-6 84 C 90 96, 190 122, 286 158" fill="none" stroke="#2b2b28" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 103 Q40 132 24 144 M60 103 Q42 134 28 148 M61 102 Q47 132 35 146 M63 102 Q49 136 37 154 M65 101 Q54 134 45 150 M67 101 Q57 137 49 155 M68 100 Q61 135 55 153 M70 100 Q64 139 60 159 M72 100 Q69 136 66 154 M73 101 Q72 139 72 159 M75 101 Q76 139 78 158 M77 102 Q80 139 83 158 M79 102 Q84 137 88 154 M80 103 Q88 138 95 156 M82 103 Q92 138 100 155" fill="none" stroke="#2b2b28" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M193 139 Q176 166 161 178 M195 138 Q180 167 167 180 M197 138 Q183 171 171 186 M200 137 Q187 172 177 189 M202 137 Q193 170 185 187 M204 136 Q197 174 191 193 M206 136 Q202 171 199 188 M208 137 Q207 171 206 188 M210 137 Q212 173 213 192 M213 138 Q217 174 221 192 M215 138 Q222 173 228 190 M217 139 Q227 173 235 190" fill="none" stroke="#2b2b28" stroke-width="2.4" stroke-linecap="round"/>
+<g id="season-summer" style="display:none">
+<path d="M93 117 Q76 144 63 155 M95 116 Q83 142 72 152 M98 116 Q86 145 76 157 M100 115 Q90 148 81 163 M103 115 Q95 148 89 164 M105 114 Q100 147 96 163 M107 115 Q106 146 104 161 M110 115 Q111 148 111 164 M112 116 Q115 146 118 160 M115 116 Q120 147 125 162 M117 117 Q125 147 132 160" fill="none" stroke="#2b2b28" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M160 133 Q145 158 133 167 M162 132 Q148 160 136 173 M165 132 Q153 160 144 173 M167 131 Q158 162 150 175 M170 131 Q162 164 156 180 M172 130 Q167 162 164 177 M174 131 Q173 162 171 177 M177 131 Q178 164 178 180 M179 132 Q182 163 185 178 M182 132 Q188 164 193 180 M184 133 Q192 161 198 173" fill="none" stroke="#2b2b28" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M220 147 Q205 172 193 181 M222 146 Q210 172 199 182 M225 146 Q213 174 203 187 M227 145 Q218 175 210 188 M230 145 Q222 176 216 191 M232 144 Q227 178 223 195 M234 145 Q233 175 231 190 M237 145 Q238 180 238 197 M239 146 Q243 178 245 194 M242 146 Q248 178 253 193 M244 147 Q252 176 259 189" fill="none" stroke="#2b2b28" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+<path d="M252 374 L258 214" fill="none" stroke="#2b2b28" stroke-width="9" stroke-linecap="round"/>
+<path d="M468 374 L462 214" fill="none" stroke="#2b2b28" stroke-width="9" stroke-linecap="round"/>
+<path d="M493.0 402.0 L492.8 405.0 L491.5 408.0 L489.1 410.9 L485.4 413.8 L480.7 416.5 L474.9 419.1 L468.3 421.5 L460.8 423.8 L452.7 425.9 L444.0 427.8 L434.8 429.5 L425.2 431.1 L415.2 432.5 L404.8 433.7 L394.0 434.6 L382.9 435.4 L371.5 435.9 L360.0 436.1 L348.5 436.0 L337.0 435.6 L325.7 435.0 L314.7 434.1 L304.0 432.9 L293.8 431.5 L284.1 429.9 L274.9 428.1 L266.3 426.1 L258.4 424.0 L251.3 421.6 L245.1 419.1 L239.8 416.4 L235.5 413.7 L232.3 410.8 L230.2 407.9 L229.1 405.0 L229.0 402.0 L229.8 399.1 L231.5 396.2 L234.0 393.3 L237.3 390.5 L241.4 387.8 L246.3 385.1 L252.0 382.5 L258.6 380.1 L266.0 377.8 L274.3 375.7 L283.4 373.8 L293.2 372.2 L303.6 370.9 L314.5 369.8 L325.6 369.0 L337.0 368.4 L348.5 368.1 L360.0 368.1 L371.5 368.3 L382.8 368.7 L394.0 369.3 L405.0 370.2 L415.6 371.3 L425.8 372.6 L435.5 374.2 L444.6 376.0 L453.0 378.0 L460.7 380.2 L467.6 382.6 L473.7 385.1 L479.0 387.7 L483.6 390.4 L487.3 393.2 L490.1 396.1 L492.1 399.0 Z"/>
+<path d="M40 496 C 110 490, 175 498, 232 494" fill="none" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/>
+<g id="season-autumn-55" style="display:none"><path d="M-7 0 Q0 -4 7 0 Q0 4 -7 0 Z" transform="translate(150 486) rotate(14)"/><path d="M-7 0 Q0 -4 7 0 Q0 4 -7 0 Z" transform="translate(545 488) rotate(-10)"/></g>
+</g>
+<!-- reserved paper: mortar, underlays so .85 ink lands on paper,
+     ripples, the reflection and its shards -->
+<g fill="none" stroke="#f4efe4" stroke-linecap="round">
+<path opacity=".55" d="M240 452 Q300 464 360 464 M386 464 Q440 462 484 450 M266 482 Q330 494 420 488" stroke-width="3"/>
+<path d="M128 121 Q109 150 94 163 M130 120 Q112 153 97 169 M132 120 Q115 156 101 175 M134 120 Q120 157 108 176 M136 119 Q125 157 115 177 M138 118 Q129 157 122 178 M140 118 Q134 161 128 185 M142 118 Q139 157 137 178 M144 119 Q144 160 144 183 M146 120 Q149 160 151 183 M148 120 Q153 157 157 176 M150 120 Q158 157 164 176 M152 121 Q162 156 170 173" stroke-width="2.4"/>
+<path d="M228 212 Q360 226 492 212" stroke-width="8"/>
+</g>
+<g fill="none" stroke="#f4efe4" stroke-width="1.8">
+<path class="ripple" d="M418.0 404.0 L417.8 405.3 L417.1 406.5 L416.0 407.8 L414.5 409.0 L412.6 410.1 L410.2 411.2 L407.5 412.3 L404.4 413.3 L401.0 414.3 L397.3 415.1 L393.3 415.9 L389.0 416.6 L384.5 417.1 L379.8 417.6 L375.0 418.0 L370.1 418.3 L365.1 418.4 L360.0 418.5 L354.9 418.4 L349.9 418.3 L345.0 418.0 L340.2 417.6 L335.5 417.1 L331.0 416.6 L326.7 415.9 L322.7 415.1 L319.0 414.3 L315.6 413.3 L312.5 412.3 L309.8 411.2 L307.4 410.1 L305.5 409.0 L304.0 407.8 L302.9 406.5 L302.2 405.3 L302.0 404.0 L302.2 402.7 L302.9 401.5 L304.0 400.2 L305.5 399.0 L307.4 397.9 L309.8 396.8 L312.5 395.7 L315.6 394.7 L319.0 393.7 L322.7 392.9 L326.7 392.1 L331.0 391.4 L335.5 390.9 L340.2 390.4 L345.0 390.0 L349.9 389.7 L354.9 389.6 L360.0 389.5 L365.1 389.6 L370.1 389.7 L375.0 390.0 L379.8 390.4 L384.5 390.9 L389.0 391.4 L393.3 392.1 L397.3 392.9 L401.0 393.7 L404.4 394.7 L407.5 395.7 L410.2 396.8 L412.6 397.9 L414.5 399.0 L416.0 400.2 L417.1 401.5 L417.8 402.7 L418.0 404.0" opacity=".85" style="display:none"/>
+<path class="ripple" d="M418.0 404.0 L417.8 405.3 L417.1 406.5 L416.0 407.8 L414.5 409.0 L412.6 410.1 L410.2 411.2 L407.5 412.3 L404.4 413.3 L401.0 414.3 L397.3 415.1 L393.3 415.9 L389.0 416.6 L384.5 417.1 L379.8 417.6 L375.0 418.0 L370.1 418.3 L365.1 418.4 L360.0 418.5 L354.9 418.4 L349.9 418.3 L345.0 418.0 L340.2 417.6 L335.5 417.1 L331.0 416.6 L326.7 415.9 L322.7 415.1 L319.0 414.3 L315.6 413.3 L312.5 412.3 L309.8 411.2 L307.4 410.1 L305.5 409.0 L304.0 407.8 L302.9 406.5 L302.2 405.3 L302.0 404.0 L302.2 402.7 L302.9 401.5 L304.0 400.2 L305.5 399.0 L307.4 397.9 L309.8 396.8 L312.5 395.7 L315.6 394.7 L319.0 393.7 L322.7 392.9 L326.7 392.1 L331.0 391.4 L335.5 390.9 L340.2 390.4 L345.0 390.0 L349.9 389.7 L354.9 389.6 L360.0 389.5 L365.1 389.6 L370.1 389.7 L375.0 390.0 L379.8 390.4 L384.5 390.9 L389.0 391.4 L393.3 392.1 L397.3 392.9 L401.0 393.7 L404.4 394.7 L407.5 395.7 L410.2 396.8 L412.6 397.9 L414.5 399.0 L416.0 400.2 L417.1 401.5 L417.8 402.7 L418.0 404.0" opacity=".85" style="display:none"/>
+<path class="ripple" d="M418.0 404.0 L417.8 405.3 L417.1 406.5 L416.0 407.8 L414.5 409.0 L412.6 410.1 L410.2 411.2 L407.5 412.3 L404.4 413.3 L401.0 414.3 L397.3 415.1 L393.3 415.9 L389.0 416.6 L384.5 417.1 L379.8 417.6 L375.0 418.0 L370.1 418.3 L365.1 418.4 L360.0 418.5 L354.9 418.4 L349.9 418.3 L345.0 418.0 L340.2 417.6 L335.5 417.1 L331.0 416.6 L326.7 415.9 L322.7 415.1 L319.0 414.3 L315.6 413.3 L312.5 412.3 L309.8 411.2 L307.4 410.1 L305.5 409.0 L304.0 407.8 L302.9 406.5 L302.2 405.3 L302.0 404.0 L302.2 402.7 L302.9 401.5 L304.0 400.2 L305.5 399.0 L307.4 397.9 L309.8 396.8 L312.5 395.7 L315.6 394.7 L319.0 393.7 L322.7 392.9 L326.7 392.1 L331.0 391.4 L335.5 390.9 L340.2 390.4 L345.0 390.0 L349.9 389.7 L354.9 389.6 L360.0 389.5 L365.1 389.6 L370.1 389.7 L375.0 390.0 L379.8 390.4 L384.5 390.9 L389.0 391.4 L393.3 392.1 L397.3 392.9 L401.0 393.7 L404.4 394.7 L407.5 395.7 L410.2 396.8 L412.6 397.9 L414.5 399.0 L416.0 400.2 L417.1 401.5 L417.8 402.7 L418.0 404.0" opacity=".85" style="display:none"/>
+</g>
+<path class="shard" d="M392.0 396.0 L422.7 396.4 L424.0 398.8 L393.6 398.5 Z" fill="#f4efe4" opacity=".85" style="display:none"/>
+<path class="shard" d="M385.7 398.8 L428.5 399.2 L430.3 401.6 L388.0 401.3 Z" fill="#f4efe4" opacity=".85" style="display:none"/>
+<path class="shard" d="M384.0 401.6 L430.1 402.0 L432.0 404.4 L386.4 404.1 Z" fill="#f4efe4" opacity=".85" style="display:none"/>
+<path class="shard" d="M385.7 404.4 L428.5 404.8 L430.3 407.2 L388.0 406.9 Z" fill="#f4efe4" opacity=".85" style="display:none"/>
+<path class="shard" d="M392.0 407.2 L422.7 407.6 L424.0 410.0 L393.6 409.7 Z" fill="#f4efe4" opacity=".85" style="display:none"/>
+<path id="reflection" d="M432.0 403.0 L431.6 404.3 L430.6 405.6 L428.8 406.8 L426.4 407.8 L423.4 408.7 L420.0 409.5 L416.2 410.0 L412.2 410.4 L408.0 410.5 L403.8 410.4 L399.8 410.0 L396.0 409.5 L392.6 408.7 L389.6 407.8 L387.2 406.8 L385.4 405.6 L384.4 404.3 L384.0 403.0 L384.4 401.7 L385.4 400.4 L387.2 399.2 L389.6 398.2 L392.6 397.3 L396.0 396.5 L399.8 396.0 L403.8 395.6 L408.0 395.5 L412.2 395.6 L416.2 396.0 L420.0 396.5 L423.4 397.3 L426.4 398.2 L428.8 399.2 L430.6 400.4 L431.6 401.7 Z" fill="#f4efe4"/>
+<!-- .85: named outright — nearest fan, crossbar, rope, bucket, the turning mouth -->
+<g opacity=".85">
+<path d="M128 121 Q109 150 94 163 M130 120 Q112 153 97 169 M132 120 Q115 156 101 175 M134 120 Q120 157 108 176 M136 119 Q125 157 115 177 M138 118 Q129 157 122 178 M140 118 Q134 161 128 185 M142 118 Q139 157 137 178 M144 119 Q144 160 144 183 M146 120 Q149 160 151 183 M148 120 Q153 157 157 176 M150 120 Q158 157 164 176 M152 121 Q162 156 170 173" fill="none" stroke="#2b2b28" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M228 212 Q360 226 492 212" fill="none" stroke="#2b2b28" stroke-width="8" stroke-linecap="round"/>
+<line id="rope" x1="360" y1="220" x2="360" y2="284" stroke="#2b2b28" stroke-width="3"/>
+<g id="bucket">
+<path d="M332 300 L388 300 L380 344 L340 344 Z" fill="#f4efe4"/>
+<path d="M332 300 L388 300 L380 344 L340 344 Z" fill="#2b2b28"/>
+<path d="M334 300 Q360 270 386 300" fill="none" stroke="#2b2b28" stroke-width="3"/>
+</g>
+<path d="M210.0 402.0 L210.2 399.8 L210.8 397.6 L211.8 395.4 L213.3 393.3 L215.1 391.1 L217.3 389.0 L220.0 386.9 L223.0 384.9 L226.3 382.9 L230.1 381.0 L234.2 379.1 L238.6 377.3 L243.4 375.6 L248.5 373.9 L253.9 372.3 L259.6 370.8 L265.6 369.4 L271.8 368.0 L278.3 366.8 L285.0 365.6 L291.9 364.6 L299.0 363.6 L306.2 362.8 L313.6 362.1 L321.2 361.4 L328.8 360.9 L336.5 360.5 L344.3 360.2 L352.1 360.1 L360.0 360.0 L367.9 360.1 L375.7 360.2 L383.5 360.5 L391.2 360.9 L398.8 361.4 L406.4 362.1 L413.8 362.8 L421.0 363.6 L428.1 364.6 L435.0 365.6 L441.7 366.8 L448.2 368.0 L454.4 369.4 L460.4 370.8 L466.1 372.3 L471.5 373.9 L476.6 375.6 L481.4 377.3 L485.8 379.1 L489.9 381.0 L493.7 382.9 L497.0 384.9 L500.0 386.9 L502.7 389.0 L504.9 391.1 L506.7 393.3 L508.2 395.4 L509.2 397.6 L509.8 399.8 L510.0 402.0" fill="none" stroke="#2b2b28" stroke-width="2.6" stroke-linecap="butt"/>
+<path d="M510.0 402.0 L509.8 404.2 L509.2 406.4 L508.2 408.6 L506.7 410.7 L504.9 412.9 L502.7 415.0" fill="none" stroke="#2b2b28" stroke-width="4.05" stroke-linecap="butt"/>
+<path d="M502.7 415.0 L500.0 417.1 L497.0 419.1 L493.7 421.1 L489.9 423.0 L485.8 424.9 L481.4 426.7 L476.6 428.4 L471.5 430.1" fill="none" stroke="#2b2b28" stroke-width="6.28" stroke-linecap="butt"/>
+<path d="M471.5 430.1 L465.6 431.8 L459.4 433.5 L452.9 435.0 L446.0 436.4 L438.9 437.7 L431.6 438.9 L424.0 440.0 L416.2 440.9" fill="none" stroke="#2b2b28" stroke-width="8.06" stroke-linecap="butt"/>
+<path d="M416.2 440.9 L408.5 441.7 L400.6 442.4 L392.6 443.0 L384.6 443.4 L376.4 443.7 L368.2 443.9 L360.0 444.0" fill="none" stroke="#2b2b28" stroke-width="8.91" stroke-linecap="butt"/>
+<path d="M360.0 444.0 L351.8 443.9 L343.6 443.7 L335.4 443.4 L327.4 443.0 L319.4 442.4 L311.5 441.7 L303.8 440.9" fill="none" stroke="#2b2b28" stroke-width="8.91" stroke-linecap="butt"/>
+<path d="M263.6 434.2 L257.4 432.6 L251.6 431.0 L246.1 429.3 L240.9 427.5 L236.1 425.7 L231.6 423.7 L227.6 421.7" fill="none" stroke="#2b2b28" stroke-width="7.02" stroke-linecap="butt"/>
+<path d="M227.6 421.7 L223.8 419.6 L220.5 417.5 L217.7 415.3 L215.2 413.0 L213.3 410.7" fill="none" stroke="#2b2b28" stroke-width="5.31" stroke-linecap="butt"/>
+<path d="M213.3 410.7 L211.8 408.6 L210.8 406.4 L210.2 404.2 L210.0 402.0" fill="none" stroke="#2b2b28" stroke-width="3.65" stroke-linecap="butt"/>
+</g>
+<path id="season-winter" d="M240 206 Q360 219 480 206" fill="none" stroke="#f4efe4" stroke-width="5" stroke-linecap="round"/>
+<path id="bucket-water" opacity=".28" d="M338 310 L382 310" fill="none" stroke="#f4efe4" stroke-width="4" stroke-linecap="round" style="display:none"/>
+<g transform="translate(742,64)"><path d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 6 L-9 13 L-6 3 L-14 -4 L-4 -4 Z" fill="#b8860b"/></g>
+<text x="48" y="52" font-family="Georgia,serif" font-size="15" fill="#2b2b28" opacity=".85">ink wash atlas · plate 4 v2 · 24 Dec 2026 · three densities: .85/.55/.28</text>
+<text id="caption" x="48" y="528" font-family="Georgia,serif" font-size="19" fill="#2b2b28" opacity=".85">The quiet well, winter — the moon kept in still water.</text>
+</svg>
+<h1>The Quiet Well, re-inked</h1>
+<p>Plate 4 again, paying its margin-note debts. The mouth is no
+longer a perfect ellipse but <strong>one turning stroke</strong> —
+far edge thin and leaving, near edge gathering weight in
+butt-capped segments, and a gap front-left where you lean in.
+<strong>Three densities only, .85/.55/.28, lettering included, and
+held in motion too</strong>: nothing fades through intermediate
+values; paper and ink step, discretely, like everything else on
+the sheet. And drawing water no longer shrinks the moon politely —
+the reserved-paper reflection <strong>breaks into five shards</strong>,
+drifts, thins step by step, then re-forms as the well forgives
+you. Seasons still change only the dressing. <a href="quiet-well.html">v1,
+kept for comparison</a> — its ellipse mouth and shrinking moon are
+the failure this plate learned from.</p>
+<button id="draw" type="button">Draw water</button>
+<button id="season" type="button">Season: winter — change it</button>
+<p class="sr" id="status" aria-live="polite"></p>
+<p><a href="../index.html">← All ten challenges</a></p>
+</main>
+<script>
+var bucket=document.getElementById('bucket'),rope=document.getElementById('rope'),
+ refl=document.getElementById('reflection'),bw=document.getElementById('bucket-water'),
+ shards=document.querySelectorAll('.shard'),ripples=document.querySelectorAll('.ripple'),
+ status=document.getElementById('status'),drawBtn=document.getElementById('draw'),
+ seasonBtn=document.getElementById('season'),caption=document.getElementById('caption');
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var down=false,busy=false,REST=0,DEPTH=68;
+var STEPS=['.85','.55','.28'];
+var DRIFT=[[16,-4],[4,0],[22,5],[8,10],[18,15]];
+function setBucket(y){bucket.setAttribute('transform','translate(0 '+y+')');
+ bw.setAttribute('transform','translate(0 '+y+')');
+ rope.setAttribute('y2',284+y);}
+function animateTo(target,done){
+ if(reduced){setBucket(target);done();return;}
+ var from=(target===DEPTH)?REST:DEPTH,start=null;
+ function frame(t){if(!start)start=t;var k=Math.min(1,(t-start)/1600);
+  var e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  setBucket(from+(target-from)*e);
+  if(k<1)requestAnimationFrame(frame);else done();}
+ requestAnimationFrame(frame);}
+function setShard(i,level,driftK){
+ shards[i].style.display='';
+ shards[i].setAttribute('opacity',STEPS[level]);
+ shards[i].setAttribute('transform','translate('+(DRIFT[i][0]*driftK)+' '+(DRIFT[i][1]*driftK)+')');}
+function setRipple(i,level,scale){
+ ripples[i].style.display='';
+ ripples[i].setAttribute('opacity',STEPS[level]);
+ ripples[i].setAttribute('transform','translate(360 404) scale('+scale+') translate(-360 -404)');}
+function restoreStill(){
+ shards.forEach(function(s){s.style.display='none';});
+ ripples.forEach(function(r){r.style.display='none';});
+ refl.style.display='';}
+function breakReflection(done){
+ refl.style.display='none';
+ if(reduced){
+  var levels=[0,1,2,1,2];
+  shards.forEach(function(s,i){setShard(i,levels[i],1);});
+  ripples.forEach(function(r,i){setRipple(i,i,0.8+i*0.45);});
+  setTimeout(function(){restoreStill();done();},1900);
+  return;}
+ var start=null;
+ function frame(t){if(!start)start=t;var ms=t-start;
+  var driftK;
+  if(ms<900)driftK=1-Math.pow(1-ms/900,2);
+  else if(ms<1900)driftK=1;
+  else if(ms<3000){var k=(ms-1900)/1100;driftK=1-(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);}
+  else driftK=0;
+  shards.forEach(function(s,i){
+   var level=0;
+   if(ms>=350+i*120)level=1;
+   if(ms>=850+i*120)level=2;
+   if(ms>=2100+i*120)level=1;
+   if(ms>=2600+i*100)level=0;
+   setShard(i,level,driftK);});
+  ripples.forEach(function(r,i){
+   var local=(ms-i*220)/1500;
+   if(local<0||local>=1){r.style.display='none';return;}
+   setRipple(i,local<.34?0:(local<.67?1:2),0.35+1.6*local);});
+  if(ms<3200)requestAnimationFrame(frame);
+  else{restoreStill();done();}}
+ requestAnimationFrame(frame);}
+drawBtn.addEventListener('click',function(){
+ if(busy)return;busy=true;
+ if(!down){animateTo(DEPTH,function(){down=true;
+   bw.style.display='';drawBtn.textContent='Raise the bucket';
+   status.textContent='Bucket lowered. The reflection breaks into shards.';
+   breakReflection(function(){busy=false;
+    status.textContent='The shards settle and the moon is whole again.';});});}
+ else{animateTo(REST,function(){down=false;busy=false;
+   drawBtn.textContent='Draw water';
+   status.textContent='Bucket raised, water drawn. The well is quiet again.';});}});
+var seasons=[['winter',['season-winter'],'The quiet well, winter — the moon kept in still water.'],
+ ['spring',['season-spring'],'The quiet well, spring — blossom the ink only hints at.'],
+ ['summer',['season-summer'],'The quiet well, summer — the pine at its fullest, shade kept.'],
+ ['autumn',['season-autumn-28','season-autumn-55'],'The quiet well, autumn — leaves down, water still kept.']];
+var si=0;
+seasonBtn.addEventListener('click',function(){
+ seasons[si][1].forEach(function(id){document.getElementById(id).style.display='none';});
+ si=(si+1)%seasons.length;
+ seasons[si][1].forEach(function(id){document.getElementById(id).style.display='';});
+ caption.textContent=seasons[si][2];
+ seasonBtn.textContent='Season: '+seasons[si][0]+' — change it';
+ status.textContent='Season changed to '+seasons[si][0]+'.';});
+</script></body></html>

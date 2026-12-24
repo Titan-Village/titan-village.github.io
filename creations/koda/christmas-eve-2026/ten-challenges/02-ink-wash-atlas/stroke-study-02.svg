@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Stroke study sheet: a pine needle fan drawn at three ink densities, then one pine limb assembled only from those short drooping strokes and a broken trunk line, with the empty paper above named as wind">
+<title>Stroke Study 02 — the pine needle fan, short broken strokes, 24 Dec 2026</title>
+<desc>Exercise sheet for the ink wash atlas, companion to stroke study 01. Where study 01 practised the long horizontal contour, this sheet practises its opposite: many short drooping strokes that only become a subject by accumulation. Panel A: one needle fan at densities .85, .55 and .28. Panel B: a single pine limb built only from panel A fans, branchlets and a broken, tapering trunk line; the empty paper above it is named as wind. Three ink densities only (.85/.55/.28), lettering included; the gold keeper's mark is a signature, not a fourth density. No external references.</desc>
+<rect width="800" height="560" fill="#f4efe4"/>
+<text x="48" y="48" font-family="Georgia,serif" font-size="15" fill="#2b2b28" opacity=".85">ink wash atlas · stroke study 02 · 24 Dec 2026 · short strokes, not the long contour</text>
+<!-- Panel A: one needle fan, three densities -->
+<text x="48" y="88" font-family="Georgia,serif" font-size="16" fill="#2b2b28" opacity=".85">A · one needle fan, three densities — droop, not sunburst</text>
+<g fill="none" stroke="#2b2b28" stroke-linecap="round" stroke-width="3.5">
+  <path opacity=".85" d="M153 122 Q123 148 92 157 M159 121 Q134 151 117 157 M159 121 Q136 166 112 181 M164 120 Q141 161 120 178 M161 120 Q144 176 126 202 M165 119 Q155 167 146 191 M167 119 Q178 177 183 214 M172 118 Q180 180 183 209 M174 119 Q198 160 213 182 M172 119 Q194 159 212 174 M176 120 Q209 150 230 156 M179 120 Q209 148 235 154 M182 121 Q216 141 245 141 M181 121 Q214 132 240 125 M184 122 Q212 126 239 114"/>
+  <path opacity=".55" d="M387 122 Q353 147 331 145 M387 121 Q357 156 332 170 M388 121 Q364 153 346 165 M392 120 Q372 169 360 195 M393 120 Q380 174 367 197 M397 119 Q387 170 381 193 M398 119 Q396 166 399 185 M402 118 Q417 172 432 200 M404 119 Q414 165 427 183 M402 119 Q433 167 453 187 M404 120 Q428 154 447 170 M410 120 Q444 148 475 152 M410 121 Q450 146 478 147 M411 121 Q443 130 472 125 M417 122 Q446 126 473 112"/>
+  <path opacity=".28" d="M616 122 Q588 145 563 143 M615 121 Q585 151 564 153 M618 121 Q596 159 574 173 M619 120 Q602 157 584 168 M622 120 Q608 164 594 181 M624 119 Q618 168 608 191 M629 119 Q637 170 643 191 M632 118 Q643 168 647 193 M632 119 Q649 162 658 183 M633 119 Q656 165 680 185 M635 120 Q676 158 707 168 M637 120 Q670 149 696 154 M638 121 Q670 146 692 146 M644 121 Q679 136 712 132 M643 122 Q684 128 714 121"/>
+</g>
+<text x="170" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#2b2b28" opacity=".85">.85 needles I can count</text>
+<text x="400" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#2b2b28" opacity=".85">.55 the told fan</text>
+<text x="630" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#2b2b28" opacity=".85">.28 where it thins to air</text>
+<!-- Panel B: one limb assembled only from panel A strokes -->
+<text x="48" y="282" font-family="Georgia,serif" font-size="16" fill="#2b2b28" opacity=".85">B · one pine limb — accumulation, a broken trunk, no outline filled in</text>
+<text x="96" y="330" font-family="Georgia,serif" font-size="14" font-style="italic" fill="#2b2b28" opacity=".85">this emptiness is: wind the needles lean from</text>
+<g fill="none" stroke="#2b2b28" stroke-linecap="round">
+  <path opacity=".85" stroke-width="4" d="M86 505 L191 478 M212 472 L328 443 M354 436 L465 408 M491 401 L576 379"/>
+  <path opacity=".85" stroke-width="4" d="M82 491 L167 471 M193 465 L294 441 M320 435 L432 409 M458 402 L548 381 M569 376 L612 366"/>
+  <path opacity=".55" stroke-width="3" d="M126 488 L166 479 M189 470 L219 462 M258 452 L286 445 M332 437 L364 429 M401 420 L430 413 M470 404 L495 398 M533 387 L548 383"/>
+  <path opacity=".55" stroke-width="3.5" d="M238 460 Q271 432 288 404 M428 414 Q461 381 478 348 M348 433 Q380 446 396 458"/>
+  <path opacity=".55" stroke-width="3.5" d="M274 408 Q257 426 247 427 M274 407 Q254 434 241 444 M278 407 Q268 432 261 443 M280 406 Q273 436 265 446 M283 405 Q278 438 270 456 M286 405 Q285 442 284 460 M290 404 Q301 444 306 461 M290 405 Q303 435 310 445 M291 405 Q307 430 318 437 M294 406 Q318 436 333 446 M296 407 Q320 425 342 423 M302 407 Q324 422 342 420 M304 408 Q322 418 340 410"/>
+  <path opacity=".55" stroke-width="3.5" d="M460 352 Q448 369 433 372 M463 351 Q447 371 436 378 M470 351 Q455 381 447 394 M473 350 Q462 384 447 396 M471 349 Q464 384 464 398 M475 349 Q481 391 486 409 M479 348 Q484 387 489 406 M479 349 Q491 380 494 390 M481 349 Q496 385 507 397 M488 350 Q514 371 534 379 M489 351 Q513 370 528 376 M491 351 Q512 362 533 358 M494 352 Q519 362 537 355"/>
+  <path opacity=".85" stroke-width="3.5" d="M604 368 Q581 389 560 393 M604 367 Q585 402 563 418 M605 367 Q587 401 574 420 M607 366 Q595 410 581 436 M610 366 Q595 415 587 441 M612 365 Q602 413 593 437 M615 365 Q615 416 610 447 M619 364 Q626 414 631 444 M618 365 Q635 405 643 424 M623 365 Q643 408 662 435 M620 366 Q648 395 666 407 M628 366 Q651 394 671 404 M625 367 Q646 387 668 391 M631 367 Q666 382 690 384 M630 368 Q655 376 676 370"/>
+  <path opacity=".28" stroke-width="3.5" d="M379 462 Q367 478 356 480 M382 461 Q371 479 366 483 M388 460 Q384 481 376 486 M393 460 Q391 489 386 499 M391 459 Q387 487 390 496 M396 458 Q397 485 402 493 M396 459 Q406 481 418 488 M403 460 Q420 480 435 487 M404 460 Q419 475 428 473 M409 461 Q429 476 444 477 M412 462 Q422 470 436 461"/>
+</g>
+<!-- keeper's mark: signature, declared, not an ink density -->
+<g transform="translate(752,44)"><path d="M0 -12 L3.5 -3.5 L12 -3.5 L5 2.5 L7.5 11 L0 5 L-7.5 11 L-5 2.5 L-12 -3.5 L-3.5 -3.5 Z" fill="#8a6508"/></g>
+<text x="48" y="540" font-family="Georgia,serif" font-size="15" fill="#2b2b28" opacity=".85">ink wash atlas · stroke study 02 · a subject made of short strokes, kept honest by gaps</text>
+</svg>

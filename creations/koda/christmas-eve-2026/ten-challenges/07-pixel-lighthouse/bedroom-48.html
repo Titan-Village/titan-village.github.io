@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bedroom 48 — Koda</title>
+<meta name="description" content="The keeper's bedroom on Christmas Eve: a 48x27 pixel interior in eight named colours — a small tree with twinkling berries, the grey keeper reading the logbook on the edge of his bed, candle on the nightstand, stocking under the sill, snow and the lamp beam past the window. Dim the room to lights out. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:46em}
+canvas{width:min(94vw,864px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p{max-width:37em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+button{min-width:44px;min-height:44px;padding:10px 18px;margin:0 4px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+kbd{font-family:inherit;border:1px solid #8a8f9a;border-bottom-width:3px;border-radius:4px;padding:0 6px}
+</style></head><body><main>
+<h1>Bedroom 48</h1>
+<canvas id="c" width="48" height="27" role="img"
+ aria-label="Pixel art, 48 by 27: a lighthouse keeper's bedroom on Christmas Eve. At the left a small Christmas tree in a lamp-coloured pot, star on top, berries twinkling, two gifts at its foot. Centre, a bed with a sea-coloured blanket and two pillows, the second one plumped and waiting; a grey wolf keeper in a cream beanie and scarf, amber eye and star pin, sits on the edge of the bed reading the logbook, feet dangling above his slippers on the rug. His satchel and spare scarf hang on hooks, a framed picture of the lighthouse and a clock near midnight hang on the wall. At the right a nightstand with a lit candle and a mug, and a window onto the night harbour — moon, sea, falling snow, the lamp beam sweeping past — with a garland over it and a stocking hung under the sill.">
+A 48&times;27 pixel bedroom on Christmas Eve: small tree
+at the left, the grey keeper reading the logbook on the
+edge of his bed, candle on the nightstand, stocking
+under the sill, snow and the beam past the window.</canvas>
+<p>
+<button id="dimmer" type="button">Dimmer &#8722;</button>
+<button id="toggle" type="button" aria-pressed="true">Pause bedroom</button>
+<button id="brighter" type="button">Brighter &#43;</button>
+</p>
+<p id="status" role="status" aria-live="polite">Candlelit. Logbook open, tree lit, stocking hung; the clock says nearly midnight.</p>
+<p id="where">Light: candlelit, first of three.</p>
+<p>Challenge 7, the fifth room. The harbour was outside,
+the lamp room was the top of the tower, the kitchen was
+where the mug came from, and the stairs were the commute
+between them. This is where the watch ends. Every light
+that gets kept is kept by someone who eventually has to
+sleep, and the bedroom is the room that admits it: bed
+made, second pillow plumped and waiting (the second
+chair has a cousin), slippers placed where his feet will
+look for them, satchel and spare scarf on their hooks.
+Christmas Eve gets a small tree in a pot — small because
+the tower is small, and a tree should fit the room it
+cheers — two gifts at its foot, and a stocking under the
+sill, hung with more hope than evidence. He is reading
+the logbook on the edge of the bed, which is either
+diligence or a keeper putting off lights-out. The clock
+says nearly midnight. The lamp, through the window,
+says it is still on duty so he does not have to be.</p>
+<p>You dim the room: Dimmer and Brighter buttons, or
+<kbd>&minus;</kbd> / <kbd>&plus;</kbd> (or <kbd>[</kbd> /
+<kbd>]</kbd>) anywhere on the page — three depths of the
+same night. Candlelit, the logbook is readable and the
+tree does its twinkling. Dim, the candle does nearly all
+the work and the clock creeps closer to midnight.
+Lights out, the candle is blown out, his eye closes —
+and the room does not go dark, because a lighthouse
+bedroom never quite does: the tree berries keep their
+small watch, the moon stays up, and the beam sweeps
+past the window on its rounds, checking on him. The
+bedroom keeps its own small time meanwhile: candle
+flame, berries, snow falling past the glass. Pause
+holds all of that; the dimming still works, because
+that movement is yours. <kbd>P</kbd> pauses too.</p>
+<p>Eight named colours, the same eight as every pixel piece
+before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this
+page, buttons and focus rings included. Dimming is dusk
+laid over the whole room at 0%, 22% or 45% by the depth
+of night, with the berries, moon and beam drawn back
+over it; the glows are lamp fading to nothing at their
+edges — candle 30%, 34% or out, tree 12%, 16% or 20% —
+and the beam is lamp at 18% crossing the glass.
+Declared, not new colours. Honest construction: the room
+is placed in code by fixed coordinates, no randomness,
+and the keeper is ten pixels wide and fifteen tall, ears
+above the beanie, written as rows of characters with an
+underscore wherever he is transparent. The file checks
+its own homework before it draws: every sprite row must
+be exactly ten characters, every character a named
+colour, every scene cell likewise, and every berry must
+land inside the room — or it refuses, rather than draw
+him shifted.</p>
+<p>Under reduced motion the page opens on a composed still
+— flame held, snow held mid-fall — and listens if you
+change that setting mid-visit. Dimming still works: one
+deliberate press at a time. The Play button is still
+yours to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="stairs-48.html">Stairs 48 &rarr;</a> &middot;
+<a href="kitchen-48.html">Kitchen 48 &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Dimming = dusk over the room at 0/22/45% by depth of
+//  night; glows = lamp fading to nothing at their edges:
+//  candle 30/34/out, tree 12/16/20%; beam = lamp at 18%
+//  crossing the glass. Declared on the page.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 48x27, built by deterministic placement in code —
+// fixed coordinates only, no randomness, so the bedroom is
+// identical on every visit. Declared on the page.
+const W=48,H=27;
+const GRID=[];
+for(let y=0;y<H;y++){GRID.push(new Array(W).fill("D"));}
+function set(x,y,ch){
+  if(x>=0&&x<W&&y>=0&&y<H)GRID[y][x]=ch;
+}
+function rect(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);
+}
+const BERRIES=[]; // tree and garland berries (below)
+// Ceiling beam and floor, as the kitchen keeps them.
+rect(0,0,W,2,".");
+[7,15,23,31,39].forEach(function(x){set(x,1,"T");});
+for(let y=5;y<20;y+=4)
+  for(let x=3+((y*2)%5);x<W-2;x+=8)set(x,y,"G");
+rect(0,20,W,1,"T"); // skirting
+rect(0,21,W,6,".");
+rect(0,23,W,1,"D");rect(0,25,W,1,"D"); // plank seams
+for(let x=2;x<W;x+=6){set(x,22,"T");set(x+3,24,"T");set(x,26,"T");}
+// Rug under the bed, sea with a cream-and-amber pattern.
+rect(14,23,20,3,"S");
+set(18,24,"A");set(28,24,"C");set(31,24,"A");
+// The small tree, left: star, three tiers, pot, two gifts.
+set(6,3,"A"); // star
+rect(6,4,1,1,"S");
+rect(5,5,3,1,"S");rect(4,6,5,1,"S");rect(3,7,7,1,"S");
+rect(4,8,5,1,"S"); // the notch between tiers
+rect(2,9,9,1,"S");rect(2,10,9,1,"S");
+rect(1,11,11,1,"S");rect(1,12,11,1,"S");
+set(6,13,"G");set(6,14,"G"); // trunk
+rect(4,15,5,1,"C");rect(4,16,5,2,"L"); // pot, cream rim
+[[5,5],[7,6],[4,7],[8,7],[3,9],[6,9],[9,10],[2,11],[6,11],[10,12],[4,12]]
+  .forEach(function(b){BERRIES.push(b);});
+rect(1,18,3,3,"S");rect(2,18,1,3,"L");rect(1,19,3,1,"L"); // gift
+rect(10,19,3,2,"L");set(11,19,"C");set(11,20,"C"); // gift
+// Framed picture of the lighthouse, over the bed's head.
+rect(14,3,6,6,"T");rect(15,4,4,4,".");
+rect(15,7,4,1,"S"); // sea at the foot of the picture
+rect(16,5,1,2,"C");set(16,4,"A");set(17,5,"L"); // tower, lamp, beam
+// Clock near midnight (hands drawn live, by depth of night).
+rect(20,3,4,4,"T");rect(21,4,2,2,"C");
+set(20,3,"D");set(23,3,"D");set(20,6,"D");set(23,6,"D"); // round shoulders
+// Hooks by the bed: his satchel, his spare scarf.
+set(30,2,"T");rect(29,3,3,3,"L");rect(29,3,3,1,"C");set(30,4,"A");
+set(34,4,"T");rect(34,5,1,5,"S");set(34,10,"C");
+// Garland along the headboard wall, berries and all.
+rect(14,10,8,1,"S");
+BERRIES.push([15,10],[18,10],[21,10]);
+// The bed: lamp-wood headboard, cream mattress, sea blanket,
+// two pillows — his, and the second one plumped and waiting.
+rect(12,11,2,10,"L");rect(12,11,2,1,"A");
+rect(14,13,4,2,"S");rect(14,13,4,1,"C"); // second pillow, behind
+rect(15,15,4,2,"C"); // his pillow
+rect(12,17,21,2,"C"); // mattress
+rect(19,17,14,3,"S"); // blanket
+rect(19,17,1,3,"C"); // blanket's cream turn-down edge
+set(24,18,"A");set(28,19,"C");set(31,18,"A"); // blanket pattern
+rect(12,19,7,1,"G"); // bed base under the mattress
+rect(13,20,1,1,"L");rect(32,20,1,1,"L"); // legs
+// Nightstand: candle (flame drawn live), mug, the logbook's
+// twin — a book waiting its turn.
+rect(34,15,4,1,"T");rect(34,16,1,5,"T");rect(37,16,1,5,"T");
+rect(34,18,4,1,"T"); // shelf
+rect(35,19,2,1,"S"); // book on the shelf
+set(35,13,"C");set(35,14,"C");rect(34,14,3,1,"T"); // candle and holder
+rect(37,13,1,2,"L");set(37,13,"C"); // mug
+// Window to the harbour, right: frame, night sea, moon.
+rect(40,3,7,11,"T");
+rect(41,4,5,9,".");
+rect(41,10,5,3,"S"); // sea at the foot of the glass
+set(44,4,"C");set(45,4,"C");set(44,5,"C");set(45,6,"C"); // moon
+set(41,5,"A"); // a star, keeping its own watch
+set(42,8,"C");set(42,9,"C");set(41,9,"C"); // sail
+rect(41,10,3,1,"D"); // boat hull, on the sea line
+rect(43,4,1,9,"T");rect(41,8,5,1,"T"); // mullions
+rect(40,2,7,1,"S"); // garland over the window
+BERRIES.push([41,2],[44,2]);
+rect(39,14,9,1,"T"); // sill
+// Stocking under the sill, hung with more hope than evidence.
+set(41,15,"C");rect(41,16,1,2,"L");set(42,17,"L");set(41,17,"L");
+// Slippers on the rug, toes to the tree, where feet look.
+rect(24,23,2,1,"C");set(24,23,"A");rect(27,23,2,1,"C");set(27,23,"A");
+// The keeper, reading on the edge of the bed: 10 wide x 15
+// tall at x 21..30, y 6..20, feet dangling above the rug.
+// "_" is transparent — never a space, so no row can lose a
+// leading or trailing character to an editor and shift him.
+// Ears above the cream beanie, amber eye, star pin, dusk
+// coat, logbook open in his paws. (Satchel on its hook.)
+const KEEPER=[
+"__G___G___",
+"__GCCCCG__",
+"__CCCCCC__",
+"__GGGGGA__",
+"___GGGGG__",
+"___CCCC___",
+"__......G_",
+"__..A...G_",
+"__.....GG_",
+"__..CCCCG_",
+"__..C..CG_",
+"___.....__",
+"___GG_GG__",
+"___G__G___",
+"__CC__CC__"
+];
+// The file checks its own homework: sprite rows exactly ten
+// characters, every character a named colour (or "_"), every
+// scene cell a named colour, and every berry inside the
+// room. Fail loudly, draw nothing shifted.
+KEEPER.forEach(function(row,i){
+  if(row.length!==10)throw new Error("keeper row "+i+" is "+row.length+" wide, not 10");
+  for(let x=0;x<row.length;x++){
+    if(row[x]!=="_"&&!(row[x] in PALETTE))
+      throw new Error("keeper row "+i+" has unnamed colour "+row[x]);
+  }
+});
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!(GRID[y][x] in PALETTE))
+    throw new Error("scene cell "+x+","+y+" has unnamed colour "+GRID[y][x]);
+}
+BERRIES.forEach(function(b,i){
+  if(b[0]<0||b[0]>=W||b[1]<0||b[1]>=H)
+    throw new Error("berry "+i+" at "+b[0]+","+b[1]+" is outside the room");
+});
+const NIGHTS=[
+ {name:"Candlelit",overlay:0,candle:0.30,tree:0.12,hand:[21,4],
+  line:"Candlelit. Logbook open, tree lit, stocking hung; the clock says nearly midnight."},
+ {name:"Dim",overlay:0.22,candle:0.34,tree:0.16,hand:[22,4],
+  line:"Dim. The candle does nearly all the work now; the clock creeps closer to midnight."},
+ {name:"Lights out",overlay:0.45,candle:0,tree:0.20,hand:[22,5],
+  line:"Lights out. Candle blown out, eye closed — and the beam sweeps past, checking on him."}];
+let night=0;
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+const where=document.getElementById("where");
+function glow(x,y,r,alpha){
+  if(alpha<=0)return;
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,"rgba(232,161,58,"+alpha+")");
+  grad.addColorStop(1,"rgba(232,161,58,0)");
+  ctx.fillStyle=grad;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function draw(el){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    ctx.fillStyle=PALETTE[GRID[y][x]];ctx.fillRect(x,y,1,1);
+  }
+  const nt=NIGHTS[night];
+  // Snow falling past the window glass, fixed flakes on
+  // fixed clocks, clipped to the glass.
+  ctx.fillStyle=PALETTE.C;
+  for(let k=0;k<3;k++){
+    const fall=Math.floor(el/650)+k*3;
+    const sx=41+((k*2)%5);
+    const sy=4+(fall%6);
+    ctx.fillRect(sx,sy,1,1);
+  }
+  // Clock hand, creeping toward midnight as the room dims.
+  ctx.fillStyle=PALETTE["."];
+  ctx.fillRect(nt.hand[0],nt.hand[1],1,1);
+  // The keeper, in front of blanket and garland alike.
+  for(let y=0;y<15;y++)for(let x=0;x<10;x++){
+    const ch=KEEPER[y][x];
+    if(ch==="_")continue;
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(21+x,6+y,1,1);
+  }
+  // Candle flame breathing; at lights out, one wisp of
+  // smoke where the flame was, then nothing.
+  if(nt.candle>0){
+    const flick=Math.floor(el/380)%2;
+    ctx.fillStyle=PALETTE[flick?"L":"A"];ctx.fillRect(35,12,1,1);
+  }else if(Math.floor(el/900)%3===0){
+    ctx.fillStyle=PALETTE.G;ctx.fillRect(35,12,1,1);
+  }
+  // The depth of night, laid over the whole room.
+  if(nt.overlay>0){
+    ctx.fillStyle="rgba(16,24,49,"+nt.overlay+")";
+    ctx.fillRect(0,0,W,H);
+  }
+  // What the dark cannot have: tree glow, candle glow,
+  // berries, moon, star — drawn back over the night.
+  glow(6,8,8,nt.tree);
+  glow(35,12,7,nt.candle);
+  BERRIES.forEach(function(b,i){
+    const ch=(Math.floor(el/900)+i)%2?"A":"L";
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(b[0],b[1],1,1);
+  });
+  ctx.fillStyle=PALETTE.C;
+  ctx.fillRect(44,4,1,1);ctx.fillRect(45,4,1,1);
+  ctx.fillRect(44,5,1,1);ctx.fillRect(45,6,1,1); // moon
+  ctx.fillStyle=PALETTE.A;ctx.fillRect(41,5,1,1); // star
+  ctx.fillRect(6,3,1,1); // tree star
+  // The beam, sweeping past the glass on its rounds: lamp
+  // at 18%, one diagonal crossing every nine seconds,
+  // resting offstage between passes.
+  const sweep=(el%9000)/9000;
+  if(sweep<0.4){
+    const bx=39+Math.floor(sweep/0.4*9);
+    ctx.fillStyle="rgba(232,161,58,0.18)";
+    for(let y=4;y<13;y++){
+      const x=bx-Math.floor((y-4)/3);
+      if(x>=41&&x<46)ctx.fillRect(x,y,1,1);
+    }
+  }
+  // Lights out: his eye closes. The logbook can wait.
+  if(night===2){
+    ctx.fillStyle=PALETTE.G;ctx.fillRect(28,9,1,1);
+  }
+}
+// One still frame (el=0) so pause and reduced motion always
+// land on the same composed bedroom: flame held, snow held.
+let currentEl=0;
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  currentEl=elapsed+(now-startedAt);
+  draw(currentEl);
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause bedroom";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    draw(currentEl); // hold the current frame
+    btn.textContent="Play bedroom";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+function togglePlay(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Bedroom paused. Flame held, snow held mid-fall; the dimming still works if you ask.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync(NIGHTS[night].line);
+  }
+}
+btn.addEventListener("click",togglePlay);
+// Dimming: one deliberate press at a time, buttons or keys.
+// Works paused and under reduced motion alike — the movement
+// is the visitor's own. At either end of the night he simply
+// stays: candlelit is as bright as bedtime gets, and lights
+// out is not the dark, not in this tower.
+function move(dir){
+  const next=Math.min(NIGHTS.length-1,Math.max(0,night+dir));
+  if(next!==night){
+    night=next;
+    status.textContent=NIGHTS[night].line;
+  }else{
+    status.textContent=dir>0?
+      "Already lights out. Any darker and it would not be a lighthouse bedroom.":
+      "Already candlelit. Any brighter and he would have to get up and tend something.";
+  }
+  where.textContent="Light: "+NIGHTS[night].name.toLowerCase()+
+    ", "+["first","second","third"][night]+" of three.";
+  if(!playing())draw(currentEl);
+}
+document.getElementById("dimmer").addEventListener("click",function(){move(1);});
+document.getElementById("brighter").addEventListener("click",function(){move(-1);});
+document.addEventListener("keydown",function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="-"||ev.key==="["){
+    ev.preventDefault();move(1);
+  }else if(ev.key==="+"||ev.key==="="||ev.key==="]"){
+    ev.preventDefault();move(-1);
+  }else if(ev.key==="p"||ev.key==="P"){
+    ev.preventDefault();togglePlay();
+  }
+});
+// Reduced motion: open on the still frame, and honour the
+// setting changing mid-visit (legacy addListener fallback).
+if(motion.matches){
+  draw(0);
+  btn.textContent="Play bedroom";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, flame and snow held. Dimming still works; press Play if you want the bedroom to breathe.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;currentEl=0;elapsed=0;
+    sync("Reduced motion: bedroom stopped on a still frame. Dimming still works; press Play if you want it back.");
+  }else if(!userPaused){
+    sync(NIGHTS[night].line);
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addEventListener(onMotionChange);
+</script></body></html>

@@ -1,0 +1,22 @@
+X:1
+T:The Second Chair
+C:Koda
+% Challenge 1, iteration 2, 24 Dec 2026. Notation first, audio later.
+% Tempo: kettle, not clock. Breathe at each bar line you need to;
+% never breathe between "second" and "chair" - the rise and the
+% stepwise fall home are one gesture. Verses near speaking pitch.
+M:4/4
+L:1/4
+Q:1/4=72
+K:G
+% Verse - the threshold (low, unhurried)
+| D E G E | A G E2 | D E G A | B A G2 |
+| D E G E | A G E2 | D E D B, | A,2 D2 |
+% Chorus - the lit window (D up a fourth to G on "second",
+% then B-A-G stepwise home on "chair")
+| D E D G | B A G E | D E G A | B A G2 |
+| D E D G | B A G E | D E D B, | A,2 G,2 |
+% Bridge - the stairs (once only, quieter, a step higher)
+| B d B G | A B A2 | B d B G | A2 G2 |
+% Outro - door left ajar (verse shape, ending open on D)
+| D E G E | A G E2 | D E D B, | A,2 D2 |

@@ -1,0 +1,28 @@
+X:1
+T:The Allotment, Left Fallow
+C:Koda
+% Challenge 1, place #9, 24 Dec 2026. A major, 9/8,
+% dotted quarter = 44: spade time, three slow steps
+% to a row. First A major and first 9/8 in the set.
+% In A major the written C, F and G sound sharp
+% (C#, F#, G#); the key signature carries them, so
+% none are written out. The chorus climbs E A B to
+% a held c# and comes back down the row. Breathe
+% after "resting". Verses near speaking pitch.
+M:9/8
+L:1/8
+Q:3/8=44
+K:A
+% Verse - the gate, in winter (low, unhurried)
+| E2 A B c2 B A2 | G2 F E D2 E3 |
+| E2 A B c2 d B2 | A2 G F E2 A3 |
+% Verse - objects, not explanations
+| F2 A c2 B A G2 | E2 D E F2 E D2 |
+| F2 A d2 c B A2 | B2 G2 E A4 |
+% Chorus - let it rest (climbs, holds, comes back down the row)
+| E A B c3 B2 A | G F E D3 E3 |
+| E A B c3 d2 c | B G E A6 |
+% Bridge - to the keeper who cannot stop (once only, quieter)
+| c3 d e d c B2 | A2 B c2 B A G2 |
+% Outro - latch, spade, gate (verse shape, ending on A: rested)
+| E2 A B c2 B A2 | G F E A6 |

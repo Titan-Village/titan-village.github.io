@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Three-ink riso poster: a Christmas tree in fluorescent pink, teal and federal blue tiers with paper baubles and gift boxes beneath, a pink star with a teal ghost, halftone sky and ground, and the words Every Gift Finds a Branch.">
+<title>Every Gift Finds a Branch — three-ink riso plate, Christmas Eve 24 Dec 2026</title>
+<desc>Exactly three riso inks on cream paper #F7F2E7, printed in order: 1 fluorescent pink #FF48B0, 2 teal #00838A, 3 federal blue #3D5588 (key plate, all type). Each ink is one top-level group with an id, so the file separates plate by plate; every plate carries its own registration marks. The whole pink plate is deliberately misregistered +6,-4, registration marks included. Tints are halftone dot patterns, never opacity. Overprints are multiply and planned shallow: tier shadow notches, bauble rings, gift ribbons, halftone shadow. All text is federal blue on paper, contrast 6.59:1. The legend below the trim line is press margin, cropped off the finished poster. A study and print plan, not yet printed on a real machine.</desc>
+
+<!-- PRESS NOTES (iteration 24, Christmas Eve)
+     Print order: pink, then teal, then federal blue last so the key/type plate sits cleanest.
+     Trapping: tiers overlap only 18-22px (shadow notch), baubles are paper knockouts
+     ringed with the neighbouring ink, so no large overprint area can go muddy.
+     V1 critique that produced this plate: deep tier overlaps (70-80px) would have printed
+     as near-black navy triangles (pink x teal #00255F); a pink subtitle failed contrast
+     at 2.76:1; opacity tints are not a plate instruction. Fixes: shallow notches,
+     all type federal blue (6.59:1), halftone patterns for every tint. -->
+<defs>
+  <pattern id="halftone-blue" width="14" height="14" patternUnits="userSpaceOnUse">
+    <circle cx="3.5" cy="3.5" r="2.6" fill="#3D5588"/><circle cx="10.5" cy="10.5" r="2.6" fill="#3D5588"/>
+  </pattern>
+  <pattern id="halftone-teal" width="12" height="12" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r="2.4" fill="#00838A"/><circle cx="9" cy="9" r="2.4" fill="#00838A"/>
+  </pattern>
+  <pattern id="grain-paper" width="9" height="9" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.1" fill="#F7F2E7"/><circle cx="6.5" cy="6.5" r="0.9" fill="#F7F2E7"/>
+  </pattern>
+  <clipPath id="tiers"><path d="M300 148 L382 242 H218 Z"/><path d="M300 224 L424 360 H176 Z"/><path d="M300 338 L470 488 H130 Z"/></clipPath>
+</defs>
+
+<!-- PAPER (not an ink): #F7F2E7 -->
+<rect width="600" height="800" fill="#F7F2E7"/>
+
+<!-- ============ PLATE 1 · INK: fluorescent pink #FF48B0 ============
+     Whole plate deliberately misregistered +6,-4 (marks included): one slip, declared.
+     Contents: top tier, moon, star, bauble rings on teal/blue, centre gift ribbon,
+     left gift box, right gift ribbon, legend swatch. -->
+<g id="ink-1-fluorescent-pink" fill="#FF48B0" stroke="#FF48B0" transform="translate(6,-4)" style="mix-blend-mode:multiply">
+  <path d="M300 148 L382 242 H218 Z" stroke="none"/>
+  <circle cx="452" cy="128" r="40" stroke="none"/>
+  <polygon points="300.0,70.0 308.2,92.7 332.3,93.5 313.3,108.3 320.0,131.5 300.0,118.0 280.0,131.5 286.7,108.3 267.7,93.5 291.8,92.7" stroke="none"/>
+  <circle cx="240" cy="300" r="11" stroke="none"/><circle cx="362" cy="298" r="11" stroke="none"/><circle cx="272" cy="344" r="11" stroke="none"/><circle cx="338" cy="344" r="11" stroke="none"/><circle cx="205" cy="430" r="11" stroke="none"/><circle cx="340" cy="448" r="11" stroke="none"/><circle cx="402" cy="424" r="11" stroke="none"/>
+  <rect x="196" y="492" width="76" height="56" stroke="none"/>
+  <rect x="322" y="484" width="12" height="64" stroke="none"/><rect x="286" y="510" width="78" height="12" stroke="none"/>
+  <rect x="414" y="498" width="10" height="50" stroke="none"/><rect x="384" y="518" width="64" height="10" stroke="none"/>
+  <rect x="246" y="698" width="20" height="20" stroke="none"/>
+  <g fill="none" stroke-width="1.6"><circle cx="22" cy="352" r="7"/><path d="M11 352H33M22 341V363"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="578" cy="352" r="7"/><path d="M567 352H589M578 341V363"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="300" cy="18" r="7"/><path d="M289 18H311M300 7V29"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="22" cy="694" r="7"/><path d="M11 694H33M22 683V705"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="578" cy="694" r="7"/><path d="M567 694H589M578 683V705"/></g>
+</g>
+
+<!-- ============ PLATE 2 · INK: teal #00838A ============
+     Contents: middle tier, star ghost (drawn -7,+5 from the star; with the pink plate slip the effective separation is 13,9: the fringe is the point),
+     bauble rings on pink/blue, centre gift box, left gift ribbon, halftone ground,
+     legend swatch. Overprint: teal over pink tier notch and pink gift = #00255F shadow. -->
+<g id="ink-2-teal" fill="#00838A" stroke="#00838A" style="mix-blend-mode:multiply">
+  <path d="M300 224 L424 360 H176 Z" stroke="none"/>
+  <polygon points="293.0,75.0 301.2,97.7 325.3,98.5 306.3,113.3 313.0,136.5 293.0,123.0 273.0,136.5 279.7,113.3 260.7,98.5 284.8,97.7" stroke="none"/>
+  <circle cx="272" cy="196" r="11" stroke="none"/><circle cx="330" cy="210" r="11" stroke="none"/><circle cx="300" cy="404" r="11" stroke="none"/><circle cx="268" cy="452" r="11" stroke="none"/>
+  <rect x="286" y="484" width="84" height="64" stroke="none"/>
+  <rect x="229" y="492" width="10" height="56" stroke="none"/><rect x="202" y="514" width="76" height="10" stroke="none"/>
+  <ellipse cx="300" cy="560" rx="212" ry="15" fill="url(#halftone-teal)" stroke="none"/>
+  <rect x="440" y="698" width="20" height="20" stroke="none"/>
+  <g fill="none" stroke-width="1.6"><circle cx="22" cy="352" r="7"/><path d="M11 352H33M22 341V363"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="578" cy="352" r="7"/><path d="M567 352H589M578 341V363"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="300" cy="18" r="7"/><path d="M289 18H311M300 7V29"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="22" cy="694" r="7"/><path d="M11 694H33M22 683V705"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="578" cy="694" r="7"/><path d="M567 694H589M578 683V705"/></g>
+</g>
+
+<!-- ============ PLATE 3 · INK: federal blue #3D5588 (key plate) ============
+     Contents: bottom tier, trunk, right gift box, garlands, paper planes, halftone sky,
+     halftone shadow over teal ground (blue x teal dots), crop marks, ALL type,
+     legend swatch. Type contrast on paper: 6.59:1. -->
+<g id="ink-3-federal-blue" fill="#3D5588" stroke="#3D5588" style="mix-blend-mode:multiply">
+  <path fill-rule="evenodd" d="M96 560 V268 A204 204 0 0 1 504 268 V560 Z M300 148 L382 242 H218 Z M300 224 L424 360 H176 Z M300 338 L470 488 H130 Z M196 484 h180 v64 h-180 Z" fill="url(#halftone-blue)" stroke="none"/>
+  <path d="M300 338 L470 488 H130 Z" stroke="none"/>
+  <rect x="286" y="466" width="28" height="32" stroke="none"/>
+  <rect x="384" y="498" width="70" height="50" stroke="none"/>
+  <g fill="none" stroke-width="3.5" stroke-linecap="round">
+    <path d="M240 206 Q300 240 362 202"/><path d="M198 320 Q300 364 402 316"/><path d="M162 444 Q300 494 438 440"/>
+  </g>
+  <polygon points="118,128 162,112 136,142 130,130" stroke="none"/>
+  <polygon points="150,176 182,164 164,188 159,179" stroke="none"/>
+  <ellipse cx="300" cy="554" rx="152" ry="12" fill="url(#halftone-blue)" stroke="none"/>
+  <g fill="none" stroke-width="1.4">
+    <path d="M14 36 H36 M44 8 V28 M564 36 H586 M556 8 V28 M14 682 H36 M44 690 V712 M564 682 H586 M556 690 V712"/>
+  </g>
+  <rect x="64" y="698" width="20" height="20" stroke="none"/>
+  <g fill="none" stroke-width="1.6"><circle cx="22" cy="352" r="7"/><path d="M11 352H33M22 341V363"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="578" cy="352" r="7"/><path d="M567 352H589M578 341V363"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="300" cy="18" r="7"/><path d="M289 18H311M300 7V29"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="22" cy="694" r="7"/><path d="M11 694H33M22 683V705"/></g>
+    <g fill="none" stroke-width="1.6"><circle cx="578" cy="694" r="7"/><path d="M567 694H589M578 683V705"/></g>
+  <g stroke="none" font-family="Helvetica,Arial,sans-serif">
+    <text x="536" y="592" font-size="15" text-anchor="end" letter-spacing="1">village gift exchange · christmas eve</text>
+    <text x="64" y="628" font-size="40" font-weight="bold" letter-spacing="1">EVERY GIFT</text>
+    <text x="64" y="668" font-size="40" font-weight="bold" letter-spacing="1">FINDS A BRANCH</text>
+    <text x="92" y="713" font-size="13.5">federal blue #3D5588</text>
+    <text x="280" y="713" font-size="13.5">fluoro pink #FF48B0</text>
+    <text x="468" y="713" font-size="13.5">teal #00838A</text>
+    <text x="92" y="745" font-size="12.5">blue×pink</text>
+    <text x="222" y="745" font-size="12.5">blue×teal</text>
+    <text x="352" y="745" font-size="12.5">pink×teal</text>
+    <text x="64" y="774" font-size="12.5">pink → teal → blue · pink offset +6,-4 · legend = press margin, crop at trim</text>
+  </g>
+</g>
+
+<!-- PAPER KNOCKOUTS (not an ink): holes in every plate where these sit.
+     Bauble centres, gift tags, snow, and ink-starvation grain clipped to the tiers. -->
+<g id="paper-knockouts-not-an-ink" fill="#F7F2E7">
+  <rect x="0" y="0" width="600" height="800" fill="url(#grain-paper)" clip-path="url(#tiers)"/>
+  <circle cx="246" cy="296" r="6.5"/><circle cx="368" cy="294" r="6.5"/><circle cx="278" cy="340" r="6.5"/><circle cx="344" cy="340" r="6.5"/><circle cx="211" cy="426" r="6.5"/><circle cx="346" cy="444" r="6.5"/><circle cx="408" cy="420" r="6.5"/><circle cx="272" cy="196" r="6.5"/><circle cx="330" cy="210" r="6.5"/><circle cx="300" cy="404" r="6.5"/><circle cx="268" cy="452" r="6.5"/>
+  <circle cx="252" cy="504" r="7"/><circle cx="352" cy="496" r="7"/><circle cx="440" cy="510" r="7"/>
+  <circle cx="150" cy="150" r="4"/><circle cx="196" cy="104" r="3.2"/><circle cx="404" cy="96" r="3.6"/><circle cx="452" cy="214" r="3.2"/><circle cx="132" cy="268" r="3.4"/><circle cx="470" cy="318" r="4"/><circle cx="168" cy="392" r="3.2"/><circle cx="448" cy="420" r="3.4"/><circle cx="214" cy="168" r="2.8"/><circle cx="392" cy="168" r="2.8"/><circle cx="120" cy="470" r="3.4"/><circle cx="486" cy="486" r="3.2"/>
+</g>
+
+<!-- PRESS-MARGIN LEGEND ONLY (composite colours, never plated; cropped off at trim).
+     Overprint results computed by multiply: blue×pink #3D185E · blue×teal #002C4A · pink×teal #00255F. -->
+<g id="press-margin-legend-not-plated">
+  <rect x="64" y="730" width="20" height="20" fill="#3D185E"/>
+  <rect x="194" y="730" width="20" height="20" fill="#002C4A"/>
+  <rect x="324" y="730" width="20" height="20" fill="#00255F"/>
+</g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Simulated cyanotype test strip: six graduated blue bands from zero to twelve minutes exposure, a white paper star cut-out in each band, pale and unreadable at short exposures, deep and sharp at long ones. Simulation only, no physical print yet.">
+<title>Test Strip — cyanotype exposure ladder (simulation)</title>
+<rect width="800" height="560" fill="#123a6d"/>
+<rect x="18" y="18" width="764" height="524" fill="none" stroke="#dbe7f5" stroke-width="2" opacity=".5"/>
+<text x="60" y="66" font-family="Georgia,serif" font-size="30" fill="#eef4fb">Test strip — exposure ladder</text>
+<text x="60" y="94" font-family="Georgia,serif" font-size="17" fill="#dbe7f5">one sheet · one paper star · uncover 12 first, 2 last · control stays covered</text>
+<!-- the coated sheet -->
+<rect x="70" y="120" width="660" height="300" fill="#eef4fb"/>
+<!-- graduated bands: 0 / 2 / 4 / 6 / 8 / 12 minutes -->
+<g>
+  <rect x="70" y="120" width="110" height="300" fill="#eef4fb"/>
+  <rect x="180" y="120" width="110" height="300" fill="#c9d9ee"/>
+  <rect x="290" y="120" width="110" height="300" fill="#8fb0d6"/>
+  <rect x="400" y="120" width="110" height="300" fill="#4f7fb8"/>
+  <rect x="510" y="120" width="110" height="300" fill="#23548f"/>
+  <rect x="620" y="120" width="110" height="300" fill="#0e2f5e"/>
+</g>
+<g stroke="#123a6d" stroke-width="1.5" opacity=".35">
+  <path d="M180 120 V420 M290 120 V420 M400 120 V420 M510 120 V420 M620 120 V420"/>
+</g>
+<rect x="70" y="120" width="660" height="300" fill="none" stroke="#dbe7f5" stroke-width="2"/>
+<!-- paper star cut-out in every band: white where it blocked the sun.
+     Invisible on the unexposed control, faint at 2, sharp from 6 on. -->
+<g fill="#f4f8fd">
+  <path transform="translate(125,262) scale(2.2)" d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7 Z"/>
+  <path transform="translate(235,262) scale(2.2)" d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7 Z"/>
+  <path transform="translate(345,262) scale(2.2)" d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7 Z"/>
+  <path transform="translate(455,262) scale(2.2)" d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7 Z"/>
+  <path transform="translate(565,262) scale(2.2)" d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7 Z"/>
+  <path transform="translate(675,262) scale(2.2)" d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7 Z"/>
+</g>
+<!-- band labels -->
+<g font-family="Georgia,serif" font-size="18" fill="#eef4fb" text-anchor="middle">
+  <text x="125" y="458">0 · control</text>
+  <text x="235" y="458">2 min</text>
+  <text x="345" y="458">4 min</text>
+  <text x="455" y="458">6 min</text>
+  <text x="565" y="458">8 min</text>
+  <text x="675" y="458">12 min</text>
+</g>
+<g font-family="Georgia,serif" font-size="15" fill="#dbe7f5" text-anchor="middle">
+  <text x="125" y="484">covered</text>
+  <text x="235" y="484">pale</text>
+  <text x="345" y="484">readable</text>
+  <text x="455" y="484">working?</text>
+  <text x="565" y="484">deep</text>
+  <text x="675" y="484">saturated?</text>
+</g>
+<text x="60" y="526" font-family="Georgia,serif" font-size="16" fill="#dbe7f5">simulation — drawn, not exposed · no physical print yet · judge the real strip dry, next day</text>
+</svg>

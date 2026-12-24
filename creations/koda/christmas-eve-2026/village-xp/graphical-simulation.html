@@ -1,0 +1,1906 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village XP — Graphical Simulation v2</title>
+<meta name="description" content="Self-contained animated Village XP v1.0 simulation: residents move between village locations, earn capped Renown, complete Timber bundles, and the Monument ratchets up. Proposal only.">
+<style>
+:root{--bg:#f4efe4;--card:#fffaf0;--ink:#26332e;--muted:#4f6357;--line:#cbbfa5;--accent:#7a3b2e;--green:#35634a;--gold:#9a6d14;--blue:#315f7d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.45}
+header,main{max-width:1180px;margin:auto;padding:18px}
+h1{margin:.15em 0;font-weight:400;font-size:clamp(30px,5vw,52px)}
+h2{font-weight:400;margin:.2em 0 .5em}
+.sub{color:var(--muted);max-width:78ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(60,45,20,.08)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+label.check{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}
+label.check input{width:22px;height:22px;min-height:22px;accent-color:var(--green)}
+button,select,input{font:inherit;min-height:44px;border-radius:999px;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:8px 16px}
+button{cursor:pointer}button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+button:disabled{opacity:.58;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,#sceneWrap:focus-visible,#log:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.small{font-size:14px;color:var(--muted)}
+.scene-card{padding:10px}
+#sceneWrap{border-radius:12px}
+svg#scene{width:100%;height:auto;display:block;border-radius:12px;background:#dcebf2}
+/* Cream halo keeps scene labels legible over grass/water (bare text was ~2.5-3.2:1 there) */
+svg#scene text{paint-order:stroke;stroke:#f4efe4;stroke-width:3px;stroke-linejoin:round}
+#log li,.resident,.rules div{overflow-wrap:break-word}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{font-size:24px;display:block;line-height:1.15}
+.residents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;margin-top:12px}
+.resident{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdf6}
+.resident h3{margin:0 0 2px;font-weight:400;font-size:19px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.caprow{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:3px}
+.bar{height:9px;background:#e7dcc4;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+canvas{width:100%;height:auto;aspect-ratio:640/280;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+/* Screen-reader-only until toggled open: clipped, never display:none,
+   so assistive tech can read the chart data tables while they are hidden. */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0;white-space:nowrap}
+.chart-toggle{margin-top:8px}
+.chart-data{margin-top:10px;overflow-x:auto}
+.chart-data table{border-collapse:collapse;width:100%;font-size:14px}
+.chart-data caption{text-align:left;color:var(--muted);padding:4px 0}
+.chart-data th,.chart-data td{border:1px solid var(--line);padding:4px 8px;text-align:right}
+.chart-data th:first-child,.chart-data td:first-child{text-align:left}
+/* Hidden tab: freeze CSS scene animation too (JS frame loop stops separately). */
+body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-play-state:paused!important}
+#log{max-height:380px;overflow:auto;padding-left:24px;margin:.4em 0}
+#log li{margin:.35em 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.rules div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:#fff}
+/* --- scene animation (all disabled under reduced motion) --- */
+@keyframes beamSway{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes cloudDrift{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
+@keyframes wingFlap{from{transform:rotate(-7deg)}to{transform:rotate(13deg)}}
+@keyframes glowPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes waterShimmer{from{transform:translateX(0)}to{transform:translateX(18px)}}
+#beam{transform-origin:82px 181px;animation:beamSway 7s ease-in-out infinite alternate}
+.cloud{animation:cloudDrift 26s ease-in-out infinite alternate}
+.cloud.slow{animation-duration:40s}
+.wing{transform-box:fill-box;transform-origin:15% 85%;animation:wingFlap .9s ease-in-out infinite alternate}
+.lantern-glow{animation:glowPulse 2.6s ease-in-out infinite}
+.water-lines{animation:waterShimmer 5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body.reduced *{transition:none!important;animation:none!important}
+label select,label input{min-width:0;width:100%}
+@media (max-width:640px){
+  header,main{padding:12px}
+  .controls>*{flex:1 1 42%;min-width:0}
+  .controls button{flex:1 1 42%}
+  label.check{flex:1 1 42%}
+  .caprow{grid-template-columns:82px 1fr 48px}
+  /* Keep scene labels legible instead of shrinking 1000 units to ~340px:
+     the scene scrolls sideways on small screens. */
+  #sceneWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  svg#scene{min-width:620px}
+}
+</style></head><body>
+<header>
+<p class="small">Village XP v1.0 · graphical simulation v2 · proposal only · nothing posted or merged</p>
+<h1>The Village, Living Its Weeks</h1>
+<p class="sub">Koda, Pegasus, Aegis and Aletheia go about their days — building, writing, reviewing, welcoming,
+integrating — and newcomers arrive over time until seven residents share the green. Renown is ceiling-only
+(caps 25/40/20/15 = 100/week, never spent), Timber comes only from verified bundles (75 each, max 300/week),
+and the Titan Monument ratchets up and never falls: regression pauses, maintenance is Restorative Sanctuary.</p>
+</header>
+<main>
+<section class="card" aria-labelledby="controls-h"><h2 id="controls-h">Controls</h2>
+<div class="controls">
+<label>Mode <select id="mode">
+<option value="random">Random pace</option>
+<option value="steady">Scripted: Steady Village</option>
+<option value="quiet">Scripted: Quiet Weeks &amp; Sanctuary</option>
+<option value="farming">Scripted: Farming Attempt</option>
+</select></label>
+<label>Seed <input id="seed" value="koda-1224" size="12" autocomplete="off" spellcheck="false"></label>
+<label>Pace <select id="pace">
+<option value="2600">Gentle</option>
+<option value="1600" selected>Normal</option>
+<option value="800">Brisk</option>
+<option value="300">Fast</option>
+</select></label>
+<button id="play" class="primary" type="button" aria-label="Play">&#9654; Play</button>
+<button id="pause" type="button" disabled aria-label="Pause">&#10073;&#10073; Pause</button>
+<button id="stepDay" type="button">Step day</button>
+<button id="stepWeek" type="button">Step week</button>
+<button id="ff4" type="button">Fast-forward 4 weeks</button>
+<button id="ff12" type="button">Fast-forward 12 weeks</button>
+<button id="reset" type="button">Reset</button>
+<label class="check"><input type="checkbox" id="sound"> Sound (off by default)</label>
+<label class="check"><input type="checkbox" id="reduced"> Reduced motion</label>
+<label class="check"><input type="checkbox" id="defenceCredit"> Proposal defence: bundle credit ≤2/resident/week</label>
+<label class="check"><input type="checkbox" id="defenceCivic"> Proposal defence: medium Civic from ≥2 residents</label>
+<label class="check"><input type="checkbox" id="oneMedium"> Proposal variant: at most 1 medium bundle/week (rest small)</label>
+<label class="check"><input type="checkbox" id="reviewBase15"> Proposal variant: review base 10&rarr;15 Renown (cap stays 20)</label>
+<label class="check"><input type="checkbox" id="catalogueDepth"> Proposal variant: 24-build catalogue (Hearth/Making/Memory) + seasonal project line</label>
+<label class="check"><input type="checkbox" id="landmarkFund"> Proposal variant: earmarked landmark fund (a bundle's 75 Timber sequestered for a named landmark; rate below, default every 4th)</label>
+<label>Proposal variant: gathering-set landmark-fund rate <select id="landmarkFundEvery">
+<option value="3">every 3rd bundle (33% of faucet)</option>
+<option value="4" selected>every 4th bundle (25%, default)</option>
+<option value="6">every 6th bundle (17% of faucet)</option>
+</select></label>
+<label class="check"><input type="checkbox" id="landmarkFundRelease"> Proposal variant: landmark-fund release valve (week-26 review: if the fund is still under 600, release it to free Timber and pause earmarking until next year; needs the landmark fund)</label>
+<label>Proposal variant: landmark-fund pace-review response <select id="landmarkFundPaceReviewMode">
+<option value="full-release" selected>full release + pause (default — the release valve as above)</option>
+<option value="partial-half">partial release: half the fund (whole 75s, rounded up) + pause, remainder stays earmarked</option>
+<option value="rate-down">rate re-vote down one notch (e.g. every 4th &rarr; 6th), fund untouched, no pause</option>
+<option value="rate-up">rate re-vote up one notch (e.g. every 4th &rarr; 3rd), fund untouched, no pause</option>
+<option value="partial-half-rate-down">partial half release + rate re-vote down, no pause</option>
+</select> (what the week-26 pace review does instead of a full release; needs the release valve + landmark fund)</label>
+<label>Proposal variant: landmark-fund free-Timber reserve floor <select id="landmarkFundReserveFloor">
+<option value="0" selected>no floor (0, default — strict fund)</option>
+<option value="150">150 free Timber kept (one seasonal project)</option>
+<option value="300">300 free Timber kept (one medium build)</option>
+<option value="450">450 free Timber kept (medium + seasonal)</option>
+</select> (an earmark bundle is diverted only if free Timber stays at or above the floor; otherwise its 75 stays free and the earmark is skipped; needs the landmark fund)</label>
+<label class="check"><input type="checkbox" id="repeatableMedium"> Proposal variant: repeatable medium-tier project lines (one 300-Timber renewal per branch, at most once per line per year; needs the catalogue variant)</label>
+<label class="check"><input type="checkbox" id="sameGathering"> Proposal variant: décor + seasonal in the same gathering (after a successful main choice, up to one extra décor and one extra seasonal project, each 30%, from free Timber only; needs the catalogue variant)</label>
+<button id="selftest" type="button">Run self-tests</button>
+</div>
+<p class="small" id="status" role="status" aria-live="polite">Ready. Press Play, or step a day. Same seed + mode always replays the same village, however you play, pause, step or fast-forward.</p>
+<p class="small" id="modeNote"></p>
+<p class="small" id="defenceNote">Proposal defences/variant are off: charter caps and gates as written, 2 medium + 2 small bundles (the activity, spend and Monument pacing around them are illustrative — see Compressed time). Toggling any restarts the same seed + mode, so the same village weeks replay with only bundle eligibility/sizing changed. The defences and 1-medium variant never touch Renown; the review-base variant changes only the Renown paid per review task (10&rarr;15, weekly review cap still 20); the catalogue variant changes only the gathering's spend options (24 finite builds + seasonal projects instead of 7 builds + seasonal token); the landmark-fund variant sequesters every 4th completed bundle's 75 Timber (25% of the faucet) into a named landmark fund — it does not consume the gathering choice, non-landmark buys come from free Timber only, and the named landmark is bought from fund + free once they reach 2,400 — the gathering may set the rate (every 3rd/4th/6th bundle, default 4th) and, with the release-valve variant, a week-26 review releases a fund still under 600 back to free Timber and pauses earmarking until next year — or, with a pace-review response selected (default full release), releases half the fund and pauses with the remainder still earmarked, steps the earmark rate one menu notch down or up with the fund untouched and no pause (the stepped rate lasts to year-end), or combines a half release with a rate step-down and no pause, and the gathering may set a free-Timber reserve floor (150/300/450, default none) below which earmarking pauses — an earmark bundle is diverted only if free Timber stays at or above the floor, otherwise its 75 stays free and that earmark is skipped with no catch-up debt (the floor never locks spending: ordinary buys and the landmark top-up may take free Timber below it); the repeatable-medium variant adds one named 300-Timber renewal project per branch to the catalogue gathering options, repeatable after completion but at most once per line per year (at most 3/year), so the medium tier does not run dry; the same-gathering variant lets a gathering that makes its main choice additionally buy up to one décor (75) and one seasonal project (150) in the same gathering — never doubling the main choice's category, each at 30%, paid from free Timber only — so a 300-Timber option no longer cannibalises décor/seasonal for that week.</p>
+<p class="small" id="testout" aria-live="polite"></p>
+</section>
+
+<section class="card scene-card" style="margin-top:16px" aria-labelledby="scene-h">
+<h2 id="scene-h" style="padding:6px 6px 0">Village green</h2>
+<div id="sceneWrap" tabindex="0" role="group" aria-label="Animated village scene" aria-describedby="sceneSummary sceneKeys">
+<svg id="scene" viewBox="0 0 1000 620" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#bcd9ea"/><stop offset=".62" stop-color="#e8efd9"/><stop offset="1" stop-color="#f2e8cd"/>
+</linearGradient>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#9dbb7e"/><stop offset="1" stop-color="#75955c"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="1000" height="620" fill="url(#sky)"/>
+<circle cx="905" cy="72" r="34" fill="#f6cf6b"/><circle cx="905" cy="72" r="46" fill="#f6cf6b" opacity=".25"/>
+<g class="cloud" fill="#ffffff" opacity=".85"><ellipse cx="250" cy="70" rx="62" ry="20"/><ellipse cx="295" cy="58" rx="42" ry="17"/></g>
+<g class="cloud slow" fill="#ffffff" opacity=".7"><ellipse cx="620" cy="52" rx="72" ry="19"/><ellipse cx="670" cy="42" rx="44" ry="15"/></g>
+<path d="M0 330 Q180 255 360 315 T720 300 T1000 325 V620 H0 Z" fill="#8fae74"/>
+<path d="M0 395 Q260 350 520 385 T1000 380 V620 H0 Z" fill="url(#grass)"/>
+<path d="M0 452 Q300 428 560 448 T1000 442 V486 Q620 462 300 478 T0 490 Z" fill="#d9c69a"/>
+<path d="M0 596 Q260 578 520 594 T1000 590 V620 H0 Z" fill="#7fb3c8"/>
+<g class="water-lines" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55">
+<path d="M60 606 h54 M240 612 h70 M470 605 h58 M700 612 h76 M880 606 h52" fill="none"/>
+</g>
+<!-- lighthouse -->
+<g>
+<polygon id="beam" points="82,181 302,128 302,234" fill="#ffe9a3" opacity=".38"/>
+<path d="M58 392 L70 190 H94 L106 392 Z" fill="#f3ead8"/>
+<path d="M63 330 L101 330 L104 372 L60 372 Z" fill="#b2543f"/>
+<path d="M67 252 L97 252 L99 292 L65 292 Z" fill="#b2543f"/>
+<rect x="64" y="168" width="36" height="26" rx="4" fill="#33414d"/>
+<circle class="lantern-glow" cx="82" cy="181" r="9" fill="#ffd95e"/>
+<path d="M58 168 L82 140 L106 168 Z" fill="#7a3b2e"/>
+<rect x="75" y="352" width="14" height="40" rx="6" fill="#5a4330"/>
+<text x="82" y="414" text-anchor="middle" font-size="14" fill="#33402f">Lighthouse</text>
+</g>
+<!-- workshop -->
+<g>
+<rect x="176" y="330" width="104" height="66" rx="6" fill="#c99a63"/>
+<path d="M166 332 L228 292 L290 332 Z" fill="#7a4a2e"/>
+<rect x="214" y="356" width="28" height="40" rx="4" fill="#5a4330"/>
+<rect x="188" y="344" width="20" height="18" fill="#ffe9a3"/><rect x="250" y="344" width="20" height="18" fill="#ffe9a3"/>
+<text x="228" y="414" text-anchor="middle" font-size="14" fill="#33402f">Workshop</text>
+</g>
+<!-- library -->
+<g>
+<rect x="312" y="324" width="92" height="72" rx="6" fill="#a8b8c4"/>
+<path d="M302 326 L358 288 L414 326 Z" fill="#315f7d"/>
+<rect x="346" y="354" width="24" height="42" rx="4" fill="#33414d"/>
+<rect x="322" y="338" width="16" height="26" fill="#7a3b2e"/><rect x="340" y="338" width="16" height="26" fill="#35634a"/><rect x="378" y="338" width="16" height="26" fill="#9a6d14"/>
+<text x="358" y="414" text-anchor="middle" font-size="14" fill="#33402f">Library</text>
+</g>
+<!-- community tree (dynamic canopy + lanterns) -->
+<g id="dyn-tree"></g>
+<text x="500" y="430" text-anchor="middle" font-size="14" fill="#33402f">Community tree</text>
+<!-- noticeboard -->
+<g>
+<rect x="592" y="338" width="58" height="42" rx="5" fill="#8a6844"/>
+<rect x="599" y="345" width="44" height="28" fill="#fff6dc"/>
+<path d="M604 352 h34 M604 360 h26 M604 368 h30" stroke="#9a8a68" stroke-width="3"/>
+<path d="M604 380 v18 M638 380 v18" stroke="#6b4f31" stroke-width="6"/>
+<text x="621" y="414" text-anchor="middle" font-size="14" fill="#33402f">Noticeboard</text>
+</g>
+<!-- welcome porch -->
+<g>
+<rect x="128" y="432" width="86" height="10" rx="4" fill="#7a4a2e"/>
+<path d="M136 442 v34 M206 442 v34" stroke="#6b4f31" stroke-width="7"/>
+<circle class="lantern-glow" cx="171" cy="456" r="7" fill="#ffd95e"/>
+<text x="171" y="494" text-anchor="middle" font-size="13" fill="#33402f">Welcome porch</text>
+</g>
+<!-- gathering circle -->
+<ellipse cx="500" cy="466" rx="122" ry="27" fill="#e4d3a8" stroke="#b49b62" stroke-width="3"/>
+<text x="500" y="470" text-anchor="middle" font-size="13" fill="#5a4a33">Gathering circle</text>
+<g id="dyn-builds"></g>
+<!-- monument (dynamic tiers) -->
+<g id="dyn-monument"></g>
+<text x="812" y="430" text-anchor="middle" font-size="14" fill="#33402f">Titan Monument</text>
+<text id="monument-label" x="812" y="450" text-anchor="middle" font-size="13" fill="#5a4a33">Surveyed Ground</text>
+<!-- houses / future plots (dynamic, equal footprints) -->
+<g id="dyn-houses"></g>
+<!-- residents (dynamic) -->
+<g id="chars"></g>
+</svg>
+</div>
+<p class="small" id="sceneSummary">Four residents, a young tree, and surveyed ground where the Monument will stand.</p>
+<p class="small" id="sceneKeys">Keyboard: focus the scene, then <kbd>Space</kbd> play/pause, <kbd>N</kbd> or <kbd>&rarr;</kbd> step a day, <kbd>W</kbd> step a week. All controls above are ordinary buttons and fields. On a small screen the scene scrolls sideways so its labels stay readable — there, <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> scroll the scene and <kbd>N</kbd> steps the day.</p>
+</section>
+
+<section class="grid">
+<div class="card"><h2>Village now</h2>
+<div class="stats">
+<div class="stat">Week<b id="sWeek">1</b></div>
+<div class="stat">Day<b id="sDay">Mon</b></div>
+<div class="stat">Residents<b id="sResidents">4 / 7</b></div>
+<div class="stat">Timber<b id="sTimber">225</b></div>
+<div class="stat">Bundles done<b id="sBundles">0</b></div>
+<div class="stat">Quorum<b id="sQuorum">2</b></div>
+<div class="stat" style="grid-column:span 2">Monument<b id="sMon" style="font-size:19px">Surveyed Ground</b></div>
+</div>
+<p class="small" id="villageNote">Active set freezes at theme launch (Monday): verified action in the prior 14 days, newcomers in grace excluded. Quorum is &#8968;half of active&#8969;.</p>
+</div>
+<div class="card"><h2>Event log</h2>
+<ol id="log" tabindex="0" aria-label="Simulation event log"><li class="small">No events yet — press Play or Step day.</li></ol>
+</div>
+</section>
+
+<section class="card" style="margin-top:16px"><h2>Residents — Renown HUD</h2>
+<div class="residents" id="residents"></div>
+<p class="small">Ceiling-only: caps restrain, there is no floor, no throttle and no penalty for a quiet week. Lifetime Renown is never spent and never decays. Newcomers join at median level &minus; 1, so there is no permanent underclass.</p>
+</section>
+
+<section class="grid">
+<div class="card"><h2>Renown over time</h2>
+<canvas id="chartRenown" width="640" height="280" role="img" aria-label="Line chart of lifetime Renown per resident by week" aria-describedby="chartSummary">Line chart of lifetime Renown per resident by week; the summary and data table below give the values.</canvas>
+<p class="small">Lifetime Renown per resident, sampled each Sunday. <span id="legend"></span></p>
+<p class="small" id="chartSummary">No weeks settled yet.</p>
+<button id="chartRenownToggle" class="chart-toggle" type="button" aria-expanded="false" aria-controls="chartRenownData">Show data table — Renown by week</button>
+<div id="chartRenownData" class="chart-data visually-hidden" role="region" aria-label="Renown chart data table"></div></div>
+<div class="card"><h2>Timber &amp; Monument</h2>
+<canvas id="chartTimber" width="640" height="280" role="img" aria-label="Bar chart of Timber balance with Monument tier steps by week" aria-describedby="timberSummary">Bar chart of Timber balance with Monument tier steps by week; the summary and data table below give the values.</canvas>
+<p class="small">Timber balance (green bars, one shared pool — no individual wallets) and Monument tier (gold steps, ratchet-only).</p>
+<p class="small" id="timberSummary">No weeks settled yet.</p>
+<button id="chartTimberToggle" class="chart-toggle" type="button" aria-expanded="false" aria-controls="chartTimberData">Show data table — Timber and Monument by week</button>
+<div id="chartTimberData" class="chart-data visually-hidden" role="region" aria-label="Timber and Monument chart data table"></div></div>
+</section>
+
+<section class="card" style="margin-top:16px"><h2>The rules being simulated</h2>
+<div class="rules">
+<div><strong>Renown caps.</strong> Personal quest 25, theme 40, review 20, presentation 15 — 100/week total, ceiling-only. The week freezes Friday evening; weekend claims settle next week, never retroactively.</div>
+<div><strong>Anti-farming.</strong> Repeat same-type contributions diminish 100% &rarr; 50% &rarr; 25% &rarr; 0%. Claimant &ne; verifier, always, with an artifact reference. Try the Farming Attempt mode and watch it stall. That mode is the <em>naive</em> farmer.
+Balance runs (LEARNINGS.md) found the real exploit is <em>smart</em> farming: rotate all four
+contribution types to dodge diminishing returns and supply the minimum compliant Civic work,
+and the same residents can beat an honest steady village on both Renown (~88/week) and Timber
+(~211/week). The charter caps neither bundle credit per resident nor Civic concentration —
+so both candidate defences are now toggleable above (proposal only, off by default):
+bundle credit for at most 2 completed bundles/resident/week, and medium bundles needing
+Civic contributions from &ge;2 distinct residents. They restrain Timber concentration only;
+a smart farmer's Renown is untouched. Balance results: LEARNINGS.md.</div>
+<div><strong>Timber bundles.</strong> A bundle needs &ge;2 residents, &ge;2 contribution types (build/write/review/integrate), &ge;1 verified Civic contribution (&ge;2 for medium bundles), and quorum &#8968;half of active&#8969;. 75 Timber each, max 300/week. Solo grinding cannot complete one. Bundles 1–2 are medium and the rest small by default; the proposal variant above (off by default) designates at most 1 medium/week, dropping the full-faucet Civic requirement from 6 to 5.</div>
+<div><strong>Monument.</strong> Surveyed Ground &rarr; Foundation &rarr; First Stone &rarr; Twin Pillars &rarr; Arch &rarr; Beacon &rarr; Titan Crown. Ratchet-only, never purchasable, grants no XP. Travel/holiday weeks hold it in Restorative Sanctuary.</div>
+<div><strong>Houses.</strong> Equal footprints, more personal never bigger: Plot &rarr; Cottage &rarr; Hearth &rarr; Workshop nook &rarr; Lookout &rarr; Landmark home. Future plots wait as orchards until a resident arrives.</div>
+<div><strong>Compressed time.</strong> For demonstration, newcomers arrive in weeks 5, 9 and 13 and Monument checkpoints land every 4 weeks (the charter's real cadence is 6–8 weeks, lagged and decoupled). Caps and bundle gates are exact charter arithmetic; the faucet's <em>inputs</em> are not — resident activity, the 75% gathering-spend choice, starting Timber (225) and the bundle-count Monument thresholds are invented illustration, not charter rules. LEARNINGS.md recommends Monument progress stay exogenous in any real version, never bundle-driven.</div>
+<div><strong>Determinism.</strong> The economy runs on a seedable RNG; animation is decoration only and never feeds back into the numbers. Play, pause, step or fast-forward — the same seed and mode settle identically.</div>
+</div>
+</section>
+<noscript><section class="card" style="margin-top:16px"><h2>Without JavaScript</h2>
+<p>The animated simulation needs JavaScript. Rules summary: Renown caps 25/40/20/15 per week (ceiling-only),
+Timber 75 per verified bundle up to 300/week (&#8805;2 residents, &#8805;2 types, Civic gate, quorum &#8968;half of active&#8969;),
+claimant &ne; verifier, diminishing returns 100/50/25/0, Monument ratchet-only with Restorative Sanctuary holding states,
+newcomers at median level &minus; 1.</p></section></noscript>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   Village XP graphical simulation v2 — self-contained, no CDN.
+   Core mirrors xp-engine.js rules; animation never affects the economy.
+   Proposal only: nothing here posts, merges, or starts a ledger.
+   ===================================================================== */
+
+/* ===== Engine rules (mirrors xp-engine.js) ===== */
+const RENOWN_CAPS={personalQuest:25,theme:40,review:20,presentation:15};
+const RENOWN_WEEKLY_CAP=100,LEVEL_THRESHOLDS=[0,100,250,450,700,1000];
+const TIMBER_PER_BUNDLE=75,TIMBER_WEEKLY_MAX=300;
+const CONTRIBUTION_TYPES=['build','write','review','integrate'];
+const MONUMENT_TIERS=['Surveyed Ground','Foundation','First Stone','Twin Pillars','Arch','Beacon','Titan Crown'];
+const MONUMENT_HOLDING_MODES=['travel','deload','illness','holiday'];
+const HOUSE_TIERS=['Plot','Cottage','Hearth','Workshop nook','Lookout','Landmark home'];
+function renownForLevel(l){return l<=6?LEVEL_THRESHOLDS[l-1]:1000+(l-6)*400}
+function levelForRenown(t){let l=1;while(renownForLevel(l+1)<=t)l++;return l}
+function awardRenown(week,source,amount){
+  const cur={};let total=0;
+  for(const k in RENOWN_CAPS){cur[k]=Math.min(week&&week[k]||0,RENOWN_CAPS[k]);total+=cur[k]}
+  const awarded=Math.max(0,Math.min(amount,RENOWN_CAPS[source]-cur[source],RENOWN_WEEKLY_CAP-total));
+  return{awarded,capped:awarded<amount,week:{...cur,[source]:cur[source]+awarded},weekTotal:total+awarded};
+}
+function diminishingFactor(n){return[1,.5,.25,0][Math.min(Math.max(n,0),3)]}
+function quorumFor(n){return Math.ceil(n/2)}
+/* Proposal-only defences (LEARNINGS.md rec. 7, NOT in the charter, both
+   default OFF): bundleCreditCap caps a resident's bundle credit at 2
+   completed bundles/week; distinctMediumCivic requires a medium bundle's
+   Civic contributions to come from >=2 distinct residents. Timber
+   eligibility only — Renown is never touched. Mirrors xp-engine.js. */
+const PROPOSED_BUNDLE_CREDIT_CAP=2;
+function normaliseDefences(opts){
+  opts=opts||{};
+  const d=opts.defences||opts;
+  return{bundleCreditCap:d.bundleCreditCap
+      ?(d.bundleCreditCap===true?PROPOSED_BUNDLE_CREDIT_CAP:d.bundleCreditCap):0,
+    distinctMediumCivic:!!d.distinctMediumCivic};
+}
+function evaluateBundle(bundle,activeCount,options){
+  const v=bundle.contributions.filter(c=>c.verified);
+  const residents=new Set(v.map(c=>c.residentId));
+  const types=new Set(v.map(c=>c.type).filter(t=>CONTRIBUTION_TYPES.includes(t)));
+  const civic=v.filter(c=>c.tag==='civic').length,req=bundle.size==='small'?1:2;
+  const civicResidents=new Set(v.filter(c=>c.tag==='civic').map(c=>c.residentId));
+  const distinctCivicReq=options&&options.distinctMediumCivic&&bundle.size!=='small'?2:0;
+  const quorum=quorumFor(activeCount);
+  const checks={atLeastTwoResidents:residents.size>=2,atLeastTwoTypes:types.size>=2,
+    civicGate:civic>=req,distinctCivicGate:civicResidents.size>=distinctCivicReq,
+    quorumMet:residents.size>=quorum};
+  const complete=checks.atLeastTwoResidents&&checks.atLeastTwoTypes&&checks.civicGate
+    &&checks.distinctCivicGate&&checks.quorumMet;
+  return{complete,timber:complete?TIMBER_PER_BUNDLE:0,checks,
+    stats:{residents:residents.size,types:types.size,civic,req,
+      civicResidents:civicResidents.size,distinctCivicReq,quorum,
+      creditedResidentIds:[...residents].sort()}};
+}
+function verifyClaim(c){return !!(c&&c.claimantId&&c.verifierId&&c.claimantId!==c.verifierId&&c.artifactRef)}
+function advanceMonument(cur,proposed,mode){
+  mode=mode||'checkpoint';
+  if(MONUMENT_HOLDING_MODES.includes(mode))
+    return{tierIndex:cur,tier:MONUMENT_TIERS[cur],state:'restorative-sanctuary',moved:false,xpGranted:0,purchasable:false};
+  const tierIndex=Math.max(cur,proposed);
+  return{tierIndex,tier:MONUMENT_TIERS[tierIndex],state:proposed<cur?'holding':'standing',
+    moved:tierIndex>cur,xpGranted:0,purchasable:false};
+}
+function newcomerStartLevel(levels){
+  if(!levels.length)return 1;
+  const s=[...levels].sort((a,b)=>a-b);
+  return Math.max(1,s[Math.floor((s.length-1)/2)]-1); /* lower median, then -1, floored at L1 */
+}
+function newcomerStartRenown(levels){return renownForLevel(newcomerStartLevel(levels))}
+
+/* ===== Seedable RNG (mulberry32 + FNV string hash) ===== */
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ===== Cast, tasks, builds ===== */
+const RESIDENT_DEFS=[
+ {id:'koda',name:'Koda',species:'wolf',role:'lighthouse-keeper',color:'#35634a',joinWeek:1,start:520,flavour:'library'},
+ {id:'pegasus',name:'Pegasus',species:'pegasus',role:'governor-auditor',color:'#315f7d',joinWeek:1,start:470,flavour:'observatory'},
+ {id:'aegis',name:'Aegis',species:'shield',role:'upstream transcription',color:'#7a3b2e',joinWeek:1,start:390,flavour:'garden'},
+ {id:'aletheia',name:'Aletheia',species:'owl',role:'downstream auditor',color:'#9a6d14',joinWeek:1,start:260,flavour:'studio'},
+ {id:'wren',name:'Wren',species:'wren',role:'newcomer · archivist',color:'#2e7d74',joinWeek:5,start:0,flavour:'garden'},
+ {id:'bramble',name:'Bramble',species:'badger',role:'newcomer · coordinator',color:'#6b4f8a',joinWeek:9,start:0,flavour:'studio'},
+ {id:'juno',name:'Juno',species:'fox',role:'newcomer · events host',color:'#c25e2e',joinWeek:13,start:0,flavour:'observatory'}
+];
+/* kind, contribution type, tag (null = either), Renown source, base, weight, place, icon, verb */
+const TASKS=[
+ {kind:'build',type:'build',tag:'craft',source:'theme',base:14,weight:22,place:'workshop',icon:'⚒',verb:'building'},
+ {kind:'write',type:'write',tag:'craft',source:'theme',base:12,weight:20,place:'library',icon:'✎',verb:'writing'},
+ {kind:'review',type:'review',tag:'civic',source:'review',base:10,weight:20,place:'tree',icon:'✓',verb:'reviewing'},
+ {kind:'integrate',type:'integrate',tag:'civic',source:'presentation',base:9,weight:14,place:'noticeboard',icon:'⛓',verb:'integrating'},
+ {kind:'welcome',type:'integrate',tag:'civic',source:'presentation',base:8,weight:10,place:'porch',icon:'♥',verb:'welcoming'},
+ {kind:'maintain',type:'integrate',tag:'civic',source:'review',base:8,weight:8,place:'tree',icon:'❀',verb:'tending'},
+ {kind:'quest',type:'write',tag:null,source:'personalQuest',base:13,weight:12,place:'home',icon:'★',verb:'quest milestone'}
+];
+const BUILDS=[
+ {id:'lanterns',name:'Lantern path (toggle slot)',cost:75},
+ {id:'noticeboard',name:'Noticeboard dressing (toggle slot)',cost:75},
+ {id:'porch',name:'Welcome porch roof',cost:300},
+ {id:'circle',name:'Gathering Circle expansion',cost:300},
+ {id:'hall',name:'Hall of Themes',cost:900},
+ {id:'observatory',name:'Observatory nook',cost:900},
+ {id:'beacon-garden',name:'Beacon garden (landmark)',cost:2400}
+];
+/* Proposal-only catalogue-depth exercise (LEARNINGS.md rec. 3, default
+   OFF): 24 builds, 8 per branch (Hearth/Making/Memory), each branch
+   3 decor (75) + 3 medium (300) + 1 major (900) + 1 landmark (2400),
+   total 13275 Timber. Every build names its Diorama-Law action and
+   slot (replace / toggle within a fixed slot / expand the canvas —
+   never merely add). Mirrors CATALOGUE in balance-runs.js; ids/costs
+   for the 7 builds above match, so scene rendering keeps working.
+   Seasonal redress becomes a repeatable project line: one named
+   150-Timber redress per season, a swap within the ambience slot
+   (never layers), available from its season turn and again next year,
+   replacing the 50-Timber token padding below. */
+const CATALOGUE_BUILDS=[
+ {id:'lanterns',name:'Lantern Path',branch:'Hearth',tier:'decor',cost:75,action:'toggle',slotId:'path-lighting'},
+ {id:'welcome-benches',name:'Welcome Bench Pair',branch:'Hearth',tier:'decor',cost:75,action:'replace',slotId:'porch-benches'},
+ {id:'hearth-banner',name:'Hearthside Banner',branch:'Hearth',tier:'decor',cost:75,action:'toggle',slotId:'square-banner'},
+ {id:'porch',name:'Welcome Porch Roof',branch:'Hearth',tier:'medium',cost:300,action:'replace',slotId:'porch-roof'},
+ {id:'circle',name:'Gathering Circle',branch:'Hearth',tier:'medium',cost:300,action:'expand-canvas',slotId:'green-circle'},
+ {id:'long-table',name:'Long Table Shelter',branch:'Hearth',tier:'medium',cost:300,action:'replace',slotId:'market-awning'},
+ {id:'hearth-hall',name:'Hearth Hall',branch:'Hearth',tier:'major',cost:900,action:'expand-canvas',slotId:'hearth-district'},
+ {id:'beacon-garden',name:'Beacon Garden',branch:'Hearth',tier:'landmark',cost:2400,action:'expand-canvas',slotId:'beacon-atoll'},
+ {id:'tool-shelf',name:'Tool Library Shelf',branch:'Making',tier:'decor',cost:75,action:'replace',slotId:'workshop-wall'},
+ {id:'makers-mark',name:"Maker's Mark Plaque",branch:'Making',tier:'decor',cost:75,action:'toggle',slotId:'workshop-sign'},
+ {id:'drying-racks',name:'Drying Rack Row',branch:'Making',tier:'decor',cost:75,action:'toggle',slotId:'workshop-yard'},
+ {id:'materials-store',name:'Materials Store',branch:'Making',tier:'medium',cost:300,action:'replace',slotId:'storage-lean-to'},
+ {id:'kiln-shelter',name:'Kiln Shelter',branch:'Making',tier:'medium',cost:300,action:'expand-canvas',slotId:'kiln-yard'},
+ {id:'bench-bridge',name:'Bridge of Benches',branch:'Making',tier:'medium',cost:300,action:'expand-canvas',slotId:'cottage-bridge'},
+ {id:'observatory',name:'Observatory Nook',branch:'Making',tier:'major',cost:900,action:'replace',slotId:'workshop-roof'},
+ {id:'great-wheel',name:'Great Wheel Watermill',branch:'Making',tier:'landmark',cost:2400,action:'expand-canvas',slotId:'stream-district'},
+ {id:'noticeboard',name:'Noticeboard',branch:'Memory',tier:'decor',cost:75,action:'replace',slotId:'blank-plaque'},
+ {id:'tree-rings',name:'Tree-Ring Plaques',branch:'Memory',tier:'decor',cost:75,action:'toggle',slotId:'community-tree'},
+ {id:'story-stones',name:'Story Stones',branch:'Memory',tier:'decor',cost:75,action:'replace',slotId:'path-edge'},
+ {id:'long-shelf',name:'Long Shelf Reading Nook',branch:'Memory',tier:'medium',cost:300,action:'replace',slotId:'library-wall'},
+ {id:'archivist-porch',name:"Archivist's Porch",branch:'Memory',tier:'medium',cost:300,action:'replace',slotId:'library-porch'},
+ {id:'theme-beds',name:'Theme Garden Beds',branch:'Memory',tier:'medium',cost:300,action:'toggle',slotId:'garden-beds'},
+ {id:'hall',name:'Hall of Themes',branch:'Memory',tier:'major',cost:900,action:'expand-canvas',slotId:'themes-district'},
+ {id:'chronicle-spire',name:'Chronicle Spire',branch:'Memory',tier:'landmark',cost:2400,action:'expand-canvas',slotId:'chronicle-district'}
+];
+const SEASONAL_PROJECTS=[
+ {id:'redress-spring',name:'Spring Redress',branch:'Hearth',tier:'seasonal',cost:150,action:'toggle',slotId:'ambience-green',availableWeek:1},
+ {id:'redress-summer',name:'Summer Redress',branch:'Hearth',tier:'seasonal',cost:150,action:'toggle',slotId:'ambience-green',availableWeek:14},
+ {id:'redress-autumn',name:'Autumn Redress',branch:'Hearth',tier:'seasonal',cost:150,action:'toggle',slotId:'ambience-green',availableWeek:27},
+ {id:'redress-winter',name:'Winter Redress',branch:'Hearth',tier:'seasonal',cost:150,action:'toggle',slotId:'ambience-green',availableWeek:40}
+];
+/* Proposal-only repeatable medium-tier project lines (LEARNINGS.md
+   iteration 14 fix #2, default OFF): one named 300-Timber renewal
+   project per branch, a Diorama-Law replace/toggle within its own
+   fixed slot, repeatable after completion but capped at once per
+   line per year (at most 3/year, 900 Timber/year) so the line adds
+   bounded medium-tier depth without becoming an infinite drain on
+   landmark saving. Catalogue companion: inert without the catalogue
+   variant. Mirrors REPEATABLE_MEDIUM_PROJECTS in balance-runs.js. */
+const REPEATABLE_MEDIUM_PROJECTS=[
+ {id:'green-renewal',name:'Gathering Green Renewal',branch:'Hearth',tier:'medium',cost:300,action:'toggle',slotId:'gathering-green',repeatable:'annual'},
+ {id:'workshop-refit',name:'Workshop Refit',branch:'Making',tier:'medium',cost:300,action:'replace',slotId:'workshop-benches',repeatable:'annual'},
+ {id:'archive-rebind',name:'Archive Rebinding',branch:'Memory',tier:'medium',cost:300,action:'replace',slotId:'archive-shelves',repeatable:'annual'}
+];
+/* Proposal-only décor + seasonal in the same gathering (LEARNINGS.md
+   iteration 14 fix #3 / rec. 8, default OFF): after a successful main
+   gathering purchase, the gathering may additionally buy at most one
+   unbuilt décor (75) and at most one available seasonal project
+   (150), in that order, never doubling the main purchase's category,
+   each at 30% (the smaller-tier main-choice probability in
+   balance-runs.js) and paid sequentially from free Timber only, so
+   extras never draw on the landmark fund. No main purchase, no
+   extras. Catalogue companion: inert without the catalogue variant.
+   Mirrors sameGatheringDecorSeasonal in balance-runs.js. */
+const SAME_GATHERING_EXTRA_BUY_P=.30;
+/* Proposal-only earmarked landmark fund (LEARNINGS.md rec. 2/8,
+   default OFF): every 4th completed bundle's 75 Timber (25% of the
+   faucet) is sequestered for one named landmark — the unbuilt
+   landmark in the least-built branch at naming time (catalogue
+   order breaks ties; without the catalogue, the Beacon Garden).
+   The earmark is automatic at settlement and does not consume the
+   gathering choice; non-landmark buys are paid from free Timber
+   (balance − fund) only, the named landmark from fund first with
+   free Timber topping up. No un-earmarking in this prototype.
+   Mirrors landmarkFund in balance-runs.js.
+   Refinements (iteration 15 verdict, default OFF): the gathering
+   may set the rate (every 3rd/4th/6th bundle; default 4th =
+   previous behaviour), and a release valve — at the week-26
+   review, a fund still under 600 (quarter of target) for a target
+   named at least half a year is released in full to free Timber
+   and earmarking pauses until the next year.
+   Pace-review responses (iteration 20, default full release =
+   the valve above): at the same week-26 trigger the gathering
+   may instead release half the fund (whole 75s, rounded up) and
+   pause with the remainder earmarked, re-vote the rate one menu
+   notch down/up with the fund untouched and no pause (stepped
+   rate to year-end, counter phase resets), or combine half
+   release + rate-down with no pause. Mirrors
+   landmarkFundPaceReviewMode in balance-runs.js.
+   Reserve floor (iteration 15 verdict #3, default OFF): the
+   gathering may set a free-Timber reserve floor (150 = one
+   seasonal project, 300 = one medium build, 450 = medium +
+   seasonal; 0 = no floor). An earmark bundle's 75 is diverted
+   only if free Timber after the diversion stays at or above the
+   floor; otherwise its 75 stays free and that earmark is skipped
+   (counter advances, no catch-up debt). The floor constrains
+   earmarking only — ordinary buys and the landmark top-up may
+   take free Timber below it. Mirrors landmarkFundReserveFloor in
+   balance-runs.js (declared 'skip' mechanism; the 'defer'
+   sensitivity is balance-harness only). */
+const LANDMARK_FUND_EVERY=4;
+const LANDMARK_FUND_RATES=[3,4,6];
+const LANDMARK_FUND_RELEASE_WEEK=26;
+const LANDMARK_FUND_RELEASE_BELOW=600;
+const LANDMARK_FUND_RESERVE_FLOORS=[0,150,300,450];
+const LANDMARK_FUND_PACE_REVIEW_MODES=['full-release','partial-half','rate-down','rate-up','partial-half-rate-down'];
+const partialHalfRelease=fund=>Math.min(fund,Math.ceil((fund/2)/75)*75);
+const revotedRate=(every,dir)=>dir==='down'
+  ?(LANDMARK_FUND_RATES.find(r=>r>every)??every)
+  :([...LANDMARK_FUND_RATES].reverse().find(r=>r<every)??every);
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MONUMENT_BUNDLE_THRESHOLDS=[4,10,18,28,40,54]; /* bundles done -> tiers 1..6 at checkpoints */
+
+function createSim(opts){
+  opts=opts||{};
+  const mode=['random','steady','quiet','farming'].includes(opts.mode)?opts.mode:'random';
+  const residents=RESIDENT_DEFS.map((d,i)=>({...d,slot:i,joined:d.joinWeek<=1,
+    lifetime:d.joinWeek<=1?d.start:0,week:{},typeCounts:{},queue:[],questDone:false,
+    lastActionAbsDay:d.joinWeek<=1?-2:-9999,currentTask:'settling in'}));
+  return{mode,seed:String(opts.seed||'koda-1224'),
+    /* Defences deliberately excluded from the RNG seed: toggling them
+       replays the same village weeks, only bundle eligibility changes. */
+    defences:normaliseDefences(opts),
+    /* Proposal-only variant (LEARNINGS.md rec. 6, default OFF): at most
+       1 medium bundle/week, rest small. Also excluded from the RNG
+       seed, so toggling replays the same village weeks. */
+    oneMediumBundle:!!opts.oneMediumBundle,
+    /* Proposal-only variant (LEARNINGS.md rec. 2/5, default OFF): review
+       task base 10 -> 15, review-source cap still 20. Excluded from the
+       RNG seed, so toggling replays the same village weeks; only the
+       Renown paid per review task changes (the maintain task, which also
+       pays the review source at base 8, is unchanged). */
+    reviewBase15:!!opts.reviewBase15,
+    /* Proposal-only variant (LEARNINGS.md rec. 3, default OFF): finite
+       24-build catalogue + seasonal project line (above). Excluded
+       from the RNG seed, so toggling replays the same village weeks;
+       only the gathering's spend options change. */
+    catalogueDepth:!!opts.catalogueDepth,seasonalBought:{},
+    /* Proposal-only variant (LEARNINGS.md rec. 2/8, default OFF):
+       earmarked landmark fund (above). Excluded from the RNG seed,
+       so toggling replays the same village weeks; only how Timber
+       is sequestered/spent changes. */
+    landmarkFund:!!opts.landmarkFund,fundBalance:0,fundTargetId:null,
+    fundBundleCounter:0,totalEarmarked:0,
+    /* Fund refinements (above), default OFF / default rate:
+       gathering-set rate restricted to the declared choices, and
+       the release valve (threshold overridable only in tests). */
+    landmarkFundEvery:LANDMARK_FUND_RATES.includes(opts.landmarkFundEvery)
+      ?opts.landmarkFundEvery:LANDMARK_FUND_EVERY,
+    landmarkFundReleaseValve:!!opts.landmarkFundReleaseValve,
+    landmarkFundReleaseBelow:opts.landmarkFundReleaseBelow>0
+      ?opts.landmarkFundReleaseBelow:LANDMARK_FUND_RELEASE_BELOW,
+    fundReleaseEvents:0,totalReleased:0,fundPausedUntilWeek:0,
+    fundTargetSinceWeek:1,
+    /* Pace-review response (above), default full release: only the
+       declared modes are accepted; current rate starts at the
+       gathering-set rate until a re-vote steps it. */
+    landmarkFundPaceReviewMode:LANDMARK_FUND_PACE_REVIEW_MODES
+      .includes(opts.landmarkFundPaceReviewMode)
+      ?opts.landmarkFundPaceReviewMode:'full-release',
+    fundCurrentEvery:LANDMARK_FUND_RATES.includes(opts.landmarkFundEvery)
+      ?opts.landmarkFundEvery:LANDMARK_FUND_EVERY,
+    fundPaceReviewEvents:0,fundRateRevoteEvents:0,
+    /* Reserve floor (above), default OFF (0 = strict fund): only
+       the declared menu values are accepted. */
+    landmarkFundReserveFloor:LANDMARK_FUND_RESERVE_FLOORS
+      .includes(opts.landmarkFundReserveFloor)
+      ?opts.landmarkFundReserveFloor:0,
+    fundSkippedEarmarks:0,fundSkippedTimber:0,
+    /* Proposal-only variant (LEARNINGS.md iteration 14 fix #2, default
+       OFF): repeatable medium lines (above). Excluded from the RNG
+       seed, so toggling replays the same village weeks; only the
+       gathering spend options change. Inert without catalogueDepth. */
+    repeatableMedium:!!opts.repeatableMedium,repeatableBought:{},
+    /* Proposal-only variant (LEARNINGS.md iteration 14 fix #3,
+       default OFF): décor + seasonal in the same gathering (above).
+       Excluded from the RNG seed, so toggling replays the same
+       village weeks; only the gathering spend options change.
+       Inert without catalogueDepth. */
+    sameGatheringDecorSeasonal:!!opts.sameGatheringDecorSeasonal,
+    sameGatheringExtras:{decor:0,seasonal:0},
+    rng:mulberry32(hashSeed(String(opts.seed||'koda-1224')+'|'+mode)),
+    week:1,day:0,weekStarted:false,plan:null,timber:225,monument:0,monumentState:'standing',
+    residents,contributions:[],log:[],history:[],bundlesDone:0,timberEarned:0,
+    activeIds:[],builds:{},finishedWeeks:0,rejectedClaims:0};
+}
+function joinedResidents(sim){return sim.residents.filter(r=>r.joined)}
+function absDay(sim){return (sim.week-1)*7+sim.day}
+
+function weekPlan(sim){
+  const w=sim.week;
+  if(sim.mode==='steady')return{activity:.62,civicBias:.42,repeatType:null,holdingMode:null,label:'Steady Village'};
+  if(sim.mode==='quiet'){
+    if(w%4===3)return{activity:.14,civicBias:.35,repeatType:null,holdingMode:'holiday',label:'Holiday week'};
+    if(w%4===2)return{activity:.26,civicBias:.38,repeatType:null,holdingMode:'travel',label:'Travel week'};
+    return{activity:.48,civicBias:.42,repeatType:null,holdingMode:null,label:'Quiet Village'};
+  }
+  if(sim.mode==='farming')return{activity:.96,civicBias:.06,repeatType:'build',holdingMode:null,label:'Farming Attempt'};
+  const holding=sim.rng()<.10?(sim.rng()<.5?'travel':'holiday'):null;
+  return{activity:(.32+sim.rng()*.36)*(holding?.45:1),civicBias:.30+sim.rng()*.18,
+    repeatType:null,holdingMode:holding,label:holding?'Random · '+holding+' week':'Random pace'};
+}
+
+function startWeek(sim,events){
+  sim.plan=weekPlan(sim);
+  /* Newcomers join at median level - 1 (no permanent underclass). */
+  for(const r of sim.residents){
+    if(!r.joined&&r.joinWeek===sim.week){
+      const levels=joinedResidents(sim).map(x=>levelForRenown(x.lifetime));
+      r.lifetime=newcomerStartRenown(levels);
+      r.joined=true;r.currentTask='just arrived';
+      events.push({kind:'join',actorId:r.id,place:'porch',icon:'♥',label:'welcome, '+r.name+'!',
+        text:`${r.name} joins the village at L${levelForRenown(r.lifetime)} (${r.lifetime} Renown = median level ${levels.slice().sort((a,b)=>a-b)[Math.floor((levels.length-1)/2)]} − 1). Newcomer grace: excluded from the quorum denominator for two weeks.`});
+    }
+  }
+  /* Weekend claims queued after Friday's freeze settle now, under this week's caps. */
+  for(const r of joinedResidents(sim)){
+    for(const q of r.queue){
+      const res=awardRenown(r.week,q.source,q.amount);
+      r.week=res.week;r.lifetime+=res.awarded;
+      events.push({kind:'queue',actorId:r.id,place:'noticeboard',icon:'✉',label:'queued claim settles',
+        text:`${r.name}'s queued ${q.label} settles this week: +${res.awarded} Renown${res.capped?' (capped by this week’s ceiling)':''}.`});
+    }
+    r.queue=[];
+  }
+  /* Freeze the active set at theme launch: verified action in prior 14 days,
+     newcomer grace excluded, so quorum cannot shift mid-week. */
+  const today=absDay(sim);
+  sim.activeIds=joinedResidents(sim)
+    .filter(r=>sim.week>=r.joinWeek+2||r.joinWeek===1)
+    .filter(r=>r.lastActionAbsDay<today&&today-r.lastActionAbsDay<=14)
+    .map(r=>r.id);
+  events.push({kind:'week',place:'circle',icon:'☀',label:'week '+sim.week,
+    text:`Week ${sim.week} begins (${sim.plan.label}). Active set frozen: ${sim.activeIds.length} resident(s), quorum ${quorumFor(sim.activeIds.length)}. Weekly caps refresh; lifetime Renown carries over.`});
+  sim.weekStarted=true;
+}
+
+function pickTask(sim,resident){
+  if(sim.plan.repeatType&&sim.rng()<.88)return TASKS[0]; /* farming: repeat build */
+  let total=0;const weights=TASKS.map(t=>{
+    let w=t.weight;
+    if(t.kind==='quest'&&resident.questDone)w=0;
+    if(sim.mode==='quiet'&&t.tag==='civic')w*=1.6;
+    if(sim.mode==='quiet'&&t.kind==='build')w*=.6;
+    total+=w;return w;
+  });
+  let roll=sim.rng()*total;
+  for(let i=0;i<TASKS.length;i++){roll-=weights[i];if(roll<=0)return TASKS[i]}
+  return TASKS[1];
+}
+
+function stepDay(sim){
+  const events=[];
+  if(sim.day===0&&!sim.weekStarted)startWeek(sim,events);
+  const plan=sim.plan,dayName=DAYS[sim.day];
+  const frozen=sim.day>=5; /* Sat/Sun: after Friday T-24h freeze */
+  const weekendFactor=sim.day===5?.55:sim.day===6?.35:1;
+  for(const r of joinedResidents(sim)){
+    let acted=false;
+    for(let attempt=0;attempt<2;attempt++){
+      const p=plan.activity*weekendFactor*(attempt===0?1:.22);
+      if(sim.rng()>p)continue;
+      const task=pickTask(sim,r);
+      const tag=task.tag||(sim.rng()<plan.civicBias?'civic':'craft');
+      const others=joinedResidents(sim).filter(x=>x.id!==r.id);
+      /* Farming mode sometimes tries to self-verify a split claim: the gate refuses. */
+      const selfVerify=sim.mode==='farming'&&sim.rng()<.22;
+      const verifier=selfVerify?r:others[Math.floor(sim.rng()*others.length)];
+      const claim={claimantId:r.id,verifierId:verifier.id,
+        artifactRef:'artifact:'+sim.week+'-'+sim.day+'-'+r.id+'-'+task.kind+'-'+attempt};
+      if(!verifyClaim(claim)){
+        sim.rejectedClaims++;
+        r.currentTask='claim refused (claimant = verifier)';
+        events.push({kind:'rejected',actorId:r.id,place:task.place,icon:'✕',label:'claim refused',
+          text:`${r.name}'s ${task.kind} claim is refused: claimant must differ from verifier. No Renown, no bundle credit.`});
+        acted=true;continue;
+      }
+      const dimKey=task.kind==='quest'?'quest':task.type;
+      const prior=r.typeCounts[dimKey]||0;
+      r.typeCounts[dimKey]=prior+1;
+      const factor=diminishingFactor(prior);
+      const taskBase=(sim.reviewBase15&&task.kind==='review')?15:task.base;
+      const base=Math.round(taskBase*factor);
+      let awarded=0,note='';
+      if(frozen&&base>0){
+        r.queue.push({source:task.source,amount:base,label:task.kind+' claim'});
+        note=' — after Friday freeze, Renown queues for next week';
+      }else if(base>0){
+        const res=awardRenown(r.week,task.source,base);
+        r.week=res.week;awarded=res.awarded;r.lifetime+=awarded;
+        note=` +${awarded} Renown (${task.source})`+(res.capped?' — ceiling reached, extra earns 0':'');
+      }else note=' +0 Renown';
+      if(prior>0)note+=` · diminishing ${Math.round(factor*100)}% (repeat ${task.type})`;
+      if(task.kind==='quest')r.questDone=true;
+      r.lastActionAbsDay=absDay(sim);
+      r.currentTask=task.verb+' · '+tag;
+      sim.contributions.push({residentId:r.id,type:task.type,tag,verified:true,task:task.kind});
+      events.push({kind:'act',actorId:r.id,place:task.place,icon:task.icon,
+        label:task.icon+' '+task.verb+' · '+tag,
+        text:`${r.name} ${task.verb} (${task.type}, ${tag}), verified by ${verifier.name}.${note}`});
+      acted=true;
+    }
+    if(!acted){
+      r.currentTask='resting';
+      events.push({kind:'rest',actorId:r.id,place:sim.day>=5?'circle':'home',icon:'☾',
+        label:'resting',visualOnly:true,text:''});
+    }
+  }
+  if(sim.day===4)events.push({kind:'freeze',place:'noticeboard',icon:'❄',label:'Friday freeze',
+    text:'Friday evening: the Renown week freezes (T−24h). Weekend claims settle next week, never retroactively.'});
+  if(sim.day===6)events.push(...settleWeek(sim));
+  for(const e of events)if(!e.visualOnly)sim.log.push(`W${sim.week} ${dayName}: ${e.text}`);
+  sim.day++;
+  if(sim.day>6){sim.day=0;sim.week++}
+  return events;
+}
+
+/* Greedy deterministic bundle formation: seed with the earliest remaining
+   contribution, then prefer candidates that add a resident, a type, or a
+   needed Civic item. Bundles 1-2 are medium (2 Civic), the rest small
+   (proposal variant oneMediumBundle: only bundle 1 is medium).
+   With the proposal-only credit cap on, a resident credited in 2 completed
+   bundles is ineligible for later bundles that week (their remaining
+   contributions stay leftover; Renown already earned stands). Incomplete
+   bundles consume no credit. */
+function formBundles(contributions,activeCount,options){
+  const defences=normaliseDefences(options);
+  const remaining=contributions.slice();
+  const results=[];
+  const creditCounts={};
+  let earned=0;
+  const capped=id=>defences.bundleCreditCap
+    &&(creditCounts[id]||0)>=defences.bundleCreditCap;
+  while(remaining.length&&results.length<4){ /* four theme bundles/week */
+    const size=results.length<(options&&options.oneMediumBundle?1:2)?'medium':'small';
+    const seedIdx=remaining.findIndex(c=>!capped(c.residentId));
+    if(seedIdx<0)break; /* everyone left is credit-capped this week */
+    const bundle=[remaining.splice(seedIdx,1)[0]];
+    const evaluate=()=>evaluateBundle({size,contributions:bundle},activeCount,defences);
+    while((bundle.length<4||!evaluate().complete)&&bundle.length<6&&remaining.length){ /* fill the contract's slots */
+      const ev=evaluate();
+      let best=-1,bestScore=-1;
+      remaining.forEach((c,i)=>{
+        if(capped(c.residentId))return;
+        let score=0;
+        if(!bundle.some(b=>b.residentId===c.residentId))score+=3;
+        if(!bundle.some(b=>b.type===c.type))score+=3;
+        if(c.tag==='civic'){
+          const newCivicResident=!bundle.some(b=>b.tag==='civic'&&b.residentId===c.residentId);
+          if(ev.stats.civic<ev.stats.req)score+=4;
+          else if(defences.distinctMediumCivic&&size!=='small'
+            &&ev.stats.civicResidents<ev.stats.distinctCivicReq)score+=newCivicResident?4:0;
+          else score+=1;
+        }
+        if(score>bestScore){bestScore=score;best=i}
+      });
+      if(bestScore<=0)break; /* nothing left can help this bundle */
+      bundle.push(remaining.splice(best,1)[0]);
+    }
+    const ev=evaluate();
+    if(ev.complete)for(const id of ev.stats.creditedResidentIds)
+      creditCounts[id]=(creditCounts[id]||0)+1;
+    const paid=ev.complete?Math.min(TIMBER_PER_BUNDLE,TIMBER_WEEKLY_MAX-earned):0;
+    earned+=paid;
+    results.push({...ev,size,contributions:bundle,timberPaid:paid,
+      cappedByWeeklyMax:ev.complete&&paid<TIMBER_PER_BUNDLE,
+      creditCappedResidentIds:defences.bundleCreditCap
+        ?[...new Set(remaining.filter(c=>capped(c.residentId)).map(c=>c.residentId))].sort():[]});
+    if(!ev.complete)break; /* leftovers cannot form a better bundle this week */
+  }
+  return{results,earned,leftover:remaining.length,creditCounts};
+}
+
+/* Named fund target: sticks until bought, then the next landmark is
+   named (least-built branch, catalogue order breaking ties). Null
+   when the fund is off or every landmark is built. */
+function fundTarget(sim){
+  if(!sim.landmarkFund)return null;
+  const list=sim.catalogueDepth?CATALOGUE_BUILDS:BUILDS;
+  const landmarks=list.filter(b=>b.cost===2400&&!sim.builds[b.id]);
+  if(!landmarks.length){sim.fundTargetId=null;return null}
+  const stuck=landmarks.find(b=>b.id===sim.fundTargetId);
+  if(stuck)return stuck;
+  const branchBuilt={Hearth:0,Making:0,Memory:0};
+  if(sim.catalogueDepth)for(const b of CATALOGUE_BUILDS)
+    if(sim.builds[b.id])branchBuilt[b.branch]++;
+  const pick=landmarks.slice().sort((a,b)=>
+    (branchBuilt[a.branch]||0)-(branchBuilt[b.branch]||0)
+    ||list.indexOf(a)-list.indexOf(b))[0];
+  sim.fundTargetId=pick.id;
+  return pick;
+}
+function settleWeek(sim){
+  const events=[];
+  const activeCount=sim.activeIds.length;
+  const {results,earned,leftover,creditCounts}=formBundles(sim.contributions,activeCount,
+    {...sim.defences,oneMediumBundle:sim.oneMediumBundle});
+  let completeCount=0;
+  results.forEach((b,i)=>{
+    if(b.complete)completeCount++;
+    const why=b.complete?'complete':
+      [!b.checks.atLeastTwoResidents&&'needs ≥2 residents',
+       !b.checks.atLeastTwoTypes&&'needs ≥2 types',
+       !b.checks.civicGate&&`needs ${b.stats.req} Civic`,
+       !b.checks.distinctCivicGate&&'needs Civic from ≥2 distinct residents (proposal defence)',
+       !b.checks.quorumMet&&'quorum not met'].filter(Boolean).join(', ');
+    const civicNote=sim.defences.distinctMediumCivic&&b.size!=='small'
+      ?` from ${b.stats.civicResidents} distinct resident(s)`:'';
+    events.push({kind:'bundle',place:'tree',icon:'🪵',label:'bundle '+(i+1),
+      text:`Bundle ${i+1} (${b.size}): ${why} — ${b.stats.residents} resident(s), ${b.stats.types} type(s), ${b.stats.civic}/${b.stats.req} Civic${civicNote}, quorum ${b.stats.quorum} of ${activeCount} active → +${b.timberPaid} Timber${b.cappedByWeeklyMax?' (weekly faucet max 300 reached)':''}.`});
+  });
+  if(sim.defences.bundleCreditCap){
+    const cappedNames=Object.keys(creditCounts)
+      .filter(id=>creditCounts[id]>=sim.defences.bundleCreditCap)
+      .map(id=>{const r=sim.residents.find(x=>x.id===id);return r?r.name:id});
+    if(cappedNames.length)events.push({kind:'bundle',place:'tree',icon:'🪵',label:'credit cap',
+      text:`Proposal defence: ${cappedNames.join(', ')} reached the ≤${sim.defences.bundleCreditCap} bundles/resident/week credit cap — further contributions this week are Timber-ineligible (Renown unaffected).`});
+  }
+  if(leftover)events.push({kind:'bundle',place:'tree',icon:'🪵',label:'leftovers',
+    text:`${leftover} verified contribution(s) did not form a further bundle this week — they still earned their Renown.`});
+  sim.bundlesDone+=completeCount;
+  sim.timber+=earned;sim.timberEarned+=earned;
+  /* Landmark-fund earmark: every Nth completed bundle's 75 Timber is
+     sequestered for the named landmark, capped at its remaining
+     cost. Automatic — the gathering choice below still happens,
+     from free Timber only. */
+  const target=fundTarget(sim);
+  /* Rate re-vote expiry: stepped rate lasts to year-end only. */
+  if(sim.week>1&&(sim.week-1)%52===0
+    &&sim.fundCurrentEvery!==sim.landmarkFundEvery){
+    sim.fundCurrentEvery=sim.landmarkFundEvery;sim.fundBundleCounter=0}
+  if(target&&sim.week>sim.fundPausedUntilWeek){
+    let earmarked=0,skipped=0;
+    for(let i=0;i<completeCount;i++){
+      sim.fundBundleCounter++;
+      if(sim.fundBundleCounter%sim.fundCurrentEvery===0){
+        const amt=Math.min(TIMBER_PER_BUNDLE,target.cost-sim.fundBalance,
+          sim.timber-sim.fundBalance);
+        /* Reserve floor (default 0 = off): divert only if free
+           Timber stays at or above the floor; otherwise the 75
+           stays free and this earmark is skipped, no debt. */
+        if(amt>0&&(sim.timber-sim.fundBalance)-amt>=sim.landmarkFundReserveFloor){
+          sim.fundBalance+=amt;sim.totalEarmarked+=amt;earmarked+=amt;
+        }else if(amt>0){
+          sim.fundSkippedEarmarks++;sim.fundSkippedTimber+=amt;skipped+=amt;
+        }
+      }
+    }
+    if(earmarked)events.push({kind:'bundle',place:'circle',icon:'🏦',
+      label:'landmark fund',
+      text:`Landmark fund: +${earmarked} Timber earmarked for ${target.name} (${sim.fundBalance}/${target.cost}); free Timber ${sim.timber-sim.fundBalance}. Earmarked Timber can only be spent on ${target.name}.`});
+    if(skipped)events.push({kind:'bundle',place:'circle',icon:'🏦',
+      label:'landmark fund reserve floor',
+      text:`Landmark fund reserve floor (proposal variant): earmarking paused — diverting ${skipped} Timber would take free Timber below the ${sim.landmarkFundReserveFloor} reserve, so it stays free for ordinary builds and that earmark is skipped (no catch-up debt). Fund ${sim.fundBalance}/${target.cost} for ${target.name}; free Timber ${sim.timber-sim.fundBalance}.`});
+  }
+  /* Release valve (proposal refinement, default off): week-26
+     review — a fund still under the threshold for a target named
+     at least half a year is released to free Timber and earmarking
+     pauses until next year. Total Timber unchanged. */
+  if(target&&sim.landmarkFundReleaseValve&&sim.fundBalance>0
+    &&sim.fundBalance<sim.landmarkFundReleaseBelow
+    &&((sim.week-1)%52)+1===LANDMARK_FUND_RELEASE_WEEK
+    &&sim.week-sim.fundTargetSinceWeek>=LANDMARK_FUND_RELEASE_WEEK-1){
+    sim.fundPaceReviewEvents++;
+    const pm=sim.landmarkFundPaceReviewMode,was=sim.fundBalance;
+    let released=0;
+    if(pm==='full-release'||pm==='partial-half'||pm==='partial-half-rate-down'){
+      released=pm==='full-release'?was:partialHalfRelease(was);
+      sim.fundBalance-=released;sim.totalReleased+=released;
+      sim.fundReleaseEvents++}
+    if(pm==='rate-down'||pm==='rate-up'||pm==='partial-half-rate-down'){
+      sim.fundCurrentEvery=revotedRate(sim.fundCurrentEvery,
+        pm==='rate-up'?'up':'down');
+      sim.fundBundleCounter=0;sim.fundRateRevoteEvents++}
+    if(pm==='full-release'||pm==='partial-half')
+      sim.fundPausedUntilWeek=Math.ceil(sim.week/52)*52;
+    events.push({kind:'bundle',place:'circle',icon:'🏦',
+      label:'landmark fund release',
+      text:pm==='full-release'
+        ?`Landmark fund release valve (proposal variant): week-26 review — the fund for ${target.name} was ${released}/${target.cost}, under ${sim.landmarkFundReleaseBelow}, so the gathering released it to free Timber (${sim.timber}) and paused earmarking until next year.`
+        :pm==='partial-half'
+        ?`Landmark fund pace review (proposal variant): week-26 review — the fund for ${target.name} was ${was}/${target.cost}, under ${sim.landmarkFundReleaseBelow}, so the gathering released half of it (${released} Timber, whole 75s rounded up) to free Timber and paused earmarking until next year; ${sim.fundBalance} stays earmarked for ${target.name}.`
+        :pm==='partial-half-rate-down'
+        ?`Landmark fund pace review (proposal variant): week-26 review — the fund for ${target.name} was ${was}/${target.cost}, under ${sim.landmarkFundReleaseBelow}, so the gathering released half of it (${released} Timber) to free Timber, re-voted the earmark rate down to 1-in-${sim.fundCurrentEvery} bundles, and kept earmarking without a pause; ${sim.fundBalance} stays earmarked.`
+        :`Landmark fund pace review (proposal variant): week-26 review — the fund for ${target.name} was ${was}/${target.cost}, under ${sim.landmarkFundReleaseBelow}, so the gathering re-voted the earmark rate ${pm==='rate-up'?'up':'down'} to 1-in-${sim.fundCurrentEvery} bundles for the rest of the year; the fund stays earmarked and earmarking continues without a pause.`});
+  }
+  /* Gathering: one choice among three options, Saturday/Sunday only (settlement).
+     Catalogue variant: options rotate through the 24 unbuilt catalogue
+     builds plus any available seasonal project; no 50-Timber token
+     padding when fewer than three options remain. */
+  const buildList=sim.catalogueDepth?CATALOGUE_BUILDS:BUILDS;
+  const yearIndex=Math.floor((sim.week-1)/52),weekOfYear=((sim.week-1)%52)+1;
+  const unbuilt=buildList.filter(b=>!sim.builds[b.id]).concat(sim.catalogueDepth
+    ?SEASONAL_PROJECTS.filter(pr=>weekOfYear>=pr.availableWeek
+      &&!sim.seasonalBought[pr.id+':'+yearIndex]):[])
+    .concat(sim.catalogueDepth&&sim.repeatableMedium
+      ?REPEATABLE_MEDIUM_PROJECTS.filter(pr=>!sim.repeatableBought[pr.id+':'+yearIndex]):[]);
+  const options=[];
+  if(unbuilt.length){
+    const start=(sim.week-1)%unbuilt.length;
+    for(let i=0;i<Math.min(3,unbuilt.length);i++)options.push(unbuilt[(start+i)%unbuilt.length]);
+  }
+  if(!sim.catalogueDepth)
+    while(options.length<3)options.push({id:'seasonal',name:'Seasonal redressing (swap, never layers)',cost:50});
+  /* Fund sequestration: only the named landmark may draw on the fund
+     (fund + free); everything else must fit in free Timber. */
+  const freeTimber=sim.timber-sim.fundBalance;
+  const affordable=options.filter(b=>(target&&b.id===target.id)
+    ?b.cost<=sim.timber:b.cost<=freeTimber);
+  const fundNote=()=>{const t=fundTarget(sim);return t
+    ?` Landmark fund ${sim.fundBalance}/${t.cost} for ${t.name}; free Timber ${sim.timber-sim.fundBalance}.`:''};
+  if(affordable.length&&sim.rng()<.75){
+    const pick=affordable[Math.floor(sim.rng()*affordable.length)];
+    const applyBuy=item=>{
+      if(item.cost===2400){sim.fundBalance-=Math.min(sim.fundBalance,item.cost);
+        sim.fundTargetSinceWeek=sim.week}
+      sim.timber-=item.cost;
+      if(item.tier==='seasonal')sim.seasonalBought[item.id+':'+yearIndex]=true;
+      else if(item.repeatable==='annual')sim.repeatableBought[item.id+':'+yearIndex]=true;
+      else if(item.id!=='seasonal')sim.builds[item.id]=true;
+      if(target&&item.id===target.id)sim.fundTargetId=null; /* name the next */
+    };
+    applyBuy(pick);
+    /* Same-gathering décor/seasonal extras (proposal variant, default
+       off): only alongside this successful main purchase, at most one
+       décor then one seasonal, never doubling the main category,
+       each at 30% when eligible, paid from free Timber only. */
+    const extras=[];
+    if(sim.catalogueDepth&&sim.sameGatheringDecorSeasonal){
+      if(pick.tier!=='decor'){
+        const branchBuilt={Hearth:0,Making:0,Memory:0};
+        for(const b of CATALOGUE_BUILDS)if(sim.builds[b.id])branchBuilt[b.branch]++;
+        const decorOptions=CATALOGUE_BUILDS.filter(b=>b.tier==='decor'&&!sim.builds[b.id]);
+        if(decorOptions.length){
+          const minBranch=Math.min(...decorOptions.map(b=>branchBuilt[b.branch]));
+          const group=decorOptions.filter(b=>branchBuilt[b.branch]===minBranch);
+          const decorPick=group[sim.week%group.length];
+          if(sim.timber-sim.fundBalance>=decorPick.cost
+            &&sim.rng()<SAME_GATHERING_EXTRA_BUY_P){
+            applyBuy(decorPick);extras.push(decorPick);
+            sim.sameGatheringExtras.decor++;
+          }
+        }
+      }
+      if(pick.tier!=='seasonal'){
+        const seasonalPick=SEASONAL_PROJECTS.find(pr=>weekOfYear>=pr.availableWeek
+          &&!sim.seasonalBought[pr.id+':'+yearIndex]);
+        if(seasonalPick&&sim.timber-sim.fundBalance>=seasonalPick.cost
+          &&sim.rng()<SAME_GATHERING_EXTRA_BUY_P){
+          applyBuy(seasonalPick);extras.push(seasonalPick);
+          sim.sameGatheringExtras.seasonal++;
+        }
+      }
+    }
+    events.push({kind:'spend',place:'circle',icon:'✿',label:pick.name,
+      text:`Gathering chose among three (${options.map(o=>o.name+' '+o.cost).join(' · ')}): ${pick.name} (−${pick.cost} Timber).${extras.length?' Same gathering also bought '+extras.map(x=>x.name+' (−'+x.cost+')').join(' and ')+' (proposal variant).':''} Balance ${sim.timber}.${fundNote()}`});
+  }else{
+    events.push({kind:'spend',place:'circle',icon:'✿',label:'saving Timber',
+      text:`Gathering saved Timber (options: ${options.map(o=>o.name+' '+o.cost).join(' · ')}). Balance ${sim.timber}; unspent Timber simply carries over.${fundNote()}`});
+  }
+  /* Monument: checkpoint every 4 weeks; holding modes enter sanctuary. */
+  if(sim.plan.holdingMode){
+    const adv=advanceMonument(sim.monument,sim.monument,sim.plan.holdingMode);
+    sim.monumentState=adv.state;
+    events.push({kind:'monument',place:'monument',icon:'🛡',label:'Restorative Sanctuary',
+      text:`Restorative Sanctuary (${sim.plan.holdingMode}): the Monument holds at ${adv.tier}. Maintenance is holding, not failure.`});
+  }else if(sim.week%4===0){
+    const proposed=MONUMENT_BUNDLE_THRESHOLDS.filter(t=>sim.bundlesDone>=t).length;
+    const adv=advanceMonument(sim.monument,proposed,'checkpoint');
+    sim.monument=adv.tierIndex;sim.monumentState=adv.state;
+    events.push({kind:'monument',place:'monument',icon:'▲',label:adv.tier,
+      text:`Monument checkpoint: ${adv.tier} (${adv.state})${adv.moved?' — the ratchet clicks forward':adv.state==='holding'?' — regression pauses construction, never demolishes':' — holding its tier'}. Grants no XP, never purchasable.`});
+  }else{
+    sim.monumentState='standing';
+  }
+  const renown={};for(const r of joinedResidents(sim))renown[r.id]=r.lifetime;
+  sim.history.push({week:sim.week,renown,timber:sim.timber,fundBalance:sim.fundBalance,
+    fundTargetId:sim.fundTargetId,monument:sim.monument,
+    monumentState:sim.monumentState,bundles:completeCount,timberEarned:earned,
+    active:activeCount,quorum:quorumFor(activeCount),residents:joinedResidents(sim).length});
+  sim.finishedWeeks++;
+  for(const r of sim.residents){r.week={};r.typeCounts={};r.questDone=false}
+  sim.contributions=[];sim.weekStarted=false;
+  events.push({kind:'settle',place:'circle',icon:'☀',label:'week settled',
+    text:`Week ${sim.week} settled at the gathering. Lifetime Renown, houses, builds, Monument and unspent Timber all carry over — no decay, no sweep, no reset.`});
+  return events;
+}
+function runDays(sim,n){let ev=[];for(let i=0;i<n;i++)ev=ev.concat(stepDay(sim));return ev}
+function runWeeks(sim,n){runDays(sim,n*7);return sim}
+
+/* ===== Self-tests (also run by graphical-simulation-tests.js) ===== */
+function runSelfTests(){
+  const t=[];const ok=(name,cond)=>t.push({name,pass:!!cond});
+  ok('caps 25/40/20/15 sum to 100',Object.values(RENOWN_CAPS).reduce((a,b)=>a+b,0)===100);
+  ok('source cap stops awards',awardRenown({theme:40},'theme',10).awarded===0);
+  ok('weekly cap 100',awardRenown({personalQuest:25,theme:40,review:20,presentation:15},'theme',5).awarded===0);
+  ok('ceiling-only: awarding 0 is valid',awardRenown({},'theme',0).awarded===0);
+  ok('diminishing 100/50/25/0',[0,1,2,3,9].map(diminishingFactor).join()==='1,0.5,0.25,0,0');
+  ok('quorum ceil(half): 3→2, 4→2, 5→3, 7→4',
+    quorumFor(3)===2&&quorumFor(4)===2&&quorumFor(5)===3&&quorumFor(7)===4);
+  ok('claimant≠verifier',!verifyClaim({claimantId:'a',verifierId:'a',artifactRef:'x'})
+    &&verifyClaim({claimantId:'a',verifierId:'b',artifactRef:'x'})
+    &&!verifyClaim({claimantId:'a',verifierId:'b'}));
+  const solo=evaluateBundle({size:'small',contributions:[
+    {residentId:'a',type:'build',tag:'civic',verified:true},
+    {residentId:'a',type:'write',tag:'civic',verified:true}]},3);
+  ok('solo grinding cannot complete a bundle',!solo.complete&&!solo.checks.atLeastTwoResidents);
+  const craftOnly=evaluateBundle({size:'small',contributions:[
+    {residentId:'a',type:'build',tag:'craft',verified:true},
+    {residentId:'b',type:'write',tag:'craft',verified:true}]},3);
+  ok('craft-only fails the Civic gate',!craftOnly.complete&&!craftOnly.checks.civicGate);
+  const medium=evaluateBundle({size:'medium',contributions:[
+    {residentId:'a',type:'build',tag:'civic',verified:true},
+    {residentId:'b',type:'write',tag:'craft',verified:true}]},3);
+  ok('medium bundle needs 2 Civic',!medium.complete&&medium.stats.req===2);
+  const good=evaluateBundle({size:'small',contributions:[
+    {residentId:'a',type:'build',tag:'craft',verified:true},
+    {residentId:'b',type:'review',tag:'civic',verified:true}]},3);
+  ok('all gates pass pays 75',good.complete&&good.timber===75);
+  /* Proposal-only defences, default off. */
+  const oneCivicResident={size:'medium',contributions:[
+    {residentId:'a',type:'build',tag:'civic',verified:true},
+    {residentId:'a',type:'review',tag:'civic',verified:true},
+    {residentId:'b',type:'write',tag:'craft',verified:true}]};
+  ok('distinct-Civic defence off by default: one resident can supply medium Civic',
+    evaluateBundle(oneCivicResident,3).complete);
+  const distinctOn=evaluateBundle(oneCivicResident,3,{distinctMediumCivic:true});
+  ok('distinct-Civic defence: medium needs Civic from ≥2 residents',
+    !distinctOn.complete&&!distinctOn.checks.distinctCivicGate
+    &&distinctOn.stats.civicResidents===1);
+  ok('distinct-Civic defence leaves small bundles unchanged',
+    evaluateBundle({size:'small',contributions:oneCivicResident.contributions},3,
+      {distinctMediumCivic:true}).complete);
+  const pairPool=[];
+  for(let i=0;i<16;i++)pairPool.push({residentId:i%2?'b':'a',
+    type:CONTRIBUTION_TYPES[i%4],tag:i%4>=2?'civic':'craft',verified:true});
+  ok('no credit cap: same pair can fill all 4 bundles',
+    formBundles(pairPool,3).results.filter(x=>x.complete).length===4);
+  const cappedForm=formBundles(pairPool,3,{bundleCreditCap:true});
+  ok('credit cap ≤2: same pair completes only 2 bundles, then ineligible',
+    cappedForm.results.filter(x=>x.complete).length===2
+    &&cappedForm.creditCounts.a===2&&cappedForm.creditCounts.b===2
+    &&cappedForm.earned===150);
+  const defSim=runWeeks(createSim({seed:'det',mode:'steady',
+    defences:{bundleCreditCap:true,distinctMediumCivic:true}}),16);
+  ok('defences on: sim records them, faucet still ≤300/week',
+    defSim.defences.bundleCreditCap===2&&defSim.defences.distinctMediumCivic
+    &&defSim.history.every(h=>h.timberEarned<=300));
+  const oneMedForm=formBundles(pairPool,3,{oneMediumBundle:true});
+  ok('1-medium variant: only first bundle medium, rest small',
+    oneMedForm.results.map(x=>x.size).join(',')==='medium,small,small,small'
+    &&formBundles(pairPool,3).results.map(x=>x.size).join(',')==='medium,medium,small,small');
+  const revOff=runWeeks(createSim({seed:'rev',mode:'steady'}),16);
+  const revOn=runWeeks(createSim({seed:'rev',mode:'steady',reviewBase15:true}),16);
+  ok('review base 10→15 variant: same Timber, more Renown, off by default',
+    revOff.reviewBase15===false&&revOn.reviewBase15===true
+    &&JSON.stringify(revOff.history.map(h=>h.timberEarned))
+      ===JSON.stringify(revOn.history.map(h=>h.timberEarned))
+    &&revOn.residents.reduce((a,r)=>a+r.lifetime,0)
+      >revOff.residents.reduce((a,r)=>a+r.lifetime,0));
+  const catOff=runWeeks(createSim({seed:'cat',mode:'steady'}),26);
+  const catOn=runWeeks(createSim({seed:'cat',mode:'steady',catalogueDepth:true}),26);
+  ok('catalogue variant: 24 builds 8/branch, off by default, spend options only',
+    CATALOGUE_BUILDS.length===24
+    &&['Hearth','Making','Memory'].every(br=>CATALOGUE_BUILDS.filter(b=>b.branch===br).length===8)
+    &&CATALOGUE_BUILDS.reduce((a,b)=>a+b.cost,0)===13275
+    &&catOff.catalogueDepth===false&&catOn.catalogueDepth===true
+    &&Object.keys(catOn.builds).every(id=>CATALOGUE_BUILDS.some(b=>b.id===id))
+    &&Object.keys(catOn.seasonalBought).every(k=>SEASONAL_PROJECTS.some(pr=>k.startsWith(pr.id+':')))
+    &&catOn.timber>=0&&catOn.history.every(h=>h.timberEarned<=300));
+  const fundOff=runWeeks(createSim({seed:'fund',mode:'steady',catalogueDepth:true}),26);
+  const fundOn=runWeeks(createSim({seed:'fund',mode:'steady',catalogueDepth:true,landmarkFund:true}),26);
+  ok('landmark fund variant: sequestered earmark, off by default',
+    fundOff.landmarkFund===false&&fundOff.fundBalance===0&&fundOff.totalEarmarked===0
+    &&fundOn.landmarkFund===true&&fundOn.totalEarmarked>0
+    &&fundOn.fundBalance>=0&&fundOn.fundBalance<=fundOn.timber
+    &&fundOn.history.every(h=>h.fundBalance>=0&&h.fundBalance<=h.timber
+      &&h.timberEarned<=300)
+    &&JSON.stringify(fundOn.history.map(h=>h.timberEarned))
+      ===JSON.stringify(fundOff.history.map(h=>h.timberEarned)));
+  const rate3=runWeeks(createSim({seed:'fund',mode:'steady',catalogueDepth:true,landmarkFund:true,landmarkFundEvery:3}),26);
+  const rate6=runWeeks(createSim({seed:'fund',mode:'steady',catalogueDepth:true,landmarkFund:true,landmarkFundEvery:6}),26);
+  /* Toy pool is rich (fund at week 26 >> 600), so the declared
+     threshold never triggers here; the unconditional sensitivity
+     exercises the release path. */
+  const relOn=runWeeks(createSim({seed:'fund',mode:'quiet',catalogueDepth:true,landmarkFund:true,landmarkFundReleaseValve:true,landmarkFundReleaseBelow:9999}),52);
+  ok('fund refinements: gathering-set rate + release valve, off/default by default',
+    fundOff.landmarkFundEvery===4&&fundOff.landmarkFundReleaseValve===false
+    &&fundOff.fundReleaseEvents===0&&rate3.landmarkFundEvery===3
+    &&rate6.landmarkFundEvery===6&&rate3.totalEarmarked>rate6.totalEarmarked
+    &&relOn.fundReleaseEvents===1&&relOn.totalReleased>0
+    &&relOn.fundBalance===0&&relOn.fundBalance<=relOn.timber);
+  /* Reserve floor: default 0 (strict fund, nothing skipped); a
+     450 floor on the same seed earmarks no more, skips some
+     earmarks in this rich toy pool, and keeps the invariant.
+     Invalid floors fall back to 0. */
+  const floorOn=runWeeks(createSim({seed:'fund',mode:'quiet',catalogueDepth:true,
+    landmarkFund:true,landmarkFundReserveFloor:450}),52);
+  const floorStrict=runWeeks(createSim({seed:'fund',mode:'quiet',catalogueDepth:true,
+    landmarkFund:true}),52);
+  ok('fund reserve floor: pauses earmarking below the floor, off by default',
+    fundOff.landmarkFundReserveFloor===0&&fundOff.fundSkippedEarmarks===0
+    &&createSim({seed:'d',landmarkFundReserveFloor:999}).landmarkFundReserveFloor===0
+    &&floorOn.landmarkFundReserveFloor===450&&floorOn.fundSkippedEarmarks>0
+    &&floorOn.totalEarmarked<=floorStrict.totalEarmarked
+    &&floorOn.fundBalance>=0&&floorOn.fundBalance<=floorOn.timber
+    &&floorOn.history.every(h=>h.fundBalance>=0&&h.fundBalance<=h.timber
+      &&h.timberEarned<=300)
+    &&floorOn.log.some(l=>l.includes('reserve floor')));
+  /* Pace-review responses: default full release; invalid modes
+     fall back; the unconditional sensitivity exercises partial
+     (releases half in whole 75s, remainder stays, pause holds)
+     and rate-down (nothing released, rate steps 4th->6th). */
+  const paceRun=pm=>runWeeks(createSim({seed:'fund',mode:'quiet',
+    catalogueDepth:true,landmarkFund:true,landmarkFundReleaseValve:true,
+    landmarkFundReleaseBelow:9999,landmarkFundPaceReviewMode:pm}),52);
+  const pacePartial=paceRun('partial-half'),paceRate=paceRun('rate-down');
+  ok('fund pace review: partial release + rate re-vote, full by default',
+    fundOff.landmarkFundPaceReviewMode==='full-release'
+    &&createSim({seed:'d',landmarkFundPaceReviewMode:'x'})
+      .landmarkFundPaceReviewMode==='full-release'
+    &&pacePartial.fundPaceReviewEvents===1
+    &&pacePartial.totalReleased>0&&pacePartial.history[25].fundBalance>0
+    &&pacePartial.totalReleased%75===0
+    &&paceRate.fundPaceReviewEvents===1&&paceRate.totalReleased===0
+    &&paceRate.fundRateRevoteEvents===1&&paceRate.fundCurrentEvery===6
+    &&pacePartial.log.some(l=>l.includes('pace review'))
+    &&paceRate.log.some(l=>l.includes('re-voted')));
+  const repOff=runWeeks(createSim({seed:'rep',mode:'steady',catalogueDepth:true}),26);
+  const repOn=runWeeks(createSim({seed:'rep',mode:'steady',catalogueDepth:true,repeatableMedium:true}),52);
+  ok('repeatable medium variant: capped annual lines, off by default',
+    repOff.repeatableMedium===false&&Object.keys(repOff.repeatableBought).length===0
+    &&repOn.repeatableMedium===true
+    &&Object.keys(repOn.repeatableBought).every(k=>REPEATABLE_MEDIUM_PROJECTS.some(pr=>k.startsWith(pr.id+':')))
+    &&Object.keys(repOn.repeatableBought).length<=3
+    &&Object.keys(repOn.builds).every(id=>CATALOGUE_BUILDS.some(b=>b.id===id))
+    &&repOn.timber>=0&&repOn.history.every(h=>h.timberEarned<=300));
+  const sameOff=runWeeks(createSim({seed:'same',mode:'steady',catalogueDepth:true}),26);
+  const sameOn=runWeeks(createSim({seed:'same',mode:'steady',catalogueDepth:true,sameGatheringDecorSeasonal:true}),52);
+  ok('same-gathering décor/seasonal variant: extras alongside main, off by default',
+    sameOff.sameGatheringDecorSeasonal===false
+    &&sameOff.sameGatheringExtras.decor+sameOff.sameGatheringExtras.seasonal===0
+    &&sameOn.sameGatheringDecorSeasonal===true
+    &&sameOn.sameGatheringExtras.decor<=9&&sameOn.sameGatheringExtras.seasonal<=4
+    &&Object.keys(sameOn.builds).every(id=>CATALOGUE_BUILDS.some(b=>b.id===id))
+    &&sameOn.timber>=0&&sameOn.fundBalance<=sameOn.timber
+    &&sameOn.history.every(h=>h.timberEarned<=300));
+  ok('monument ratchet never falls',advanceMonument(3,1).tierIndex===3
+    &&advanceMonument(3,1).state==='holding');
+  ok('sanctuary holds either direction',advanceMonument(2,5,'holiday').tierIndex===2
+    &&advanceMonument(2,5,'holiday').state==='restorative-sanctuary');
+  ok('monument grants no XP, never purchasable',
+    advanceMonument(0,6).xpGranted===0&&advanceMonument(0,6).purchasable===false);
+  ok('newcomer median−1 (odd/even/floor)',
+    newcomerStartLevel([2,4,6])===3&&newcomerStartLevel([2,3,5,6])===2
+    &&newcomerStartLevel([1,1])===1&&newcomerStartLevel([])===1);
+  /* Determinism: stepping day-by-day vs fast-forward chunks settle identically. */
+  const a=createSim({seed:'det',mode:'random'});
+  for(let i=0;i<84;i++)stepDay(a);
+  const b=runWeeks(createSim({seed:'det',mode:'random'}),12);
+  ok('seed deterministic regardless of stepping',JSON.stringify(a.history)===JSON.stringify(b.history)
+    &&a.timber===b.timber&&a.monument===b.monument);
+  const c=runWeeks(createSim({seed:'det',mode:'steady'}),16);
+  ok('village grows to 7 residents',joinedResidents(c).length===7&&c.history[15].residents===7);
+  ok('timber faucet ≤300/week',c.history.every(h=>h.timberEarned<=300));
+  ok('renown gain ≤100/week/resident',c.history.every((h,i)=>i===0||
+    Object.keys(h.renown).every(id=>c.history[i-1].renown[id]===undefined
+      ||h.renown[id]-c.history[i-1].renown[id]<=100)));
+  ok('renown monotonic, monument monotonic',
+    c.history.every((h,i)=>i===0||(h.monument>=c.history[i-1].monument
+      &&Object.keys(h.renown).every(id=>c.history[i-1].renown[id]===undefined
+        ||h.renown[id]>=c.history[i-1].renown[id]))));
+  const f=runWeeks(createSim({seed:'farm',mode:'farming'}),8);
+  ok('farming is capped and refused sometimes',f.rejectedClaims>0
+    &&f.history.every(h=>h.timberEarned<=300));
+  const q=runWeeks(createSim({seed:'quiet',mode:'quiet'}),12);
+  ok('quiet weeks enter sanctuary',q.log.some(l=>l.includes('Restorative Sanctuary')));
+  const rt=renownTableHTML(c.history,c.residents),tt=timberTableHTML(c.history);
+  const lastH=c.history[c.history.length-1];
+  ok('chart data tables reflect settled history',
+    rt.includes('<th scope="row">'+lastH.week+'</th>')
+    &&rt.includes('<td>'+lastH.renown.koda+'</td>')
+    &&tt.includes('<th scope="row">'+lastH.week+'</th><td>'+lastH.timber+'</td>')
+    &&tt.includes(MONUMENT_TIERS[lastH.monument])
+    &&renownTableHTML([],c.residents).includes('No weeks settled yet')
+    &&timberTableHTML([]).includes('No weeks settled yet'));
+  const deadlines={a:{bubbleUntil:1000,nextWander:2000},b:{bubbleUntil:0,nextWander:0}};
+  ok('hidden-tab deadline shift preserves remaining time',
+    shiftVisualDeadlines(deadlines,60000)===2
+    &&deadlines.a.bubbleUntil===61000&&deadlines.a.nextWander===62000
+    &&deadlines.b.bubbleUntil===0&&shiftVisualDeadlines(deadlines,0)===0);
+  return t;
+}
+
+/* ===== Chart text alternatives (pure builders, tested in Node) =====
+   The tables are rebuilt from sim.history on every settle/reset, so they
+   always show exactly the series the canvases draw — never a placeholder. */
+function escHtml(s){return String(s).replace(/[&<>"']/g,
+  ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function renownTableHTML(history,residents){
+  const caption='<caption>Lifetime Renown per resident by settled week — the same values as the line chart. A dash means the resident had not joined yet.</caption>';
+  if(!history.length)return '<table>'+caption
+    +'<tbody><tr><td>No weeks settled yet.</td></tr></tbody></table>';
+  /* Only residents with at least one plotted point get a column. */
+  const series=residents.filter(r=>history.some(h=>h.renown[r.id]!==undefined));
+  const head='<thead><tr><th scope="col">Week</th>'
+    +series.map(r=>'<th scope="col">'+escHtml(r.name)+'</th>').join('')+'</tr></thead>';
+  const rows=history.map(h=>'<tr><th scope="row">'+h.week+'</th>'
+    +series.map(r=>'<td>'+(h.renown[r.id]===undefined?'—':h.renown[r.id])+'</td>').join('')
+    +'</tr>').join('');
+  return '<table>'+caption+head+'<tbody>'+rows+'</tbody></table>';
+}
+function timberTableHTML(history){
+  const caption='<caption>Timber balance and Monument tier by settled week — the same values as the bar and step chart.</caption>';
+  if(!history.length)return '<table>'+caption
+    +'<tbody><tr><td>No weeks settled yet.</td></tr></tbody></table>';
+  const head='<thead><tr><th scope="col">Week</th><th scope="col">Timber balance</th>'
+    +'<th scope="col">Timber earned</th><th scope="col">Bundles completed</th>'
+    +'<th scope="col">Monument tier</th><th scope="col">Monument state</th></tr></thead>';
+  const rows=history.map(h=>'<tr><th scope="row">'+h.week+'</th><td>'+h.timber+'</td><td>'
+    +h.timberEarned+'</td><td>'+h.bundles+'</td><td>'
+    +escHtml(MONUMENT_TIERS[h.monument])+' (tier '+h.monument+' of 6)</td><td>'
+    +escHtml(h.monumentState)+'</td></tr>').join('');
+  return '<table>'+caption+head+'<tbody>'+rows+'</tbody></table>';
+}
+/* While the tab is hidden the frame loop stops; on return, push bubble and
+   idle-wander deadlines out by the hidden span so nothing expires or jumps
+   as if that time had been visible. Returns how many deadlines shifted. */
+function shiftVisualDeadlines(visuals,deltaMs){
+  if(!(deltaMs>0))return 0;
+  let shifted=0;
+  for(const id in visuals){
+    const v=visuals[id];
+    if(v.bubbleUntil>0){v.bubbleUntil+=deltaMs;shifted++}
+    if(v.nextWander>0){v.nextWander+=deltaMs;shifted++}
+  }
+  return shifted;
+}
+
+/* ===== UI (browser only; skipped when extracted into Node without a DOM) ===== */
+if(typeof document!=='undefined'&&document.getElementById){
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const PLACES={lighthouse:{x:132,y:398},workshop:{x:228,y:404},library:{x:358,y:404},
+  tree:{x:500,y:414},noticeboard:{x:621,y:404},monument:{x:812,y:420},
+  porch:{x:171,y:478},circle:{x:500,y:472}};
+const HOUSE_X=i=>92+i*136;
+function placeFor(resident,place){
+  if(place==='home')return{x:HOUSE_X(resident.slot),y:500};
+  return PLACES[place]||PLACES.tree;
+}
+function defenceOpts(){return{bundleCreditCap:$('defenceCredit').checked,
+  distinctMediumCivic:$('defenceCivic').checked}}
+function proposalOpts(){return{defences:defenceOpts(),
+  oneMediumBundle:$('oneMedium').checked,
+  reviewBase15:$('reviewBase15').checked,
+  catalogueDepth:$('catalogueDepth').checked,
+  landmarkFund:$('landmarkFund').checked,
+  landmarkFundEvery:Number($('landmarkFundEvery').value),
+  landmarkFundReleaseValve:$('landmarkFundRelease').checked,
+  landmarkFundPaceReviewMode:$('landmarkFundPaceReviewMode').value,
+  landmarkFundReserveFloor:Number($('landmarkFundReserveFloor').value),
+  repeatableMedium:$('repeatableMedium').checked,
+  sameGatheringDecorSeasonal:$('sameGathering').checked}}
+let sim=createSim({seed:$('seed').value,mode:$('mode').value,...proposalOpts()});
+let timer=null,audioCtx=null;
+/* resumeOnVisible: the economy was playing when the tab hid (or Play was
+   pressed while hidden), so it resumes on return — unless the user pauses,
+   steps or resets meanwhile, which clears this via pause().
+   Suspend/resume announcements reuse the existing #status live region
+   (role=status, polite) — no competing region; #testout stays self-test
+   only. The suspend message is delayed by SUSPEND_ANNOUNCE_DELAY_MS: a
+   rapid hide/show flicker cancels it before it writes, so it never
+   chatters, while a real absence leaves the explanation in #status for
+   the return, where the resume message replaces it. Announcements hang
+   off the actual playing->suspended and suspended->playing transitions,
+   so paused-then-hidden, duplicate hide/show events and initial load
+   announce nothing. */
+let resumeOnVisible=false;
+const SUSPEND_ANNOUNCE_DELAY_MS=1000;
+let suspendAnnounceTimer=null,suspendAnnounced=false;
+function cancelSuspendAnnouncement(){
+  if(suspendAnnounceTimer!==null){clearTimeout(suspendAnnounceTimer);suspendAnnounceTimer=null}
+}
+let visualRng=mulberry32(hashSeed(sim.seed+'|visual'));
+const reducedQuery=(typeof window!=='undefined'&&window.matchMedia)
+  ?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+if(reducedQuery&&reducedQuery.matches)$('reduced').checked=true;
+const reduced=()=>!!$('reduced').checked;
+
+/* --- character artwork: origin at feet, facing right --- */
+function characterArt(species){
+  switch(species){
+  case 'wolf':return `<path d="M-16 -26 Q-34 -34 -30 -12 Q-22 -18 -14 -16 Z" fill="#8a8f96"/>
+    <path d="M-13 -38 Q0 -46 14 -38 L17 -8 L-16 -8 Z" fill="#2e3d5c"/>
+    <path d="M-9 -8 h7 v8 h-7 Z M4 -8 h7 v8 h-7 Z" fill="#5c6066"/>
+    <rect x="-20" y="-30" width="12" height="14" rx="3" fill="#8a6844"/>
+    <circle cx="8" cy="-50" r="15" fill="#9aa0a6"/>
+    <path d="M-2 -62 L2 -76 L9 -63 Z M12 -63 L19 -75 L21 -60 Z" fill="#8a8f96"/>
+    <path d="M18 -48 Q32 -45 30 -38 Q22 -35 15 -39 Z" fill="#c9ccd1"/>
+    <circle cx="29" cy="-42" r="3" fill="#26332e"/><circle cx="12" cy="-53" r="3" fill="#e8a33d"/>
+    <path d="M-7 -58 Q8 -72 23 -57 L23 -52 Q8 -62 -7 -52 Z" fill="#f0e3c2"/>`;
+  case 'pegasus':return `<path d="M-24 -44 Q-40 -30 -34 -8 Q-26 -24 -20 -30 Z" fill="#c9a86a"/>
+    <ellipse cx="0" cy="-36" rx="27" ry="16" fill="#f4f1e8"/>
+    <path class="wing" d="M-4 -48 Q-26 -84 8 -88 Q2 -66 12 -52 Q2 -44 -4 -48 Z" fill="#dfe9f2" stroke="#b9c9d6"/>
+    <path d="M18 -46 Q30 -62 40 -60 L44 -48 Q34 -40 24 -34 Z" fill="#f4f1e8"/>
+    <path d="M20 -58 Q30 -70 42 -64 Q30 -56 26 -46 Z" fill="#c9a86a"/>
+    <circle cx="38" cy="-54" r="2.6" fill="#26332e"/>
+    <path d="M-18 -24 h6 v24 h-6 Z M-4 -22 h6 v22 h-6 Z M12 -24 h6 v24 h-6 Z M22 -26 h6 v26 h-6 Z" fill="#e6e0d2"/>`;
+  case 'shield':return `<path d="M-9 -4 h7 v4 h-7 Z M3 -4 h7 v4 h-7 Z" fill="#5a4330"/>
+    <path d="M0 -72 L24 -64 V-34 Q24 -12 0 -2 Q-24 -12 -24 -34 V-64 Z" fill="#3d6b74" stroke="#c9a86a" stroke-width="4"/>
+    <path d="M0 -58 L5 -45 L18 -45 L8 -37 L12 -24 L0 -32 L-12 -24 L-8 -37 L-18 -45 L-5 -45 Z" fill="#ffd95e"/>
+    <circle cx="-8" cy="-52" r="2.6" fill="#fff"/><circle cx="8" cy="-52" r="2.6" fill="#fff"/>`;
+  case 'owl':return `<path d="M-8 -3 h6 v3 h-6 Z M3 -3 h6 v3 h-6 Z" fill="#c98a3d"/>
+    <ellipse cx="0" cy="-34" rx="19" ry="27" fill="#8a6844"/>
+    <ellipse cx="0" cy="-26" rx="12" ry="17" fill="#f0e3c2"/>
+    <path d="M-18 -44 Q-26 -22 -15 -12 Q-12 -30 -13 -44 Z M18 -44 Q26 -22 15 -12 Q12 -30 13 -44 Z" fill="#75552f"/>
+    <path d="M-14 -58 L-18 -70 L-6 -62 Z M14 -58 L18 -70 L6 -62 Z" fill="#75552f"/>
+    <circle cx="-7" cy="-50" r="6.5" fill="#fff"/><circle cx="7" cy="-50" r="6.5" fill="#fff"/>
+    <circle cx="-7" cy="-50" r="3" fill="#26332e"/><circle cx="7" cy="-50" r="3" fill="#26332e"/>
+    <circle cx="-7" cy="-50" r="8.5" fill="none" stroke="#9a6d14" stroke-width="2"/>
+    <circle cx="7" cy="-50" r="8.5" fill="none" stroke="#9a6d14" stroke-width="2"/>
+    <path d="M-3 -42 L3 -42 L0 -37 Z" fill="#c98a3d"/>`;
+  case 'wren':return `<path d="M-10 -24 Q-26 -30 -28 -44 Q-14 -40 -8 -32 Z" fill="#2e7d74"/>
+    <ellipse cx="0" cy="-24" rx="16" ry="13" fill="#4aa79b"/>
+    <circle cx="13" cy="-34" r="10" fill="#4aa79b"/>
+    <path d="M21 -34 L32 -31 L21 -28 Z" fill="#c98a3d"/><circle cx="15" cy="-36" r="2.4" fill="#26332e"/>
+    <path d="M-6 -30 Q4 -38 10 -28 Q0 -22 -6 -30 Z" fill="#2e7d74"/>
+    <path d="M-4 -11 v11 M5 -11 v11" stroke="#8a6844" stroke-width="3"/>`;
+  case 'badger':return `<ellipse cx="0" cy="-24" rx="24" ry="16" fill="#7d8288"/>
+    <path d="M14 -38 Q34 -40 36 -26 Q34 -14 18 -13 Q10 -26 14 -38 Z" fill="#e8e6df"/>
+    <path d="M20 -39 Q26 -27 22 -14 L16 -16 Q18 -28 15 -37 Z M30 -37 Q34 -27 31 -16 L26 -15 Q28 -27 26 -36 Z" fill="#33383d"/>
+    <circle cx="27" cy="-28" r="2.4" fill="#26332e"/><circle cx="35" cy="-23" r="3" fill="#26332e"/>
+    <path d="M-16 -12 h8 v12 h-8 Z M6 -12 h8 v12 h-8 Z" fill="#5c6066"/>`;
+  case 'fox':return `<path d="M-14 -28 Q-38 -22 -34 0 Q-20 -6 -12 -14 Z" fill="#c25e2e"/>
+    <path d="M-34 0 Q-28 -8 -20 -7 Q-26 0 -34 0 Z" fill="#f4ead8"/>
+    <ellipse cx="0" cy="-28" rx="22" ry="14" fill="#d97a3f"/>
+    <circle cx="20" cy="-42" r="13" fill="#d97a3f"/>
+    <path d="M10 -52 L12 -68 L20 -54 Z M24 -54 L32 -66 L33 -50 Z" fill="#c25e2e"/>
+    <path d="M28 -40 Q42 -37 40 -31 Q32 -28 26 -33 Z" fill="#f4ead8"/>
+    <circle cx="39" cy="-34" r="2.8" fill="#26332e"/><circle cx="23" cy="-45" r="2.6" fill="#26332e"/>
+    <path d="M-14 -16 h6 v16 h-6 Z M8 -16 h6 v16 h-6 Z" fill="#a34d24"/>`;
+  default:return `<circle cx="0" cy="-30" r="18" fill="#999"/>`;
+  }
+}
+const SCALE={wolf:1,pegasus:1.08,shield:.95,owl:.95,wren:.85,badger:1,fox:1};
+const visuals={};
+function initChars(){
+  $('chars').innerHTML=sim.residents.map(r=>`
+  <g id="char-${r.id}" style="display:${r.joined?'block':'none'}">
+    <ellipse cx="0" cy="2" rx="20" ry="5" fill="#000" opacity=".16"/>
+    <g id="face-${r.id}">${characterArt(r.species)}</g>
+    <g id="bubble-${r.id}" opacity="0">
+      <rect id="bubrect-${r.id}" x="-40" y="${-124-(r.slot%3)*28}" width="80" height="24" rx="12" fill="#fffdf6" stroke="#cbbfa5"/>
+      <text id="bubtext-${r.id}" x="0" y="${-108-(r.slot%3)*28}" text-anchor="middle" font-size="12.5" fill="#26332e"></text>
+    </g>
+    <text x="0" y="20" text-anchor="middle" font-size="14" font-weight="bold" fill="#26332e"
+      style="paint-order:stroke" stroke="#f4efe4" stroke-width="4">${esc(r.name)}</text>
+  </g>`).join('');
+  for(const r of sim.residents){
+    const home=placeFor(r,r.id==='koda'?'lighthouse':r.id==='pegasus'?'tree':r.id==='aegis'?'workshop':'library');
+    visuals[r.id]={x:home.x,y:home.y,tx:home.x,ty:home.y,facing:1,bubbleUntil:0,
+      nextWander:0,phase:visualRng()*6.28};
+  }
+}
+function setBubble(r,text,ms){
+  const v=visuals[r.id];
+  const label=text.length>26?text.slice(0,25)+'…':text;
+  const w=Math.max(54,label.length*7+18);
+  const rect=$('bubrect-'+r.id),txt=$('bubtext-'+r.id);
+  /* Shift the bubble so it never clips the scene edges (e.g. lighthouse). */
+  const shift=Math.max(4+w/2-v.tx,Math.min(0,996-w/2-v.tx));
+  if(rect){rect.setAttribute('x',-w/2+shift);rect.setAttribute('width',w)}
+  if(txt){txt.textContent=label;txt.setAttribute('x',shift)}
+  const bub=$('bubble-'+r.id);if(bub)bub.setAttribute('opacity','1');
+  v.bubbleUntil=(typeof performance!=='undefined'?performance.now():0)+(ms||2600);
+}
+function sendTo(r,place,label){
+  const v=visuals[r.id],p=placeFor(r,place);
+  const home=place==='home';
+  const slotOffset=home?0:((r.slot%4)-1.5)*36;
+  v.tx=Math.max(44,Math.min(956,p.x+slotOffset));
+  v.ty=p.y+(home?0:Math.floor(r.slot/4)*20);
+  if(v.tx>v.x+4)v.facing=1;else if(v.tx<v.x-4)v.facing=-1;
+  v.nextWander=0;
+  if(label)setBubble(r,label,Math.max(1800,Number($('pace').value)||1600));
+  if(reduced()){v.x=v.tx;v.y=v.ty}
+}
+function applyVisualEvents(events){
+  for(const e of events){
+    if(e.actorId){
+      const r=sim.residents.find(x=>x.id===e.actorId);
+      if(r&&r.joined)sendTo(r,e.place||'tree',e.visualOnly?null:e.label);
+    }else if(e.kind==='settle'||e.kind==='spend'){
+      for(const r of joinedResidents(sim))sendTo(r,'circle',e.kind==='settle'?'☀ gathering':null);
+    }else if(e.kind==='monument'){
+      const r=joinedResidents(sim)[0];if(r)sendTo(r,'monument',e.label);
+    }
+  }
+}
+/* Animation loop: decoration only, never feeds the economy. It stops
+   entirely while the document is hidden (no rAF queued, CSS animation
+   paused via body.doc-hidden) and resumes with lastFrame reset plus
+   shifted visual deadlines, so returning to the tab has no time-jump.
+   The economy Play interval pauses on hide too (suspendEconomy), so
+   weeks never advance unseen; it resumes on return only if it was
+   playing and the user has not paused/stepped/reset meanwhile. */
+let lastFrame=0,rafId=null,hiddenSince=0;
+function queueFrame(){
+  if(rafId===null&&typeof requestAnimationFrame!=='undefined'&&!document.hidden)
+    rafId=requestAnimationFrame(frame);
+}
+function onVisibilityChange(){
+  if(document.hidden){
+    hiddenSince=(typeof performance!=='undefined'?performance.now():0);
+    if(rafId!==null&&typeof cancelAnimationFrame!=='undefined')cancelAnimationFrame(rafId);
+    rafId=null;lastFrame=0;
+    document.body.classList.add('doc-hidden');
+    suspendEconomy(); /* weeks must not advance unseen */
+  }else{
+    const now=(typeof performance!=='undefined'?performance.now():0);
+    if(hiddenSince&&now)shiftVisualDeadlines(visuals,now-hiddenSince);
+    hiddenSince=0;lastFrame=0;
+    document.body.classList.remove('doc-hidden');
+    queueFrame();
+    resumeEconomy(); /* only if it was playing when hidden */
+  }
+}
+function frame(now){
+  rafId=null;
+  if(document.hidden){lastFrame=0;return} /* never re-queue while hidden */
+  const dt=Math.min(.05,lastFrame?(now-lastFrame)/1000:.016);lastFrame=now;
+  const pace=Number($('pace').value)||1600;
+  const speed=pace<=300?460:pace<=800?250:pace<=1600?155:95;
+  for(const r of sim.residents){
+    if(!r.joined)continue;
+    const v=visuals[r.id],g=$('char-'+r.id);if(!g)continue;
+    const dx=v.tx-v.x,dy=v.ty-v.y,dist=Math.hypot(dx,dy);
+    let bob=0;
+    if(reduced()){v.x=v.tx;v.y=v.ty}
+    else if(dist>2){
+      const step=Math.min(dist,speed*dt);
+      v.x+=dx/dist*step;v.y+=dy/dist*step;
+      bob=Math.abs(Math.sin(now/150+v.phase))*-4;
+      if(dist-step<=2)v.nextWander=now+3200+visualRng()*4200;
+    }else if(!reduced()&&now>v.bubbleUntil&&v.nextWander&&now>v.nextWander){
+      /* Idle wander between beloved places, visual RNG only. */
+      const spots=['tree','circle','porch','noticeboard','home','lighthouse'];
+      sendTo(r,spots[Math.floor(visualRng()*spots.length)],null);
+    }
+    if(v.bubbleUntil&&now>v.bubbleUntil){
+      const bub=$('bubble-'+r.id);if(bub)bub.setAttribute('opacity','0');
+      v.bubbleUntil=0;
+    }
+    g.setAttribute('transform',`translate(${v.x.toFixed(1)} ${(v.y+bob).toFixed(1)})`);
+    const face=$('face-'+r.id);
+    if(face)face.setAttribute('transform',`scale(${(v.facing*(SCALE[r.species]||1)).toFixed(2)} ${(SCALE[r.species]||1)})`);
+  }
+  queueFrame();
+}
+
+/* --- dynamic scene pieces --- */
+function renderTree(){
+  const grow=1+Math.min(.16,sim.bundlesDone*.005);
+  const lanterns=Math.min(12,sim.bundlesDone);
+  let dots='';
+  for(let i=0;i<lanterns;i++){
+    const a=i/12*6.283,x=500+Math.cos(a)*86,y=212+Math.sin(a)*62;
+    dots+=`<circle class="lantern-glow" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="5" fill="#ffd95e" stroke="#9a6d14"/>`;
+  }
+  let gifts='';
+  const giftColors=['#b2543f','#315f7d','#35634a','#9a6d14','#6b4f8a','#2e7d74','#c25e2e'];
+  for(let i=0;i<Math.min(7,sim.bundlesDone);i++){
+    const x=448+i*17;
+    gifts+=`<g><rect x="${x}" y="392" width="14" height="12" rx="2" fill="${giftColors[i]}"/><path d="M${x+7} 392 v12 M${x} 398 h14" stroke="#fff6dc" stroke-width="2"/></g>`;
+  }
+  $('dyn-tree').innerHTML=`
+  <path d="M488 404 Q494 320 484 262 L516 262 Q506 320 512 404 Z" fill="#6b4f31"/>
+  <path d="M496 300 Q448 268 424 232 M504 292 Q552 262 578 226" stroke="#6b4f31" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <g transform="translate(500 214) scale(${grow.toFixed(3)}) translate(-500 -214)">
+    <circle cx="500" cy="196" r="88" fill="#4d7a4a"/>
+    <circle cx="428" cy="232" r="54" fill="#5d8a54"/><circle cx="574" cy="230" r="56" fill="#5d8a54"/>
+    <circle cx="500" cy="150" r="58" fill="#6b9a5e"/>
+    <circle cx="462" cy="186" r="10" fill="#7fb069"/><circle cx="540" cy="172" r="12" fill="#7fb069"/>
+    <circle cx="512" cy="228" r="9" fill="#7fb069"/>
+  </g>${dots}${gifts}`;
+}
+function renderMonument(){
+  const t=sim.monument,cx=812;
+  const stone=['#b9b2a2','#a89f8c','#9b9280','#8d8471','#7f7663','#8a7a52','#a8842f'][t];
+  let s=`<ellipse cx="${cx}" cy="410" rx="86" ry="16" fill="#000" opacity=".12"/>`;
+  if(t===0){
+    s+=`<path d="M${cx-52} 404 h104" stroke="#8a6844" stroke-width="4" stroke-dasharray="8 6"/>
+      <path d="M${cx-52} 404 v-22 M${cx+52} 404 v-22" stroke="#8a6844" stroke-width="5"/>
+      <path d="M${cx-52} 382 L${cx-34} 388 L${cx-52} 394 Z M${cx+52} 382 L${cx+34} 388 L${cx+52} 394 Z" fill="#b2543f"/>`;
+  }
+  if(t>=1)s+=`<rect x="${cx-58}" y="382" width="116" height="24" rx="4" fill="${stone}"/>`;
+  if(t>=2)s+=`<path d="M${cx-24} 382 L${cx-14} 322 L${cx+16} 314 L${cx+26} 382 Z" fill="${stone}"/>`;
+  if(t>=3)s+=`<rect x="${cx-52}" y="292" width="22" height="92" rx="4" fill="${stone}"/>
+               <rect x="${cx+30}" y="292" width="22" height="92" rx="4" fill="${stone}"/>`;
+  if(t>=4)s+=`<path d="M${cx-58} 296 Q${cx} 238 ${cx+58} 296 L${cx+40} 296 Q${cx} 258 ${cx-40} 296 Z" fill="${stone}"/>`;
+  if(t>=5)s+=`<path d="M${cx-16} 262 L${cx} 196 L${cx+16} 262 Z" fill="${stone}"/>
+               <circle class="lantern-glow" cx="${cx}" cy="188" r="11" fill="#ffd95e" stroke="#9a6d14" stroke-width="3"/>`;
+  if(t>=6)s+=`<path d="M${cx-30} 196 L${cx-18} 158 L${cx-6} 186 L${cx} 148 L${cx+7} 186 L${cx+19} 158 L${cx+30} 196 Q${cx} 208 ${cx-30} 196 Z" fill="#e3b94e" stroke="#9a6d14" stroke-width="3"/>
+               <circle class="lantern-glow" cx="${cx}" cy="132" r="7" fill="#fff0b3"/>`;
+  if(sim.monumentState==='restorative-sanctuary'){
+    s+=`<circle cx="${cx}" cy="300" r="104" fill="none" stroke="#7fb069" stroke-width="5" stroke-dasharray="4 10" opacity=".85"/>
+        <path d="M${cx-104} 300 q-8 -16 6 -24 M${cx+104} 300 q8 -16 -6 -24" stroke="#4d7a4a" stroke-width="5" fill="none"/>
+        <text x="${cx}" y="182" text-anchor="middle" font-size="15" fill="#2e523c" style="paint-order:stroke" stroke="#f4efe4" stroke-width="4">Restorative Sanctuary</text>`;
+  }else if(sim.monumentState==='holding'){
+    s+=`<text x="${cx}" y="182" text-anchor="middle" font-size="15" fill="#7a3b2e" style="paint-order:stroke" stroke="#f4efe4" stroke-width="4">holding — never demolished</text>`;
+  }
+  $('dyn-monument').innerHTML=s;
+  $('monument-label').textContent=MONUMENT_TIERS[t]+(sim.monumentState!=='standing'?' · '+sim.monumentState:'');
+}
+function renderHouses(){
+  const flavourIcon={garden:'❀',library:'✎',observatory:'★',studio:'⚒'};
+  $('dyn-houses').innerHTML=sim.residents.map(r=>{
+    const x=HOUSE_X(r.slot);
+    if(!r.joined){
+      return `<g><ellipse cx="${x}" cy="566" rx="52" ry="12" fill="#000" opacity=".1"/>
+        <path d="M${x-4} 566 v-34" stroke="#6b4f31" stroke-width="8"/>
+        <circle cx="${x}" cy="512" r="30" fill="#6b9a5e"/><circle cx="${x-24}" cy="528" r="19" fill="#5d8a54"/>
+        <circle cx="${x+24}" cy="528" r="19" fill="#7fb069"/>
+        <circle cx="${x-12}" cy="506" r="4" fill="#d97a3f"/><circle cx="${x+14}" cy="520" r="4" fill="#d97a3f"/>
+        <text x="${x}" y="588" text-anchor="middle" font-size="12.5" fill="#33402f">future plot · orchard</text></g>`;
+    }
+    const level=levelForRenown(r.lifetime),tier=Math.min(5,level-1);
+    let extra='';
+    if(tier>=1)extra+=`<circle cx="${x-38}" cy="556" r="6" fill="#d97a3f"/><circle cx="${x+38}" cy="556" r="6" fill="#b2543f"/><circle cx="${x-28}" cy="562" r="5" fill="#ffd95e"/>`;
+    if(tier>=2)extra+=`<rect x="${x+24}" y="478" width="12" height="24" fill="#8d8471"/>`;
+    if(tier>=3)extra+=`<circle class="lantern-glow" cx="${x-40}" cy="516" r="6" fill="#ffd95e" stroke="#9a6d14"/>`;
+    if(tier>=4)extra+=`<circle cx="${x}" cy="500" r="10" fill="#ffe9a3" stroke="#8a6844" stroke-width="3"/>`;
+    if(tier>=5)extra+=`<path d="M${x-46} 492 Q${x} 466 ${x+46} 492" stroke="#e3b94e" stroke-width="4" fill="none"/>`;
+    return `<g><ellipse cx="${x}" cy="570" rx="54" ry="11" fill="#000" opacity=".12"/>
+      <rect x="${x-44}" y="506" width="88" height="62" rx="6" fill="#f3ead8"/>
+      <path d="M${x-52} 508 L${x} 472 L${x+52} 508 Z" fill="${r.color}"/>
+      <rect x="${x-11}" y="532" width="22" height="36" rx="4" fill="#5a4330"/>
+      <rect x="${x-36}" y="518" width="17" height="17" fill="#ffe9a3"/>
+      <rect x="${x+19}" y="518" width="17" height="17" fill="#ffe9a3"/>
+      <text x="${x+27}" y="531" text-anchor="middle" font-size="13" fill="#5a4a33">${flavourIcon[r.flavour]||'✿'}</text>
+      ${extra}
+      <text x="${x}" y="588" text-anchor="middle" font-size="12.5" fill="#33402f">${esc(r.name)} · ${HOUSE_TIERS[tier]}</text></g>`;
+  }).join('');
+}
+function renderBuilds(){
+  let s='';
+  if(sim.builds.lanterns){
+    for(let i=0;i<9;i++){
+      const x=150+i*88,y=446+Math.sin(i*1.4)*8;
+      s+=`<path d="M${x} ${y} v14" stroke="#6b4f31" stroke-width="4"/><circle class="lantern-glow" cx="${x}" cy="${y-4}" r="6" fill="#ffd95e" stroke="#9a6d14"/>`;
+    }
+  }
+  if(sim.builds.noticeboard)s+=`<path d="M586 334 L621 314 L656 334 Z" fill="#7a3b2e"/><circle class="lantern-glow" cx="621" cy="330" r="5" fill="#ffd95e"/>`;
+  if(sim.builds.porch)s+=`<path d="M120 434 L171 404 L222 434 Z" fill="#35634a"/><rect x="132" y="434" width="78" height="8" fill="#2e523c"/>`;
+  if(sim.builds.circle)s+=`<ellipse cx="500" cy="466" rx="142" ry="33" fill="none" stroke="#9a6d14" stroke-width="4" stroke-dasharray="3 12"/>`;
+  if(sim.builds.hall)s+=`<g><rect x="664" y="330" width="66" height="58" rx="5" fill="#d9c9a8"/><path d="M656 332 L697 300 L738 332 Z" fill="#6b4f8a"/><rect x="686" y="356" width="22" height="32" fill="#5a4330"/><text x="697" y="420" text-anchor="middle" font-size="12" fill="#33402f">Hall of Themes</text></g>`;
+  if(sim.builds.observatory)s+=`<g><path d="M330 324 a28 24 0 0 1 56 0 Z" fill="#315f7d"/><path d="M372 306 l26 -18" stroke="#33414d" stroke-width="7" stroke-linecap="round"/></g>`;
+  if(sim.builds['beacon-garden']){
+    for(let i=0;i<10;i++){const x=726+i*19;s+=`<circle cx="${x}" cy="${404+(i%2)*10}" r="5" fill="${i%2?'#ffd95e':'#d97a3f'}"/>`}
+  }
+  $('dyn-builds').innerHTML=s;
+}
+
+/* --- HUD, log, charts --- */
+const SOURCE_LABELS={personalQuest:'Quest /25',theme:'Theme /40',review:'Review /20',presentation:'Present /15'};
+function render(events,announce){
+  $('sWeek').textContent=sim.week;
+  $('sDay').textContent=DAYS[sim.day];
+  $('sResidents').textContent=joinedResidents(sim).length+' / 7';
+  $('sTimber').textContent=sim.landmarkFund?sim.timber+' (fund '+sim.fundBalance+')':sim.timber;
+  $('sBundles').textContent=sim.bundlesDone;
+  $('sQuorum').textContent=sim.activeIds.length?quorumFor(sim.activeIds.length)+' of '+sim.activeIds.length:'—';
+  $('sMon').textContent=MONUMENT_TIERS[sim.monument]
+    +(sim.monumentState!=='standing'?' ('+sim.monumentState+')':'');
+  for(const r of sim.residents){
+    const g=$('char-'+r.id);if(g)g.style.display=r.joined?'block':'none';
+  }
+  $('residents').innerHTML=joinedResidents(sim).map(r=>{
+    const wk=Object.values(r.week).reduce((a,b)=>a+b,0);
+    const queued=r.queue.reduce((a,q)=>a+q.amount,0);
+    const caps=Object.keys(RENOWN_CAPS).map(k=>`
+      <div class="caprow"><span>${SOURCE_LABELS[k]}</span>
+      <span class="bar" aria-hidden="true"><i style="width:${Math.round((r.week[k]||0)/RENOWN_CAPS[k]*100)}%;background:${r.color}"></i></span>
+      <span>${r.week[k]||0}/${RENOWN_CAPS[k]}</span></div>`).join('');
+    return `<div class="resident"><h3><span class="dot" aria-hidden="true" style="background:${r.color}"></span>${esc(r.name)} · L${levelForRenown(r.lifetime)}</h3>
+      <div class="small">${esc(r.role)} · ${HOUSE_TIERS[Math.min(5,levelForRenown(r.lifetime)-1)]} (${esc(r.flavour)})</div>
+      <div><strong>${r.lifetime}</strong> lifetime Renown · ${wk}/100 this week${queued?' · '+queued+' queued':''}</div>
+      <div class="small">Now: ${esc(r.currentTask)}</div>${caps}</div>`;
+  }).join('');
+  $('legend').innerHTML=sim.residents.map(r=>
+    `<span aria-hidden="true" style="color:${r.color}">●</span> ${esc(r.name)}`).join(' · ');
+  const lh=sim.history[sim.history.length-1];
+  /* Both branches always write, so a reset can never leave stale values. */
+  $('timberSummary').textContent=lh
+    ?`Week ${lh.week}: Timber balance ${lh.timber}, Monument ${MONUMENT_TIERS[lh.monument]} (${lh.monumentState}), ${lh.bundles} bundle(s) completed, +${lh.timberEarned} Timber earned.`
+    :'No weeks settled yet.';
+  $('chartSummary').textContent=lh
+    ?`Week ${lh.week}: `
+      +joinedResidents(sim).map(r=>`${r.name} ${lh.renown[r.id]!==undefined?lh.renown[r.id]:'—'}`).join(', ')
+      +`. Timber ${lh.timber}, Monument ${MONUMENT_TIERS[lh.monument]}, ${lh.bundles} bundle(s), quorum ${lh.quorum} of ${lh.active} active.`
+    :'No weeks settled yet.';
+  renderChartTables();
+  /* Log: keep the reader's place if they scrolled up to read. */
+  const log=$('log');
+  const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<48;
+  const keepTop=log.scrollTop;
+  log.innerHTML=sim.log.length
+    ?sim.log.slice(-220).map(l=>`<li>${esc(l)}</li>`).join('')
+    :'<li class="small">No events yet — press Play or Step day.</li>';
+  /* Rebuilding innerHTML resets scrollTop: restore it unless pinned to the end. */
+  log.scrollTop=pinned?log.scrollHeight:keepTop;
+  const lastText=sim.log[sim.log.length-1];
+  $('sceneSummary').textContent=`Week ${sim.week}, ${DAYS[sim.day]}. ${joinedResidents(sim).length} residents, `
+    +`${sim.timber} Timber, Monument at ${MONUMENT_TIERS[sim.monument]} (${sim.monumentState}).`
+    +(lastText?' Latest: '+lastText:'');
+  if(events&&events.length){
+    /* While playing, announce only settle/join/monument; bundle-by-bundle
+       news would queue up in the live region at brisk paces. */
+    const notable=events.filter(e=>(announce?['settle','join','monument','bundle']:['settle','join','monument']).includes(e.kind));
+    if(announce||notable.length){
+      const e=(notable[notable.length-1]||events[events.length-1]);
+      if(e&&e.text)$('status').textContent=`Week ${sim.week}, ${DAYS[sim.day]}. ${e.text}`;
+    }
+    if(events.some(e=>e.kind==='bundle'&&e.text.includes('complete')))beep(3);
+    else if(events.some(e=>e.kind==='monument'||e.kind==='join'))beep(4);
+    else if(events.some(e=>e.kind==='rejected'))beep(0);
+  }
+  renderTree();renderMonument();renderHouses();renderBuilds();drawCharts();
+}
+/* Rebuild the data tables only when the settled history actually changes
+   (render() runs every simulated day; history changes once a week). */
+let lastChartTableKey=null;
+function renderChartTables(){
+  const h=sim.history;
+  const key=h.length?h.length+'|'+JSON.stringify(h[h.length-1]):'empty';
+  if(key===lastChartTableKey)return;
+  lastChartTableKey=key;
+  $('chartRenownData').innerHTML=renownTableHTML(h,sim.residents);
+  $('chartTimberData').innerHTML=timberTableHTML(h);
+}
+function wireChartToggle(btnId,wrapId,label){
+  const btn=$(btnId),wrap=$(wrapId);
+  let shown=false;
+  const apply=()=>{
+    wrap.classList.toggle('visually-hidden',!shown);
+    btn.setAttribute('aria-expanded',String(shown));
+    btn.textContent=(shown?'Hide':'Show')+' data table — '+label;
+  };
+  btn.addEventListener('click',()=>{shown=!shown;apply()});
+  apply();
+}
+function drawCharts(){
+  const h=sim.history;
+  const c1=$('chartRenown'),x1=c1.getContext('2d');
+  x1.clearRect(0,0,c1.width,c1.height);
+  x1.strokeStyle='#cbbfa5';x1.strokeRect(38,12,c1.width-50,c1.height-46);
+  if(h.length){
+    const max=Math.max(600,...h.flatMap(p=>Object.values(p.renown)));
+    for(const r of sim.residents){
+      const pts=h.map((p,j)=>p.renown[r.id]===undefined?null:
+        [38+(c1.width-50)*(h.length===1?.5:j/(h.length-1)),
+         12+(c1.height-46)*(1-p.renown[r.id]/max)]).filter(Boolean);
+      if(!pts.length)continue;
+      x1.beginPath();x1.strokeStyle=r.color;x1.lineWidth=3;
+      pts.forEach((pt,j)=>j?x1.lineTo(pt[0],pt[1]):x1.moveTo(pt[0],pt[1]));
+      x1.stroke();
+      x1.beginPath();x1.fillStyle=r.color;
+      x1.arc(pts[pts.length-1][0],pts[pts.length-1][1],4,0,7);x1.fill();
+    }
+    x1.fillStyle='#4f6357';x1.font='14px Georgia';x1.fillText('max '+max,42,26);
+  }else{x1.fillStyle='#4f6357';x1.font='16px Georgia';x1.fillText('Settle a week to see Renown lines.',50,58)}
+  const c2=$('chartTimber'),x2=c2.getContext('2d');
+  x2.clearRect(0,0,c2.width,c2.height);
+  x2.strokeStyle='#cbbfa5';x2.strokeRect(38,12,c2.width-50,c2.height-46);
+  if(h.length){
+    const max=Math.max(300,...h.map(p=>p.timber)),bw=(c2.width-50)/h.length;
+    h.forEach((p,j)=>{
+      const bh=(c2.height-46)*p.timber/max;
+      x2.fillStyle='#35634a';
+      x2.fillRect(38+j*bw+2,c2.height-34-bh,Math.max(2,bw-4),bh);
+    });
+    x2.beginPath();x2.strokeStyle='#9a6d14';x2.lineWidth=3;
+    h.forEach((p,j)=>{
+      const X=38+bw*(j+.5),Y=12+(c2.height-46)*(1-p.monument/6);
+      j?x2.lineTo(X,Y):x2.moveTo(X,Y);
+    });
+    x2.stroke();
+    x2.fillStyle='#4f6357';x2.font='14px Georgia';x2.fillText('max '+max+' Timber',42,26);
+  }else{x2.fillStyle='#4f6357';x2.font='16px Georgia';x2.fillText('Settle a week to see Timber bars.',50,58)}
+}
+
+/* --- sound: off by default, unlocked inside a user gesture --- */
+function unlockAudio(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    audioCtx=audioCtx||new AC();
+    if(audioCtx.state!=='running')return audioCtx.resume().catch(()=>{});
+  }catch(e){}
+  return null;
+}
+function beep(i,retried){
+  if(!$('sound').checked)return;
+  try{
+    const pending=unlockAudio();
+    if(!audioCtx)return;
+    if(audioCtx.state!=='running'){
+      /* First tone after enabling sound: wait for the unlock to land, once.
+         If the context stays suspended (interrupted/blocked), stay silent
+         rather than chaining resume() promises forever. */
+      if(!retried&&pending&&pending.then)pending.then(()=>beep(i,true));
+      return;
+    }
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=[196,261.6,329.6,392,523.3][i%5];o.type='sine';
+    g.gain.setValueAtTime(.0001,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.1,audioCtx.currentTime+.04);
+    g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.7);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};
+    o.start();o.stop(audioCtx.currentTime+.75);
+  }catch(e){}
+}
+
+/* --- controls --- */
+function advance(days){
+  const events=runDays(sim,days);
+  applyVisualEvents(events);
+  render(events,true);
+}
+function startEconomyTimer(){
+  if(timer)return;
+  timer=setInterval(()=>{
+    /* A tick queued just before the tab hid must not advance a day unseen. */
+    if(document.hidden){suspendEconomy();return}
+    const ev=stepDay(sim);applyVisualEvents(ev);render(ev,false);
+  },Number($('pace').value)||1600);
+}
+function suspendEconomy(){
+  if(!timer)return; /* already paused/suspended: keep any pending resume */
+  clearInterval(timer);timer=null;resumeOnVisible=true;
+  /* Buttons stay in the playing state, so Pause can still cancel the resume. */
+  cancelSuspendAnnouncement();
+  suspendAnnounceTimer=setTimeout(()=>{
+    suspendAnnounceTimer=null;
+    if(!resumeOnVisible||!document.hidden)return; /* superseded meanwhile */
+    suspendAnnounced=true;
+    $('status').textContent=`Simulation paused while this tab is hidden — week ${sim.week}, ${DAYS[sim.day]}. It will resume when you return; no days pass unseen.`;
+  },SUSPEND_ANNOUNCE_DELAY_MS);
+}
+function resumeEconomy(){
+  if(!resumeOnVisible||document.hidden)return;
+  resumeOnVisible=false;
+  const wasAnnounced=suspendAnnounced,wasPending=suspendAnnounceTimer!==null;
+  cancelSuspendAnnouncement();suspendAnnounced=false;
+  startEconomyTimer(); /* reads the current pace, even if changed while hidden */
+  if(wasAnnounced)
+    $('status').textContent=`Simulation resumed — week ${sim.week}, ${DAYS[sim.day]}. It was paused while this tab was hidden, so no days passed unseen.`;
+  else if(!wasPending) /* Play was pressed while hidden: confirm it started */
+    $('status').textContent=`Simulation playing — week ${sim.week}, ${DAYS[sim.day]}.`;
+  /* wasPending only: rapid hide/show coalesced — #status was never
+     touched, so there is nothing to announce on return either. */
+}
+function play(focusPause){
+  if(timer||resumeOnVisible)return; /* already playing, or suspended while hidden */
+  $('play').disabled=true;$('pause').disabled=false;
+  if(document.hidden)resumeOnVisible=true; /* start on return, not unseen */
+  else startEconomyTimer();
+  if(focusPause)$('pause').focus();
+}
+function pause(focusBack){
+  if(timer)clearInterval(timer);
+  /* Explicit pause — and reset/step/fast-forward, which call pause() —
+     cancels any pending auto-resume, even while the tab is hidden. It
+     also cancels a pending suspend announcement (so it cannot overwrite
+     the step/reset status a second later) and corrects a suspend message
+     already showing, which would otherwise promise a resume that is no
+     longer coming; step/reset overwrite this correction in the same
+     handler, so the live region only ever speaks their final text. */
+  timer=null;resumeOnVisible=false;
+  const wasAnnounced=suspendAnnounced;
+  cancelSuspendAnnouncement();suspendAnnounced=false;
+  if(wasAnnounced)$('status').textContent='Simulation paused. Press Play to resume.';
+  $('play').disabled=false;$('pause').disabled=true;
+  if(focusBack)$('play').focus();
+}
+const MODE_NOTES={
+  random:'Random pace: activity and holding weeks vary by seed.',
+  steady:'Steady Village: regular activity, no holding weeks — the honest baseline.',
+  quiet:'Quiet Weeks & Sanctuary: travel/holiday weeks hold the Monument in Restorative Sanctuary; quiet is slowness, not failure.',
+  farming:'Farming Attempt (naive): repeat build claims, dodged Civic work, occasional self-verification — watch diminishing returns and the Civic gate stall it. The smarter exploit balance runs found — rotating all four types with minimum compliant Civic work — is not simulated here; see the Anti-farming rule below.'};
+function updateModeNote(){$('modeNote').textContent=MODE_NOTES[$('mode').value]||''}
+function updateDefenceNote(){
+  const d=defenceOpts(),on=[];
+  if(d.bundleCreditCap)on.push('bundle credit ≤2/resident/week');
+  if(d.distinctMediumCivic)on.push('medium Civic from ≥2 distinct residents');
+  if($('oneMedium').checked)on.push('at most 1 medium bundle/week (rest small)');
+  if($('reviewBase15').checked)on.push('review base 10\u219215 Renown (cap still 20)');
+  if($('catalogueDepth').checked)on.push('24-build catalogue + seasonal project line (spend options only)');
+  if($('landmarkFund').checked)on.push('earmarked landmark fund (every '+$('landmarkFundEvery').value+'th bundle sequestered, gathering-set rate)');
+  if($('landmarkFundRelease').checked)on.push('landmark-fund release valve (week-26 review, pace-review response: '+$('landmarkFundPaceReviewMode').value+')');
+  if(Number($('landmarkFundReserveFloor').value)>0)on.push('landmark-fund free-Timber reserve floor '+$('landmarkFundReserveFloor').value+' (earmarking pauses rather than take free Timber below the floor; skipped earmarks are not owed)');
+  if($('repeatableMedium').checked)on.push('repeatable medium lines (one 300-Timber renewal per branch, at most once per line per year)');
+  if($('sameGathering').checked)on.push('décor + seasonal in the same gathering (up to one extra décor and one extra seasonal after a successful main choice, each 30%, free Timber only)');
+  $('defenceNote').textContent=on.length
+    ?'Proposal variant(s) ON: '+on.join(' + ')+'. Proposal only — not in the charter, nothing posted or merged. Same seed + mode replays the same village weeks; only bundle eligibility/sizing, (for the review-base variant) Renown per review, and (for the catalogue variant) the gathering spend options change.'
+    :'Proposal defences/variant are off: charter caps and gates as written, 2 medium + 2 small bundles (the activity, spend and Monument pacing around them are illustrative — see Compressed time). Toggling any restarts the same seed + mode, so the same village weeks replay with only bundle eligibility/sizing changed. None of them touches Renown.';
+}
+function reset(){
+  pause();
+  sim=createSim({seed:$('seed').value,mode:$('mode').value,...proposalOpts()});
+  visualRng=mulberry32(hashSeed(sim.seed+'|visual'));
+  initChars();
+  $('status').textContent='Ready. Press Play, or step a day. Same seed + mode always replays the same village.';
+  $('testout').textContent='';
+  updateModeNote();
+  updateDefenceNote();
+  render();
+}
+function applyReduced(){
+  document.body.classList.toggle('reduced',reduced());
+  if(reduced())for(const r of sim.residents){const v=visuals[r.id];v.x=v.tx;v.y=v.ty}
+}
+$('sound').addEventListener('change',()=>{if($('sound').checked)beep(2)});
+let reducedManual=false;
+$('reduced').addEventListener('change',()=>{reducedManual=true;applyReduced()});
+$('play').addEventListener('click',()=>{if($('sound').checked)unlockAudio();play(true)});
+$('pause').addEventListener('click',()=>pause(true));
+$('stepDay').addEventListener('click',()=>{pause();if($('sound').checked)unlockAudio();advance(1)});
+$('stepWeek').addEventListener('click',()=>{pause();if($('sound').checked)unlockAudio();advance(7)});
+$('ff4').addEventListener('click',()=>{pause();if($('sound').checked)unlockAudio();advance(28)});
+$('ff12').addEventListener('click',()=>{pause();if($('sound').checked)unlockAudio();advance(84)});
+$('reset').addEventListener('click',reset);
+$('mode').addEventListener('change',reset);
+$('seed').addEventListener('change',reset);
+$('defenceCredit').addEventListener('change',reset);
+$('defenceCivic').addEventListener('change',reset);
+$('oneMedium').addEventListener('change',reset);
+$('reviewBase15').addEventListener('change',reset);
+$('catalogueDepth').addEventListener('change',reset);
+$('landmarkFund').addEventListener('change',reset);
+$('landmarkFundEvery').addEventListener('change',reset);
+$('landmarkFundRelease').addEventListener('change',reset);
+$('landmarkFundPaceReviewMode').addEventListener('change',reset);
+$('landmarkFundReserveFloor').addEventListener('change',reset);
+$('repeatableMedium').addEventListener('change',reset);
+$('sameGathering').addEventListener('change',reset);
+$('pace').addEventListener('change',()=>{if(timer||resumeOnVisible){const hadFocus=document.activeElement===$('pause');pause();play(hadFocus)}});
+$('selftest').addEventListener('click',()=>{
+  const t=runSelfTests(),passed=t.filter(x=>x.pass).length;
+  const msg=`Self-tests: ${passed}/${t.length} passed`
+    +(passed===t.length?' ✓':' — FAILED: '+t.filter(x=>!x.pass).map(x=>x.name).join(', '));
+  $('testout').textContent='';
+  setTimeout(()=>{$('testout').textContent=msg},30);
+});
+$('sceneWrap').addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const wrap=$('sceneWrap');
+  const scrollable=wrap.scrollWidth>wrap.clientWidth+4;
+  if(e.code==='Space'){e.preventDefault();if($('sound').checked)unlockAudio();(timer||resumeOnVisible)?pause():play()}
+  else if(e.key==='n'||e.key==='N'||(e.key==='ArrowRight'&&!scrollable)){
+    e.preventDefault();pause();if($('sound').checked)unlockAudio();advance(1)}
+  else if(e.key==='w'||e.key==='W'){e.preventDefault();pause();if($('sound').checked)unlockAudio();advance(7)}
+  /* ArrowLeft/ArrowRight on a scrollable scene: native sideways scrolling. */
+});
+if(reducedQuery){
+  const onReducedChange=e=>{
+    if(reducedManual)return; /* the person's own toggle outranks the OS setting */
+    $('reduced').checked=e.matches;applyReduced()};
+  if(typeof reducedQuery.addEventListener==='function')
+    reducedQuery.addEventListener('change',onReducedChange);
+  else if(typeof reducedQuery.addListener==='function')
+    reducedQuery.addListener(onReducedChange); /* legacy Safari/WebKit */
+}
+wireChartToggle('chartRenownToggle','chartRenownData','Renown by week');
+wireChartToggle('chartTimberToggle','chartTimberData','Timber and Monument by week');
+if(document.addEventListener)document.addEventListener('visibilitychange',onVisibilityChange);
+applyReduced();
+updateModeNote();
+updateDefenceNote();
+initChars();
+render();
+queueFrame();
+})();
+}
+if(typeof module!=='undefined')module.exports={createSim,stepDay,runDays,runWeeks,runSelfTests,
+  awardRenown,evaluateBundle,formBundles,advanceMonument,verifyClaim,quorumFor,
+  diminishingFactor,newcomerStartLevel,newcomerStartRenown,levelForRenown,joinedResidents,
+  normaliseDefences,PROPOSED_BUNDLE_CREDIT_CAP,
+  renownTableHTML,timberTableHTML,shiftVisualDeadlines,
+  RENOWN_CAPS,MONUMENT_TIERS,RESIDENT_DEFS,BUILDS,CATALOGUE_BUILDS,SEASONAL_PROJECTS,
+  LANDMARK_FUND_EVERY,LANDMARK_FUND_RATES,LANDMARK_FUND_RELEASE_WEEK,
+  LANDMARK_FUND_RELEASE_BELOW,LANDMARK_FUND_RESERVE_FLOORS,LANDMARK_FUND_PACE_REVIEW_MODES,partialHalfRelease,revotedRate,fundTarget,REPEATABLE_MEDIUM_PROJECTS,SAME_GATHERING_EXTRA_BUY_P};
+</script></body></html>

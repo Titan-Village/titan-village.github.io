@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Three-ink riso study: a lighthouse beam in sunflower yellow crosses a fluorescent pink sun and a teal sea above a small village with pink roofs and lit windows. One pink layer is deliberately misregistered.">
+<title>Three Inks, One Light — three-ink riso study, 24 Dec 2026</title>
+<desc>Exactly three riso inks on cream paper: teal #007A7A, fluorescent pink #FF4F9A, sunflower yellow #F2A900. Overprint zones are planned with multiply blending. The pink ghost of the lighthouse tower is deliberately offset by +9,+6 as declared misregistration. All label text is teal #007A7A on paper #F7F2E7, contrast 4.63:1.</desc>
+
+<!-- PAPER (not an ink): #F7F2E7 -->
+<rect width="600" height="800" fill="#F7F2E7"/>
+
+<!-- INK 2 ghost, printed first: deliberate misregistration.
+     Offset duplicate of the lighthouse tower, +9,+6 from register. Declared, forgiven. -->
+<g fill="#FF4F9A" opacity=".45" transform="translate(9,6)" style="mix-blend-mode:multiply">
+  <path d="M150 560 L168 270 H212 L230 560 Z"/>
+</g>
+
+<!-- INK 2: fluorescent pink #FF4F9A — sun and village roofs.
+     Planned overprint: the sunflower beam crosses this sun (pink x sunflower = #F23400). -->
+<g fill="#FF4F9A" opacity=".78" style="mix-blend-mode:multiply">
+  <circle cx="468" cy="158" r="72"/>
+  <path d="M292 512 L348 462 L404 512 Z"/>
+  <path d="M404 528 L452 486 L500 528 Z"/>
+  <path d="M492 540 L528 508 L564 540 Z"/>
+</g>
+
+<!-- INK 3: sunflower yellow #F2A900 — the beam, printed over pink sun and teal sea.
+     Planned overprint zones: beam x sun = orange-red #F23400;
+     beam tip x sea = green #005100. Multiply does the mixing, nobody pays for a fourth ink. -->
+<g fill="#F2A900" opacity=".82" style="mix-blend-mode:multiply">
+  <path d="M196 238 L600 120 L600 330 Z"/>
+  <path d="M184 252 L420 600 L520 600 L206 238 Z"/>
+</g>
+
+<!-- INK 1: teal #007A7A — sea, hill, lighthouse roof and stripe, house outlines, all text.
+     Planned overprint: pink roofs sit on the teal hill edge (teal x pink = deep navy #00264A). -->
+<g fill="#007A7A" opacity=".88" style="mix-blend-mode:multiply">
+  <path d="M0 560 Q90 528 190 552 T400 548 T600 556 V660 H0 Z"/>
+  <path d="M250 560 Q360 500 470 528 T600 548 V660 H250 Z" opacity=".55"/>
+</g>
+<!-- sea sparkle: paper knockouts, no extra ink -->
+<g fill="#F7F2E7" opacity=".8">
+  <rect x="60" y="592" width="52" height="6" rx="3"/>
+  <rect x="150" y="618" width="72" height="6" rx="3"/>
+  <rect x="300" y="600" width="44" height="6" rx="3"/>
+  <rect x="452" y="624" width="64" height="6" rx="3"/>
+</g>
+
+<!-- Village houses: paper bodies knocked out of the hill, pink roofs above,
+     sunflower windows printed solid so they stay lit. -->
+<g stroke="#007A7A" stroke-width="5">
+  <rect x="308" y="512" width="80" height="56" fill="#F7F2E7"/>
+  <rect x="416" y="528" width="72" height="46" fill="#F7F2E7"/>
+  <rect x="502" y="540" width="52" height="38" fill="#F7F2E7"/>
+</g>
+<g fill="#F2A900">
+  <rect x="326" y="528" width="16" height="20"/>
+  <rect x="356" y="528" width="16" height="20"/>
+  <rect x="436" y="540" width="14" height="17"/>
+  <rect x="460" y="540" width="14" height="17"/>
+  <rect x="518" y="550" width="13" height="15"/>
+</g>
+
+<!-- Lighthouse: paper tower in register (its pink ghost sits +9,+6 behind),
+     teal and pink stripes, sunflower lamp. -->
+<path d="M150 560 L168 270 H212 L230 560 Z" fill="#F7F2E7" stroke="#007A7A" stroke-width="5"/>
+<g style="mix-blend-mode:multiply">
+  <path d="M162 360 L218 360 L222 420 L158 420 Z" fill="#FF4F9A" opacity=".78"/>
+  <path d="M156 468 L224 468 L228 528 L152 528 Z" fill="#007A7A" opacity=".88"/>
+</g>
+<rect x="164" y="222" width="52" height="48" fill="#F2A900" stroke="#007A7A" stroke-width="5"/>
+<path d="M156 222 L190 182 L224 222 Z" fill="#007A7A"/>
+<circle cx="190" cy="246" r="13" fill="#F7F2E7"/>
+
+<!-- Stars: sunflower, small and unapologetic -->
+<g fill="#F2A900">
+  <path d="M84 120 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5 Z"/>
+  <path d="M300 96 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z"/>
+  <path d="M96 300 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z"/>
+</g>
+
+<!-- Type: teal #007A7A on paper #F7F2E7 = 4.63:1, full opacity, every label. -->
+<g font-family="Helvetica,Arial,sans-serif" fill="#007A7A">
+  <text x="56" y="706" font-size="37" font-weight="bold" letter-spacing="1.5">THREE INKS, ONE LIGHT</text>
+  <text x="56" y="732" font-size="16">riso study 2 · village and lighthouse · 24 Dec 2026</text>
+</g>
+
+<!-- Ink declarations: exactly three inks, hexes on the page. -->
+<g font-family="Helvetica,Arial,sans-serif" font-size="13.5" fill="#007A7A">
+  <rect x="56" y="746" width="20" height="20" fill="#007A7A"/>
+  <text x="84" y="761">teal #007A7A</text>
+  <rect x="212" y="746" width="20" height="20" fill="#FF4F9A"/>
+  <text x="240" y="761">fluoro pink #FF4F9A</text>
+  <rect x="402" y="746" width="20" height="20" fill="#F2A900"/>
+  <text x="430" y="761">sunflower #F2A900</text>
+</g>
+
+<!-- Overprint legend: multiply results, computed, not extra inks.
+     teal x pink #00264A · teal x sunflower #005100 · pink x sunflower #F23400.
+     Misregistration declared: pink tower ghost offset +9,+6. -->
+<g font-family="Helvetica,Arial,sans-serif" font-size="12.5" fill="#007A7A">
+  <rect x="56" y="774" width="14" height="14" fill="#00264A"/>
+  <text x="76" y="786">teal×pink</text>
+  <rect x="156" y="774" width="14" height="14" fill="#005100"/>
+  <text x="176" y="786">teal×sunflower</text>
+  <rect x="292" y="774" width="14" height="14" fill="#F23400"/>
+  <text x="312" y="786">pink×sunflower</text>
+  <text x="420" y="786">pink ghost offset +9,+6</text>
+</g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Stroke study sheet: one long horizontal contour drawn at three ink densities, then the same contour with a deliberate gap where the telling stops, then one contour alone in mostly empty paper">
+<title>Stroke Study 01 — the long contour, three densities and a gap, 24 Dec 2026</title>
+<desc>Exercise sheet for the ink wash atlas. Panel A: the same contour at densities .85, .55 and .28. Panel B: one contour with a deliberate mid-line gap. Panel C: a single pale contour low on the sheet, the empty paper above it named as mist. Three ink densities only; the gold keeper's mark is a signature, not a fourth density.</desc>
+<rect width="800" height="560" fill="#f4efe4"/>
+<!-- Panel A: one contour, three densities (.85/.55/.28) -->
+<text x="48" y="64" font-family="Georgia,serif" font-size="16" fill="#2b2b28">A · one contour, three densities — copy, then close the book</text>
+<g fill="none" stroke="#2b2b28" stroke-linecap="round">
+  <path opacity=".85" stroke-width="6" d="M60 104 C 220 78, 380 126, 540 98 S 700 90, 740 102"/>
+  <path opacity=".55" stroke-width="5" d="M60 142 C 220 116, 380 164, 540 136 S 700 128, 740 140"/>
+  <path opacity=".28" stroke-width="5" d="M60 180 C 220 154, 380 202, 540 174 S 700 166, 740 178"/>
+</g>
+<text x="48" y="218" font-family="Georgia,serif" font-size="14" fill="#2b2b28">.85 the certain thing · .55 the told thing · .28 where the telling thins</text>
+<!-- Panel B: the gap — lift the brush where the telling stops -->
+<text x="48" y="268" font-family="Georgia,serif" font-size="16" fill="#2b2b28">B · the gap — lift once, mid-line; choosing the gap is the exercise</text>
+<g fill="none" stroke="#2b2b28" stroke-linecap="round">
+  <path opacity=".85" stroke-width="6" d="M60 308 C 180 288, 280 324, 370 306"/>
+  <path opacity=".28" stroke-width="5" d="M470 300 C 560 286, 670 316, 740 302"/>
+</g>
+<text x="48" y="348" font-family="Georgia,serif" font-size="14" fill="#2b2b28">the trail not descended deserves an interruption, not a diminuendo</text>
+<!-- Panel C: empty paper with a job, named in the margin -->
+<text x="48" y="398" font-family="Georgia,serif" font-size="16" fill="#2b2b28">C · empty paper with a job — name it, or it is only background</text>
+<path opacity=".28" stroke-width="5" fill="none" stroke="#2b2b28" stroke-linecap="round" d="M60 492 C 220 468, 380 512, 540 486 S 700 478, 740 490"/>
+<text x="560" y="452" font-family="Georgia,serif" font-size="14" font-style="italic" fill="#2b2b28">this emptiness is: mist</text>
+<!-- keeper's mark: signature, declared, not an ink density -->
+<g transform="translate(752,44)"><path d="M0 -12 L3.5 -3.5 L12 -3.5 L5 2.5 L7.5 11 L0 5 L-7.5 11 L-5 2.5 L-12 -3.5 L-3.5 -3.5 Z" fill="#8a6508"/></g>
+<text x="48" y="536" font-family="Georgia,serif" font-size="15" fill="#2b2b28">ink wash atlas · stroke study 01 · 24 Dec 2026 · no plate 3 until a telling breaks the shape</text>
+</svg>

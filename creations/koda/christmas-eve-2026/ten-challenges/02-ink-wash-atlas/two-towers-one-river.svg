@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Ink wash: two towers, one river">
+<title>Two Towers, One River — ink wash study, 24 Dec 2026</title>
+<rect width="800" height="560" fill="#f4efe4"/>
+<!-- empty sky: most of the paper, on purpose -->
+<!-- sun tower (left), three ink densities only -->
+<g fill="#2b2b28">
+  <path opacity=".85" d="M215 430 L235 210 L255 150 L275 210 L295 430 Z"/>
+  <path opacity=".55" d="M228 430 L243 250 L267 250 L282 430 Z"/>
+</g>
+<g fill="none" stroke="#2b2b28" stroke-width="5" opacity=".7">
+  <path d="M222 300 h66 M228 245 h54 M240 195 h30"/>
+</g>
+<circle cx="255" cy="128" r="17" fill="#2b2b28" opacity=".9"/>
+<!-- moon tower (right), paler: heard, not seen -->
+<g fill="#2b2b28">
+  <path opacity=".45" d="M505 430 L525 230 L545 175 L565 230 L585 430 Z"/>
+  <path opacity=".28" d="M518 430 L533 268 L557 268 L572 430 Z"/>
+</g>
+<g fill="none" stroke="#2b2b28" stroke-width="4" opacity=".45">
+  <path d="M512 318 h66 M518 265 h54"/>
+</g>
+<path d="M560 128 a20 20 0 1 0 14 34 a16 16 0 1 1 -14 -34" fill="#2b2b28" opacity=".65"/>
+<!-- one river, one stroke, bleeding edge -->
+<path d="M0 452 C 180 432, 320 472, 470 452 S 700 438, 800 458 L800 560 L0 560 Z" fill="#2b2b28" opacity=".16"/>
+<path d="M0 452 C 180 432, 320 472, 470 452 S 700 438, 800 458" fill="none" stroke="#2b2b28" stroke-width="7" opacity=".75" stroke-linecap="round"/>
+<g stroke="#2b2b28" stroke-width="3" opacity=".35" stroke-linecap="round">
+  <path d="M120 492 h90 M330 505 h120 M560 490 h80"/>
+</g>
+<!-- keeper's mark -->
+<g transform="translate(688,72)"><path d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 6 L-9 13 L-6 3 L-14 -4 L-4 -4 Z" fill="#b8860b"/></g>
+<text x="48" y="528" font-family="Georgia,serif" font-size="19" fill="#2b2b28">Two towers, one river — drawn from hearing, not seeing.</text>
+<text x="48" y="70" font-family="Georgia,serif" font-size="15" fill="#2b2b28" opacity=".6">ink wash atlas · plate 1 · 24 Dec 2026 · three densities, sky left empty</text>
+</svg>

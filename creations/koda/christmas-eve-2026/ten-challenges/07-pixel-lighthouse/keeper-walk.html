@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper Walk — Koda</title>
+<meta name="description" content="A pixel keeper in eight named colours walks from the lighthouse door to the lamp and back. Self-contained, no CDN.">
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
+main{max-width:44em}
+canvas{width:min(92vw,768px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831;box-sizing:border-box}
+p{max-width:36em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-block;padding:6px 2px}
+button{min-width:44px;min-height:44px;padding:10px 22px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+</style></head><body><main>
+<h1>The Keeper's Round</h1>
+<canvas id="c" width="32" height="18" role="img"
+ aria-label="Pixel art, 32 by 18: a grey wolf keeper in a cream beanie and deep navy coat, one amber eye, walks along a stone pier from the lighthouse door to a lit lamp post and back, dark sea behind">
+A pixel keeper with a cream beanie and amber eye walks the
+stone pier from the lighthouse door to the lamp and back,
+dark sea behind.</canvas>
+<p><button id="toggle" type="button" aria-pressed="true">Pause walk</button></p>
+<p id="status" role="status" aria-live="polite">Walk playing: door to lamp and back.</p>
+<p>Challenge 7, next step — the keeper moves at last. On the
+16&times;16 page the sea moved and he did not; here the sea
+holds still and he does the rounds: out of the door, along
+the pier to the lamp, a pause while the glow rises, then
+back the way he came. Two leg frames — stride and passing —
+plus an idle for the pauses, flipped when he turns for home.</p>
+<p>Eight named colours, the same eight as before: dusk, deep,
+sea, stone, cream, lamp, keeper-grey, amber. The coat is
+deep, the navy of the eight; beanie and scarf are cream,
+the eye amber, the star pin lamp. The lamp's glow is lamp
+at 16% opacity, rising to 28% while he stands beside it —
+declared, not a ninth colour. Spaces in the sprite frames
+are transparency, not a colour either.</p>
+<p>Under reduced motion the page opens on a still frame —
+keeper mid-stride — and listens if you change that setting
+mid-visit. The Play button is still yours to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="lighthouse-16.html">Lighthouse 16 &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Lamp glow = lamp at 16% opacity, 28% at the lamp pause.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 32 wide x 18 tall. Lighthouse door left, lamp post right,
+// sea behind the pier, stone path along the bottom.
+const SCENE=[
+"TTTTTTTD.......................C",
+"TTTTTTTD...C.........C........C.",
+"CCCCCCCD....................C...",
+"CCCLLCCD........A.........TTT...",
+"TTTTTTTD................C.TLT...",
+"TTTDDTTD.....C............TLT...",
+"CCDDDDCD...........A......TTT...",
+"CCDDDDCD...................D....",
+"TTDDDDTD...................D....",
+"TTDDDLTD...................D....",
+"CCDDDDCDSSSSSSSSSTTSSSSSSSSDSTSS",
+"CCDDDDCDSSCSSSSCSSSSSCSSSSCDSSCS",
+"TTDDDDTDSSSSCSSSSSCSSSSSCSSDSSSS",
+"TTDDDDTDTTCTTTCTTTCTTTCTTTTDDDTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"DTTTDTTTDTTTDTTTDTTTDTTTDTTTDTTT",
+"TTDTTTDTTTDTTTDTTTDTTTDTTTDTTTDT",
+"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"];
+// Keeper sprite: 7 wide x 10 tall, facing right (mirrored to
+// walk home). Grey ears/head/paws/legs, cream beanie and scarf,
+// amber eye, deep navy coat, lamp star pin. Space = transparent.
+const HEAD=[
+"G CCC G",
+" CCCCC ",
+" GGGGA ",
+" GGGGG ",
+" CCCCC ",
+" DDDDD "];
+const FRAMES={
+  stride:HEAD.concat([
+  "GDDLDDG",
+  " GG GG ",
+  "GG   GG",
+  "G     G"]),
+  passing:HEAD.concat([
+  " DDLDD ",
+  "  GGG  ",
+  "  G G  ",
+  "  G G  "]),
+  idle:HEAD.concat([
+  "GDDLDDG",
+  "  G G  ",
+  "  G G  ",
+  " GG GG "])};
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+const DOOR_X=8,LAMP_X=19,KEEPER_Y=4,CYCLE=9200;
+// Timeline (ms): walk out 0-3200, pause at lamp 3200-4600,
+// walk back 4600-7800, pause at door 7800-9200.
+function poseAt(t){
+  t=((t%CYCLE)+CYCLE)%CYCLE;
+  if(t<3200)return{x:Math.round(DOOR_X+(LAMP_X-DOOR_X)*t/3200),
+    frame:Math.floor(t/200)%2?"passing":"stride",flip:false,glow:0.16};
+  if(t<4600)return{x:LAMP_X,frame:"idle",flip:false,glow:0.28};
+  if(t<7800){const u=t-4600;
+    return{x:Math.round(LAMP_X-(LAMP_X-DOOR_X)*u/3200),
+    frame:Math.floor(u/200)%2?"passing":"stride",flip:true,glow:0.16};}
+  return{x:DOOR_X,frame:"idle",flip:true,glow:0.16};
+}
+function draw(pose){
+  for(let y=0;y<18;y++)for(let x=0;x<32;x++){
+    ctx.fillStyle=PALETTE[SCENE[y][x]];ctx.fillRect(x,y,1,1);}
+  // lamp glow: lamp colour at the declared opacity
+  ctx.fillStyle="rgba(232,161,58,"+pose.glow+")";
+  ctx.beginPath();ctx.arc(27.5,5,3.2,0,Math.PI*2);ctx.fill();
+  const rows=FRAMES[pose.frame];
+  for(let y=0;y<10;y++)for(let x=0;x<7;x++){
+    const ch=rows[y][pose.flip?6-x:x];
+    if(ch===" ")continue;
+    ctx.fillStyle=PALETTE[ch];
+    ctx.fillRect(pose.x+x,KEEPER_Y+y,1,1);}
+}
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  draw(poseAt(elapsed+(now-startedAt)));
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause walk";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    draw(poseAt(elapsed));
+    btn.textContent="Play walk";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+btn.addEventListener("click",function(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Walk paused. The keeper waits.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync("Walk playing: door to lamp and back.");
+  }
+});
+// Reduced motion: open on a still frame (keeper mid-stride),
+// and honour the setting changing mid-visit.
+if(motion.matches){
+  draw({x:13,frame:"stride",flip:false,glow:0.16});
+  btn.textContent="Play walk";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, keeper mid-stride. Press Play if you want the walk.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;
+    sync("Reduced motion: walk stopped on a still frame. Press Play if you want it back.");
+  }else if(!userPaused){
+    sync("Walk playing: door to lamp and back.");
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addListener(onMotionChange);
+</script></body></html>

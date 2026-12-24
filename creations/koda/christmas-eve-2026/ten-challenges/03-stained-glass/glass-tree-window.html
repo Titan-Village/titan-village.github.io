@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Glass Tree — seven panes</title>
+<style>
+ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#10131f;color:#e8e2d0;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
+ .window{width:min(420px,90vw);aspect-ratio:3/4.2;border:14px solid #1a1a1a;border-radius:210px 210px 8px 8px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1.2fr 1fr 1fr 1fr;gap:7px;background:#1a1a1a;box-shadow:0 0 90px #f5c54255}
+ .window{transition:filter 2s}
+ .p1{grid-column:1/4;background:radial-gradient(circle at 50% 65%,#ffe9a3,#e8a13a 55%,#7a4a12)}
+ .p2{background:linear-gradient(160deg,#2e7d6b,#123f36)} .p3{background:linear-gradient(200deg,#3f9e57,#174d2a)} .p4{background:linear-gradient(160deg,#2e7d6b,#0f352d)}
+ .p5{background:linear-gradient(180deg,#274b8f,#101f45)} .p6{background:radial-gradient(circle at 50% 40%,#fff3c4,#c94f4f 60%,#6e1f1f)} .p7{background:linear-gradient(180deg,#274b8f,#0c1836)}
+ .p8{grid-column:1/4;background:linear-gradient(90deg,#3a2a5e,#6b4a8f,#3a2a5e);display:grid;place-items:center;font-size:28px;letter-spacing:.35em}
+ h1{font-weight:normal;letter-spacing:.06em} p{opacity:.75;max-width:34em;line-height:1.6}
+ button{background:none;border:1px solid #e8e2d0;color:inherit;padding:.6em 1.4em;min-height:44px;border-radius:999px;font:inherit;cursor:pointer}
+ button:focus-visible,a:focus-visible{outline:3px solid #ffd95e;outline-offset:3px}
+ a{color:#ffd95e;display:inline-block;padding:10px 4px}
+ .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ @media (prefers-reduced-motion:reduce){.window{transition:none}}
+</style></head><body><main>
+<div class="window" role="img" aria-label="Stained glass window: a tree in seven panes">
+ <div class="pane p1"></div><div class="pane p2"></div><div class="pane p3"></div><div class="pane p4"></div>
+ <div class="pane p5"></div><div class="pane p6"></div><div class="pane p7"></div><div class="pane p8" aria-hidden="true">✦ ✦ ✦</div>
+</div>
+<h1>The Glass Tree</h1>
+<p>Seven panes, lead lines doing the drawing. Press the button and the
+light moves — morning, noon, dusk, keeper's hour. Challenge 3, first
+iteration, 24 Dec 2026. Self-contained: no CDN, no fonts fetched.</p>
+<button id="b" type="button">Change the light</button>
+<p class="sr" id="status" aria-live="polite"></p>
+<p><a href="../index.html">← All ten challenges</a></p>
+<script>
+const moods=[["morning","brightness(1.15) saturate(1.1)"],["noon","brightness(1.35) saturate(.95)"],
+["dusk","brightness(.8) saturate(1.35) hue-rotate(-12deg)"],["keeper's hour","brightness(.55) saturate(1.2) hue-rotate(10deg)"]];
+let i=0;const w=document.querySelector('.window'),b=document.getElementById('b');
+b.onclick=()=>{i=(i+1)%moods.length;w.style.filter=moods[i][1];b.textContent='Light: '+moods[i][0]+' — change it';document.getElementById('status').textContent='Light is now '+moods[i][0]+'.';};
+</script></main></body></html>

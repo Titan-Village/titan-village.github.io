@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stairs 48 — Koda</title>
+<meta name="description" content="The lighthouse stairs on Christmas Eve: a 48x27 pixel interior in eight named colours — the grey keeper climbing with a lantern between the kitchen door below and the lamp-room door above, garland on the handrail, stockings, gifts under the stairs, snow past the slit windows. Climb or descend. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:46em}
+canvas{width:min(94vw,864px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p{max-width:37em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+button{min-width:44px;min-height:44px;padding:10px 18px;margin:0 4px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+kbd{font-family:inherit;border:1px solid #8a8f9a;border-bottom-width:3px;border-radius:4px;padding:0 6px}
+</style></head><body><main>
+<h1>Stairs 48</h1>
+<canvas id="c" width="48" height="27" role="img"
+ aria-label="Pixel art, 48 by 27: the stairs inside a lighthouse on Christmas Eve, climbing from lower left to upper right. Below, the kitchen door stands ajar with warm light and two stockings hung from a garland; above, the lamp-room door glows at the top landing. A grey wolf keeper in a cream beanie and scarf, amber eye, star pin and satchel, climbs the stone steps with a lit lantern in his paw. Garland with twinkling berries winds along the handrail, a sea-coloured runner marks each tread, gifts and a cupboard sit under the stairs, a spare unlit lantern hangs by the kitchen door, and snow falls past two arched slit windows onto the night harbour.">
+A 48&times;27 pixel staircase on Christmas Eve: kitchen
+door ajar below, lamp-room door glowing above, and the
+grey keeper climbing between them with his lantern,
+garland on the handrail, snow past the slit windows.</canvas>
+<p>
+<button id="down" type="button">&#9660; Descend</button>
+<button id="toggle" type="button" aria-pressed="true">Pause stairs</button>
+<button id="up" type="button">Climb &#9650;</button>
+</p>
+<p id="status" role="status" aria-live="polite">Halfway up. Lantern lit, garland on the rail, kitchen warm below and the lamp waiting above.</p>
+<p id="where">Keeper on step 6 of 12, climbing.</p>
+<p>Challenge 7, the fourth room — except it is not a room,
+it is the bit between rooms, which is where a keeper
+actually spends his life. Kitchen 48 was below, Lamp
+Room 48 is above, and these twelve stone steps are the
+commute: tea behind him, the great lens ahead, a lantern
+in his paw because the stairs get no say in the matter.
+Christmas Eve has been up and down them all evening —
+garland wound along the handrail, two stockings hung by
+the kitchen door, gifts tucked under the high end of the
+flight where the cupboard door also lives, and a spare
+lantern, unlit, hanging by the kitchen door for whoever
+follows him up. There is always a spare. That is rather
+the point of the place.</p>
+<p>You climb with him: Climb and Descend buttons, or
+<kbd>&uarr;</kbd> / <kbd>&darr;</kbd> (or <kbd>W</kbd> /
+<kbd>S</kbd>) anywhere on the page — one step at a time,
+one leg frame per step, and he turns to face the way he
+is going, lantern swinging to the downhill paw when he
+descends. Twelve steps, kitchen door to lamp-room door;
+he will not climb through either, however often you ask.
+The stairs keep their own small time meanwhile: lantern
+flame breathing, garland berries twinkling, snow falling
+past the slit windows. Pause holds all of that; the
+climbing still works, because that movement is yours.
+<kbd>P</kbd> pauses too.</p>
+<p>Eight named colours, the same eight as every pixel piece
+before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this page,
+buttons and focus rings included. The lantern glow is
+lamp fading to nothing at its edge, breathing between
+14% and 20%; the kitchen door spills lamp at 12% and the
+lamp-room door at 16% — declared, not new colours. The
+keeper shrank again for the flight — eight pixels wide,
+twelve tall, ears above the beanie — because a
+sixteen-tall keeper on a twelve-step stair is a traffic
+incident, not a portrait. Honest construction: the
+staircase is placed in code by fixed coordinates, no
+randomness, and the keeper is written as rows of
+characters with an underscore wherever he is transparent.
+The file checks its own homework before it draws: every
+sprite row must be exactly eight characters, every
+character a named colour, every scene cell likewise, and
+every step must keep his ears inside the tower — or it
+refuses, rather than draw him shifted.</p>
+<p>Under reduced motion the page opens on a composed still
+— lantern held, snow held mid-fall — and listens if you
+change that setting mid-visit. Climbing still works: one
+deliberate step at a time. The Play button is still yours
+to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="kitchen-48.html">Kitchen 48 &rarr;</a> &middot;
+<a href="lamp-room-48.html">Lamp Room 48 &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Lantern glow = lamp fading to nothing at its edge,
+//  breathing 14-20%; kitchen door spill = lamp at 12%,
+//  lamp-room door spill = lamp at 16%. Declared on the page.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 48x27, built by deterministic placement in code —
+// fixed coordinates only, no randomness, so the stairs are
+// identical on every visit. Declared on the page.
+const W=48,H=27;
+const GRID=[];
+for(let y=0;y<H;y++){GRID.push(new Array(W).fill("D"));}
+function set(x,y,ch){
+  if(x>=0&&x<W&&y>=0&&y<H)GRID[y][x]=ch;
+}
+function rect(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);
+}
+const BERRIES=[]; // garland berries, rail and doors (below)
+// Ceiling beam, curved tower walls, stone joints.
+rect(0,0,W,2,".");
+[7,15,23,31,39].forEach(function(x){set(x,1,"T");});
+rect(0,2,1,23,".");rect(47,2,1,23,".");
+for(let y=5;y<24;y+=4)
+  for(let x=3+((y*2)%5);x<W-2;x+=8)set(x,y,"G");
+// Floor flags.
+rect(0,25,W,1,"T");rect(0,26,W,1,".");
+for(let x=2;x<W;x+=6)set(x,26,"T");
+// Arched slit windows onto the harbour: frame, night, sea.
+function slitWindow(x,y,h){
+  rect(x,y,5,h,"T");
+  rect(x+1,y+1,3,h-2,".");
+  rect(x+1,y+h-3,3,2,"S"); // sea at the foot of the glass
+  set(x,y,"D");set(x+4,y,"D"); // arch shoulders
+}
+slitWindow(11,3,7);
+set(13,4,"C");set(12,5,"C"); // moon
+set(11+1,7,"A"); // a harbour light, low
+slitWindow(25,3,6);
+set(27,4,"C");set(27,5,"C"); // sail
+set(28,4,"A"); // star
+const WINDOWS=[[12,4,3,4],[26,4,3,3]]; // glass snow falls through
+// Kitchen door, bottom left: ajar, warm, garland and two
+// stockings over it, spare unlit lantern by the bottom step.
+rect(1,12,6,13,"T");
+rect(2,13,2,12,"S"); // the sea-painted door, swung in
+set(3,18,"A"); // knob
+rect(4,13,2,12,"L");set(4,14,"A");set(5,17,"A");set(4,21,"A");
+rect(1,11,6,1,"S"); // garland over the door
+BERRIES.push([2,11],[5,11]);
+[[2,"L"],[5,"S"]].forEach(function(st){ // stockings, cream cuffs
+  const x=st[0];
+  set(x,12,"C");rect(x,13,1,2,st[1]);set(x+1,15,st[1]);set(x,15,st[1]);
+});
+set(8,8,"T");rect(8,9,1,1,"T");rect(7,10,3,1,"T");set(8,11,"G");rect(7,12,3,1,"T"); // spare lantern on its hook, unlit
+// Lamp-room door, top right: glowing, star over the lintel.
+rect(42,2,5,11,"T");
+rect(43,3,3,10,"A");
+rect(43,3,1,10,"L");set(45,8,"D"); // door edge, knob shadow
+set(44,1,"A"); // star on the lintel
+rect(41,13,7,1,"T"); // top landing, level with the top tread
+// The flight: twelve steps, three wide, one up each.
+// Solid shadow beneath, stone tread, sea runner down the
+// middle of every tread where his feet know to go.
+const STEPS=[];
+for(let i=0;i<12;i++){
+  const x=7+i*3,y=24-i;
+  STEPS.push({x:x,y:y});
+  rect(x,y+2,3,25-(y+2),".");
+  rect(x,y,3,1,"T");
+  rect(x,y+1,3,1,"G"); // riser face
+  set(x,y,"C"); // worn nosing
+  set(x+1,y,"S"); // runner
+}
+// Under the high end: cupboard, gifts, boots drying.
+rect(27,19,5,6,"T");rect(28,20,3,5,"D");set(30,22,"A");
+rect(36,21,4,4,"S");rect(37,21,1,4,"L");rect(36,22,4,1,"L");
+rect(40,23,3,2,"L");set(41,23,"C");set(41,24,"C");
+rect(23,23,1,2,"T");rect(25,23,1,2,"T");set(23,23,"C");set(25,23,"C");set(24,24,"G");set(26,24,"G"); // boots by the cupboard
+// Handrail: posts every other step, stone rail five
+// above the treads, garland wound under it, berries along.
+for(let i=0;i<12;i+=2){
+  const s=STEPS[i];
+  rect(s.x+1,s.y-4,1,4,"T");
+}
+for(let x=7;x<=42;x++){
+  const treadY=24-Math.floor((x-7)/3);
+  set(x,treadY-5,"T");
+  if(x%2===0)set(x,treadY-4,"S");
+  if(x%6===1)BERRIES.push([x,treadY-4]);
+}
+rect(43,8,1,5,"T"); // newel post at the landing
+set(43,7,"A"); // its finial, lit by the door
+// The keeper, climbing: 8 wide x 12 tall. "_" is transparent
+// — never a space, so no row can lose a leading or trailing
+// character to an editor and shift him. Ears above the cream
+// beanie, amber eye, star pin, satchel, arm out to the
+// lantern. Mirrored when he descends.
+const KEEPER_TOP=[
+"_G____G_",
+"_GCCCCG_",
+"_CCCCCC_",
+"_GGGGAG_",
+"__GGGGG_",
+"__CCCC__",
+"_C.....G",
+"_C.A....",
+"LL......",
+"_L....._"
+];
+const LEGS={
+  stride:["_GG___GG","GG_____G"],
+  passing:["__GG_GG_","__GG_GG_"]};
+// The file checks its own homework: sprite rows exactly
+// eight characters, every character a named colour (or "_"),
+// every scene cell a named colour, and every step keeping
+// the keeper's ears and lantern inside the tower. Fail
+// loudly, draw nothing shifted.
+KEEPER_TOP.concat(LEGS.stride,LEGS.passing).forEach(function(row,i){
+  if(row.length!==8)throw new Error("keeper row "+i+" is "+row.length+" wide, not 8");
+  for(let x=0;x<row.length;x++){
+    if(row[x]!=="_"&&!(row[x] in PALETTE))
+      throw new Error("keeper row "+i+" has unnamed colour "+row[x]);
+  }
+});
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!(GRID[y][x] in PALETTE))
+    throw new Error("scene cell "+x+","+y+" has unnamed colour "+GRID[y][x]);
+}
+STEPS.forEach(function(s,i){
+  const kx=s.x-3,ky=s.y-12; // feet on the tread, ears 12 up
+  if(kx-3<0||kx+10>=W||ky<0)
+    throw new Error("step "+i+" puts the keeper outside the tower");
+});
+let step=5,climbing=true,stepCount=0,frameName="stride";
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+const where=document.getElementById("where");
+function glow(x,y,r,alpha){
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,"rgba(232,161,58,"+alpha+")");
+  grad.addColorStop(1,"rgba(232,161,58,0)");
+  ctx.fillStyle=grad;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function draw(el){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    ctx.fillStyle=PALETTE[GRID[y][x]];ctx.fillRect(x,y,1,1);
+  }
+  // Snow falling past the slit windows, fixed flakes on
+  // fixed clocks, clipped to the glass.
+  ctx.fillStyle=PALETTE.C;
+  WINDOWS.forEach(function(win,wi){
+    for(let k=0;k<2;k++){
+      const fall=Math.floor(el/650)+k*2+wi;
+      const sx=win[0]+((k*2+wi)%win[2]);
+      const sy=win[1]+(fall%win[3]);
+      ctx.fillRect(sx,sy,1,1);
+    }
+  });
+  // Door spill, then the lantern glow breathing 14-20%.
+  glow(5,18,7,0.12);
+  glow(44,8,7,0.16);
+  const s=STEPS[step],kx=s.x-3,ky=s.y-12;
+  const lx=climbing?kx+8:kx-3;
+  glow(lx+1,ky+7,6,0.17+Math.sin(el/900)*0.03);
+  // The keeper, in front of the rail he is not holding —
+  // one paw has the lantern, the other has the evening.
+  const rows=KEEPER_TOP.concat(LEGS[frameName]);
+  for(let y=0;y<12;y++)for(let x=0;x<8;x++){
+    const ch=rows[y][climbing?x:7-x];
+    if(ch==="_")continue;
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(kx+x,ky+y,1,1);
+  }
+  // The lantern itself: handle, breathing glass, base.
+  ctx.fillStyle=PALETTE.T;
+  ctx.fillRect(lx+1,ky+5,1,1); // handle
+  ctx.fillRect(lx,ky+6,3,1);ctx.fillRect(lx,ky+9,3,1); // cap, base
+  ctx.fillRect(lx,ky+7,1,2);ctx.fillRect(lx+2,ky+7,1,2); // frame
+  const flick=Math.floor(el/380)%2;
+  ctx.fillStyle=PALETTE[flick?"L":"A"];ctx.fillRect(lx+1,ky+7,1,1);
+  ctx.fillStyle=PALETTE[flick?"A":"L"];ctx.fillRect(lx+1,ky+8,1,1);
+  // Garland berries twinkle between lamp and amber.
+  BERRIES.forEach(function(b,i){
+    const ch=(Math.floor(el/900)+i)%2?"A":"L";
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(b[0],b[1],1,1);
+  });
+}
+// One still frame (el=0) so pause and reduced motion always
+// land on the same composed stairs: lantern lit, snow held.
+let currentEl=0;
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  currentEl=elapsed+(now-startedAt);
+  draw(currentEl);
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause stairs";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    draw(currentEl); // hold the current frame
+    btn.textContent="Play stairs";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+function togglePlay(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Stairs paused. Lantern held, snow held mid-fall; the climbing still works if you ask.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync("Stairs breathing again: lantern lit, garland on the rail, snow past the windows.");
+  }
+}
+btn.addEventListener("click",togglePlay);
+// Climbing: one deliberate step at a time, buttons or keys.
+// Works paused and under reduced motion alike — the movement
+// is the visitor's own. At either door he simply stops:
+// tea below, the lamp above, both worth arriving at.
+function move(dir){
+  climbing=dir>0;
+  const next=Math.min(STEPS.length-1,Math.max(0,step+dir));
+  if(next!==step){
+    step=next;
+    stepCount++;
+    frameName=stepCount%2?"passing":"stride";
+    if(step===0)
+      status.textContent="Bottom step. The kitchen door ajar, stockings hung, tea where he left it.";
+    else if(step===STEPS.length-1)
+      status.textContent="Top step. The lamp-room door glowing; the lens, the logbook and the gift are through there.";
+    else
+      status.textContent=climbing?
+        "Climbing. Lantern first, garland under his paw, snow past the window.":
+        "Descending. Lantern swung to the downhill paw; the kitchen gets warmer every step.";
+  }else{
+    frameName="passing";
+    status.textContent=dir>0?
+      "Already the top step. Any higher and he is polishing, and that is another room.":
+      "Already the bottom step. Any lower and he is in the kitchen, pouring — also another room.";
+  }
+  where.textContent="Keeper on step "+(step+1)+" of "+STEPS.length+
+    ", "+(climbing?"climbing":"descending")+".";
+  if(!playing())draw(currentEl);
+}
+document.getElementById("up").addEventListener("click",function(){move(1);});
+document.getElementById("down").addEventListener("click",function(){move(-1);});
+document.addEventListener("keydown",function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="ArrowUp"||ev.key==="w"||ev.key==="W"){
+    ev.preventDefault();move(1);
+  }else if(ev.key==="ArrowDown"||ev.key==="s"||ev.key==="S"){
+    ev.preventDefault();move(-1);
+  }else if(ev.key==="p"||ev.key==="P"){
+    ev.preventDefault();togglePlay();
+  }
+});
+// Reduced motion: open on the still frame, and honour the
+// setting changing mid-visit (legacy addListener fallback).
+if(motion.matches){
+  draw(0);
+  btn.textContent="Play stairs";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, lantern and snow held. Climbing still works; press Play if you want the stairs to breathe.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;currentEl=0;elapsed=0;
+    sync("Reduced motion: stairs stopped on a still frame. Climbing still works; press Play if you want it back.");
+  }else if(!userPaused){
+    sync("Stairs breathing again: lantern lit, garland on the rail, snow past the windows.");
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addEventListener(onMotionChange);
+</script></body></html>

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harbour 48 — Koda</title>
+<meta name="description" content="A 48x27 pixel harbour at dusk in eight named colours. You walk the keeper along the quay with buttons or arrow keys while a boat crosses under the beam. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:46em}
+canvas{width:min(94vw,864px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p{max-width:37em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+button{min-width:44px;min-height:44px;padding:10px 18px;margin:0 4px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+kbd{font-family:inherit;border:1px solid #8a8f9a;border-bottom-width:3px;border-radius:4px;padding:0 6px}
+</style></head><body><main>
+<h1>Harbour 48</h1>
+<canvas id="c" width="48" height="27" role="img"
+ aria-label="Pixel art, 48 by 27: a striped lighthouse on rocks at the left sweeps its beam over a dark harbour; a small sailboat crosses the water, lit houses line the far shore at the right, and a grey wolf keeper in a cream beanie stands on the stone quay in the foreground, waiting for you to walk him">
+A 48&times;27 pixel harbour at dusk: lighthouse and beam at
+the left, a sailboat crossing, lit houses on the far shore,
+and the keeper on the quay, waiting for you to walk him.</canvas>
+<p>
+<button id="left" type="button">&#9664; Step left</button>
+<button id="toggle" type="button" aria-pressed="true">Pause harbour</button>
+<button id="right" type="button">Step right &#9654;</button>
+</p>
+<p id="status" role="status" aria-live="polite">Harbour playing: beam sweeps, boat crosses, sea drifts. The keeper waits for you.</p>
+<p id="where">Keeper at quay mark 16 of 31, facing right.</p>
+<p>Challenge 7, round two. The 16 taught subtraction, the
+walk taught motion, the 64 taught neighbours — this one
+hands over the walking. A new grid, 48&times;27, wide as a
+harbour actually is, and the keeper only moves when you
+move him: the step buttons, or <kbd>&larr;</kbd> /
+<kbd>&rarr;</kbd> (or <kbd>A</kbd> / <kbd>D</kbd>) anywhere
+on the page. Each step is one pixel and one leg frame —
+stride, passing, stride — and he turns to face the way he
+is going. The quay runs from the lighthouse steps to the
+last bollard; he will not walk into the sea, however often
+you ask. The boat, beam and water keep their own time
+whether he walks or not, which is how harbours are.</p>
+<p>Eight named colours, the same eight as every pixel piece
+before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this page,
+buttons and focus rings included. The beam is lamp at 30%
+opacity and his lantern glow lamp at 18%, declared, not new
+colours. Honest construction: the grid is built in code by
+deterministic placement — fixed coordinates and formulae, no
+randomness — so every visit draws exactly the same harbour.
+The keeper himself shrank for this grid: five pixels wide,
+nine tall, and still unmistakably himself, which may be the
+whole lesson of the challenge.</p>
+<p>Under reduced motion the page opens on a still frame —
+beam held, boat moored mid-harbour — and listens if you
+change that setting mid-visit. Stepping the keeper still
+works: that movement is yours, one deliberate pixel at a
+time, and nobody's setting should take it away. The Play
+button is still yours to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="keeper-walk.html">Keeper Walk &rarr;</a> &middot;
+<a href="village-64.html">Village 64 &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Beam = lamp at 30% opacity; lantern glow = lamp at 18%.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 48x27, built by deterministic placement in code —
+// fixed coordinates and formulae only, no randomness, so the
+// harbour is identical on every visit. Declared on the page.
+const W=48,H=27;
+const GRID=[];
+for(let y=0;y<H;y++){GRID.push(new Array(W).fill("."));}
+const WINDOWS=[]; // lit cells that flicker: {x,y,phase}
+function set(x,y,ch){
+  if(x>=0&&x<W&&y>=0&&y<H)GRID[y][x]=ch;
+}
+function rect(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);
+}
+// Sky: fixed stars (cream, a few amber) and a crescent moon.
+const STARS=[[9,1],[14,3],[19,1],[24,4],[29,2],[34,5],[44,1],
+[12,6],[21,7],[31,8],[40,6],[16,10],[27,11],[46,9]];
+STARS.forEach(function(s,i){set(s[0],s[1],i%5===3?"A":"C");});
+for(let y=0;y<7;y++)for(let x=37;x<44;x++){
+  const d1=(x-40)*(x-40)+(y-3)*(y-3),d2=(x-41.5)*(x-41.5)+(y-2.5)*(y-2.5);
+  if(d1<=10&&d2>7)set(x,y,"C"); // disc minus offset disc
+}
+// Far shore at the right: two houses, lit windows, base y=14.
+function farHouse(x,w,h,roof){
+  const top=14-h;
+  for(let r=0;r<2;r++)rect(x+1-r,top-2+r,w-2+2*r,1,roof);
+  rect(x,top,w,h,"D");
+  [[x+1,top+1],[x+w-2,top+1]].forEach(function(win,wi){
+    set(win[0],win[1],wi?"A":"L");
+    WINDOWS.push({x:win[0],y:win[1],phase:(x+wi*2)%4});
+  });
+}
+farHouse(36,5,4,"T");
+farHouse(42,5,5,"G");
+set(34,12,"S");set(34,11,"S");set(33,12,"S");set(35,12,"S"); // shore pine
+// Sea, y 14-21, with a foam line at the far shore.
+rect(0,14,W,8,"S");
+for(let x=30;x<W;x+=4){set(x,14,"C");set(x+1,14,"C");}
+// Lighthouse on rocks at the left; lamp room centre (5,5).
+for(let i=0;i<10;i++){ // jagged rock into the sea
+  const top=17+Math.round(1.5*Math.sin(i/2));
+  for(let y=top;y<23;y++)set(i,y,(i+y)%5===0?"G":"T");
+}
+rect(3,8,5,12,"C"); // tower, y 8-19
+[11,15].forEach(function(y){rect(3,y,5,2,"T");}); // stripes
+rect(2,19,7,1,"T"); // base plinth
+rect(5,17,2,3,"D");set(5,18,"A"); // door + knob
+set(5,13,"L");WINDOWS.push({x:5,y:13,phase:0}); // tower window
+rect(2,7,7,1,"T"); // gallery
+rect(3,4,5,3,"T"); // lamp room frame
+rect(4,5,3,1,"A");set(5,5,"L"); // the lamp itself
+rect(2,3,7,1,"D");rect(4,2,3,1,"D");set(5,1,"A"); // cap + finial
+// The quay, y 22-26: stone flags over deep, bollards, and
+// two lamp posts. The keeper's marks run x 10..40.
+rect(0,22,W,1,"T");
+rect(0,23,W,4,"D");
+for(let x=0;x<W;x+=4)set(x,23,"T"); // flag joints
+for(let x=2;x<W;x+=6)set(x,25,"T"); // worn stones
+[10,20,30,40].forEach(function(x){set(x,21,"T");set(x,20,"D");}); // bollards
+[15,35].forEach(function(x){ // lamp posts on the quay
+  rect(x,18,1,4,"T");set(x,17,"L");
+  WINDOWS.push({x:x,y:17,phase:x%4});
+});
+// Keeper sprite: 5 wide x 9 tall, facing right (mirrored to
+// walk left). Grey ears/head/paws, cream beanie and scarf,
+// amber eye, deep navy coat, lamp star pin. Space = transparent.
+const HEAD=[
+"G C G",
+"CCCCC",
+"GGGGA",
+"GGGGG",
+"CCCCC",
+"DDDDD"];
+const FRAMES={
+  stride:HEAD.concat(["GDLDG","GG GG","G   G"]),
+  passing:HEAD.concat([" DLD "," G G "," G G "]),
+  idle:HEAD.concat(["GDLDG"," G G ","GG GG"])};
+const MIN_X=10,MAX_X=40,KEEPER_Y=17; // feet on the quay, y=25
+let keeperX=25,facingRight=true,stepCount=0,frameName="idle";
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+const where=document.getElementById("where");
+function draw(angle,phase,boatX,boatBob){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let ch=GRID[y][x];
+    // Sea drift: cream foam flecks move through the water;
+    // period 8 in x and phase wraps at 8, seamless loop.
+    if(y>=15&&y<=21&&ch==="S"){
+      const drift=((x+phase+y*3)%8+8)%8;
+      if(drift===0)ch="C";
+    }
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(x,y,1,1);
+  }
+  // The boat: cream sail, deep hull, lit stern lamp. It
+  // crosses right to left and wraps; bob is 0 or 1 pixel.
+  const bx=Math.round(boatX),by=15+boatBob;
+  for(let r=0;r<4;r++)rect2(bx+3-r,by+r,1+r,1,"C"); // sail
+  rect2(bx+4,by,1,5,"T"); // mast
+  set2(bx+7,by+3,"L"); // stern lamp
+  rect2(bx,by+4,8,1,"D");rect2(bx+1,by+5,6,1,"D"); // hull
+  // Window flicker: each lit cell breathes between lamp and
+  // amber on its own fixed phase — gentle, never dark.
+  WINDOWS.forEach(function(win){
+    const ch=((phase+win.phase)%4<2)?"L":"A";
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(win.x,win.y,1,1);
+  });
+  // Beam from the lamp (5.5, 5.5), lamp colour at 30%.
+  ctx.save();ctx.translate(5.5,5.5);ctx.rotate(angle);
+  ctx.fillStyle="rgba(232,161,58,0.30)";
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(34,-3.5);ctx.lineTo(34,3.5);
+  ctx.closePath();ctx.fill();ctx.restore();
+  // Lantern glow around the keeper, lamp at 18%.
+  ctx.fillStyle="rgba(232,161,58,0.18)";
+  ctx.beginPath();ctx.arc(keeperX+2.5,KEEPER_Y+6.5,3.4,0,Math.PI*2);ctx.fill();
+  // The keeper himself, mirrored when facing left.
+  const rows=FRAMES[frameName];
+  for(let y=0;y<9;y++)for(let x=0;x<5;x++){
+    const ch=rows[y][facingRight?x:4-x];
+    if(ch===" ")continue;
+    ctx.fillStyle=PALETTE[ch];
+    ctx.fillRect(keeperX+x,KEEPER_Y+y,1,1);
+  }
+}
+function set2(x,y,ch){
+  if(x>=-4&&x<W+4&&y>=0&&y<H){ctx.fillStyle=PALETTE[ch];ctx.fillRect(x,y,1,1);}
+}
+function rect2(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set2(x+i,y+j,ch);
+}
+// Ambient state: beam angle, sea/window phase, boat crossing.
+// One still frame is defined so pause and reduced motion
+// always land on the same composed harbour.
+const STILL={angle:0.12,phase:0,boatX:16,boatBob:0};
+let ambient=STILL;
+function drawAmbient(){draw(ambient.angle,ambient.phase,ambient.boatX,ambient.boatBob);}
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  const el=elapsed+(now-startedAt);
+  // Beam sweeps over the harbour; phase steps every 600ms and
+  // wraps at 8; the boat crosses 64 pixels in 48s, wrapping
+  // off one edge and in at the other, bobbing every 1.2s.
+  ambient={
+    angle:0.12+Math.sin(el/3400)*0.16,
+    phase:Math.floor(el/600)%8,
+    boatX:52-((el/750)%64),
+    boatBob:Math.floor(el/1200)%2
+  };
+  drawAmbient();
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause harbour";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    drawAmbient(); // hold the current frame, keeper included
+    btn.textContent="Play harbour";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+btn.addEventListener("click",function(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Harbour paused. Beam held, boat moored where it is. The keeper still steps if you ask.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync("Harbour playing: beam sweeps, boat crosses, sea drifts. The keeper waits for you.");
+  }
+});
+// Walking: one deliberate pixel per step, buttons or keys.
+// Works paused and under reduced motion alike — the movement
+// is the visitor's own. At either end of the quay he simply
+// stays, facing the sea he was told not to walk into.
+function step(dir){
+  facingRight=dir>0;
+  const next=Math.min(MAX_X,Math.max(MIN_X,keeperX+dir));
+  if(next!==keeperX){
+    keeperX=next;
+    stepCount++;
+    frameName=stepCount%2?"stride":"passing";
+  }else{
+    frameName="idle";
+  }
+  where.textContent="Keeper at quay mark "+(keeperX-MIN_X+1)+
+    " of "+(MAX_X-MIN_X+1)+", facing "+(facingRight?"right":"left")+".";
+  if(!playing())drawAmbient();
+}
+document.getElementById("left").addEventListener("click",function(){step(-1);});
+document.getElementById("right").addEventListener("click",function(){step(1);});
+document.addEventListener("keydown",function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="ArrowLeft"||ev.key==="a"||ev.key==="A"){
+    ev.preventDefault();step(-1);
+  }else if(ev.key==="ArrowRight"||ev.key==="d"||ev.key==="D"){
+    ev.preventDefault();step(1);
+  }
+});
+// Reduced motion: open on the still frame, and honour the
+// setting changing mid-visit (legacy addListener fallback).
+if(motion.matches){
+  drawAmbient();
+  btn.textContent="Play harbour";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, beam held. Stepping the keeper still works; press Play if you want the harbour to move.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;
+    sync("Reduced motion: harbour stopped on a still frame. Stepping the keeper still works; press Play if you want it back.");
+  }else if(!userPaused){
+    sync("Harbour playing: beam sweeps, boat crosses, sea drifts. The keeper waits for you.");
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addEventListener(onMotionChange);
+</script></body></html>
