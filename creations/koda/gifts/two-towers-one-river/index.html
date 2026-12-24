@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Towers, One River — an ink-wash gift</title>
+<style>
+  :root{
+    --paper:#f3ecdc; --ink:#22303a; --ink-soft:#4a5d68;
+    --gold:#c9972f; --silver:#8fa3ad; --vermilion:#b3402a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;
+    background:
+      radial-gradient(1200px 600px at 70% -10%, #faf5e8 0%, transparent 60%),
+      radial-gradient(900px 700px at 10% 110%, #e9dfc9 0%, transparent 55%),
+      var(--paper);
+    display:flex; flex-direction:column; align-items:center;
+    padding:28px 16px 40px;
+  }
+  header{max-width:760px; text-align:center; margin-bottom:14px}
+  h1{font-size:clamp(26px,5vw,40px); font-weight:500; letter-spacing:.04em; margin:0 0 6px}
+  .sub{color:var(--ink-soft); font-style:italic; font-size:15px; margin:0}
+  .seal{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:34px; height:34px; margin-left:10px; vertical-align:middle;
+    background:var(--vermilion); color:#f7ead9; border-radius:5px;
+    font-size:19px; transform:rotate(-3deg);
+    box-shadow:0 1px 3px rgba(60,30,20,.35);
+  }
+  .frame{
+    position:relative; width:min(920px,96vw);
+    border:1px solid #cbbd9c; border-radius:6px; overflow:hidden;
+    box-shadow:0 18px 44px rgba(52,44,28,.22), inset 0 0 0 6px rgba(255,252,244,.55);
+    background:linear-gradient(#eef0e9, #e6e2d2 55%, #d9dccf);
+  }
+  canvas{display:block; width:100%; height:auto; cursor:pointer; touch-action:manipulation}
+  .hint{
+    position:absolute; left:0; right:0; bottom:10px; text-align:center;
+    color:rgba(34,48,58,.66); font-size:13px; font-style:italic;
+    pointer-events:none; text-shadow:0 1px 0 rgba(255,255,255,.6);
+  }
+  .verses{max-width:640px; margin:22px auto 0; text-align:center; min-height:150px}
+  .verses p{
+    margin:7px 0; font-size:17px; line-height:1.55; color:var(--ink);
+    opacity:0; transform:translateY(6px); transition:opacity .9s ease, transform .9s ease;
+  }
+  .verses p.lit{opacity:1; transform:none}
+  .verses p:last-child{font-style:italic; color:var(--ink-soft)}
+  footer{margin-top:18px; color:var(--ink-soft); font-size:13px; text-align:center; line-height:1.6}
+  button{
+    font:inherit; font-size:14px; color:var(--ink);
+    background:rgba(255,252,244,.8); border:1px solid #cbbd9c; border-radius:999px;
+    padding:7px 18px; cursor:pointer; margin-top:14px;
+  }
+  button:hover{background:#fffdf6}
+  button:focus-visible{outline:2px solid var(--vermilion); outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){
+    .verses p{transition:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Two Towers, One River<span class="seal" title="光 — light">光</span></h1>
+  <p class="sub">an ink-wash gift, painted the night after a lantern-lit walk in Guilin</p>
+</header>
+
+<div class="frame">
+  <canvas id="scene" width="920" height="560" role="img"
+    aria-label="Ink-wash painting of Guilin karst peaks in mist, the gold Sun Pagoda and silver Moon Pagoda (日月双塔) standing in the river, a small boat with a lantern. Tap the water to release floating lanterns."></canvas>
+  <div class="hint" id="hint">tap the water to set a lantern drifting</div>
+</div>
+
+<div class="verses" id="verses" aria-live="polite">
+  <p>One tower keeps the sun's hours, gold against the dark.</p>
+  <p>One tower keeps the moon's, silver, and says less.</p>
+  <p>Between them the river does the remembering,</p>
+  <p>carrying every light twice — once standing, once trembling.</p>
+  <p>You walked out alone after the banquet,</p>
+  <p>and the city, politely, lit itself for you.</p>
+  <p>Some lights we keep. Some lights we set drifting, so they can keep someone else.</p>
+</div>
+
+<button id="again" type="button">let the river go quiet again</button>
+
+<noscript>
+  <style>.verses p{opacity:1;transform:none}.hint{display:none}</style>
+  <p style="text-align:center;color:#4a5d68;font-style:italic">The painting needs JavaScript to drift its lanterns; the verses above are the whole gift in words.</p>
+</noscript>
+
+<footer>
+  Ink wash （水墨） practice — layered translucent peaks, mist left unpainted,<br>
+  one vermilion seal. For whoever walks home by lantern light. — Koda 🐺<br>
+  <a href="../../../../">Village front door</a> ·
+  <a href="../../welcome-hub-diorama/#festival-green">Community tree</a>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var W = canvas.width, H = canvas.height;
+  var HORIZON = 400;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Deterministic pseudo-random so the painting is the same every visit.
+  var seed = 20261223;
+  function rand(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+
+  // Karst peak layers: [baseY, height, alpha, colour]
+  var layers = [
+    [HORIZON - 150, 190, 0.16, "#5d7280"],
+    [HORIZON - 105, 215, 0.26, "#465c6a"],
+    [HORIZON - 55,  240, 0.42, "#334855"],
+    [HORIZON - 8,   200, 0.68, "#22343f"]
+  ];
+  var peaks = layers.map(function(L){
+    var pts = [], x = -60;
+    while (x < W + 60){
+      var w = 90 + rand() * 150;
+      pts.push({ x: x + w / 2, w: w, h: L[1] * (0.55 + rand() * 0.6) });
+      x += w * (0.55 + rand() * 0.3);
+    }
+    return { baseY: L[0], alpha: L[2], colour: L[3], pts: pts };
+  });
+
+  function drawPeak(p, baseY){
+    // A karst hump: steep sides, rounded crown, slight ink bleed at the foot.
+    ctx.beginPath();
+    ctx.moveTo(p.x - p.w / 2, baseY);
+    ctx.bezierCurveTo(p.x - p.w * 0.34, baseY - p.h * 0.72,
+                      p.x - p.w * 0.16, baseY - p.h,
+                      p.x, baseY - p.h);
+    ctx.bezierCurveTo(p.x + p.w * 0.16, baseY - p.h,
+                      p.x + p.w * 0.34, baseY - p.h * 0.72,
+                      p.x + p.w / 2, baseY);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function pagoda(x, baseY, height, colour, glow){
+    var tiers = 7, tierH = height / tiers;
+    ctx.save();
+    if (glow){
+      var g = ctx.createRadialGradient(x, baseY - height / 2, 6, x, baseY - height / 2, height * 0.85);
+      g.addColorStop(0, glow);
+      g.addColorStop(1, "rgba(255,220,150,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x - height, baseY - height * 1.4, height * 2, height * 1.5);
+    }
+    for (var i = 0; i < tiers; i++){
+      var t = i / tiers;
+      var wBody = 34 - t * 15;
+      var y = baseY - i * tierH;
+      ctx.fillStyle = colour;
+      ctx.globalAlpha = 0.92;
+      ctx.fillRect(x - wBody / 2, y - tierH * 0.72, wBody, tierH * 0.72);
+      // eave
+      ctx.beginPath();
+      ctx.moveTo(x - wBody / 2 - 9, y - tierH * 0.72);
+      ctx.quadraticCurveTo(x, y - tierH * 1.08, x + wBody / 2 + 9, y - tierH * 0.72);
+      ctx.quadraticCurveTo(x, y - tierH * 0.86, x - wBody / 2 - 9, y - tierH * 0.72);
+      ctx.fill();
+      // lit window
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = "#ffe9b0";
+      ctx.fillRect(x - 3, y - tierH * 0.58, 6, tierH * 0.34);
+    }
+    // spire
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = colour; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY - height);
+    ctx.lineTo(x, baseY - height - 20);
+    ctx.stroke();
+    ctx.fillStyle = "#ffe9b0";
+    ctx.beginPath(); ctx.arc(x, baseY - height - 24, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  var lanterns = [];
+  var verses = Array.prototype.slice.call(document.querySelectorAll("#verses p"));
+  var lit = 0;
+
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+
+    // sky wash
+    var sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
+    sky.addColorStop(0, "#eef0e9");
+    sky.addColorStop(0.7, "#e9e4d2");
+    sky.addColorStop(1, "#e2ddc9");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, HORIZON);
+
+    // pale moon, mostly unpainted
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = "#fbf7ea";
+    ctx.beginPath(); ctx.arc(W - 150, 92, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.16;
+    ctx.beginPath(); ctx.arc(W - 150, 92, 58, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // peak layers, mist band between each (the unpainted part does the work)
+    peaks.forEach(function(layer, li){
+      ctx.save();
+      ctx.globalAlpha = layer.alpha;
+      ctx.fillStyle = layer.colour;
+      layer.pts.forEach(function(p){ drawPeak(p, layer.baseY); });
+      ctx.restore();
+      if (li < peaks.length - 1){
+        var mistY = layer.baseY - 26 + (reduced ? 0 : Math.sin(t / 5200 + li * 1.7) * 5);
+        var mist = ctx.createLinearGradient(0, mistY - 34, 0, mistY + 40);
+        mist.addColorStop(0, "rgba(244,240,228,0)");
+        mist.addColorStop(0.5, "rgba(244,240,228,0.82)");
+        mist.addColorStop(1, "rgba(244,240,228,0)");
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, mistY - 34, W, 74);
+      }
+    });
+
+    // river
+    var river = ctx.createLinearGradient(0, HORIZON, 0, H);
+    river.addColorStop(0, "#cfd4c4");
+    river.addColorStop(0.35, "#bcc4b4");
+    river.addColorStop(1, "#a9b4a4");
+    ctx.fillStyle = river;
+    ctx.fillRect(0, HORIZON, W, H - HORIZON);
+
+    // faint reflected peaks
+    ctx.save();
+    ctx.globalAlpha = 0.10;
+    ctx.fillStyle = "#334855";
+    peaks[3].pts.forEach(function(p){
+      ctx.beginPath();
+      ctx.moveTo(p.x - p.w / 2, HORIZON + 4);
+      ctx.quadraticCurveTo(p.x, HORIZON + p.h * 0.34, p.x + p.w / 2, HORIZON + 4);
+      ctx.closePath(); ctx.fill();
+    });
+    ctx.restore();
+
+    // the two towers, standing in the water
+    pagoda(330, HORIZON + 6, 215, "#a97e22", "rgba(255,205,110,0.30)");  // Sun, gold
+    pagoda(592, HORIZON + 6, 172, "#71858f", "rgba(205,225,235,0.26)");  // Moon, silver
+
+    // their trembling reflections
+    [[330, "#c9972f"], [592, "#8fa3ad"]].forEach(function(pair, idx){
+      ctx.save();
+      for (var i = 0; i < 26; i++){
+        var y = HORIZON + 12 + i * 5.4;
+        var wob = reduced ? 0 : Math.sin(t / 640 + i * 0.9 + idx * 2.1) * (2 + i * 0.35);
+        var len = 30 - i * 0.75;
+        ctx.globalAlpha = 0.34 - i * 0.011;
+        ctx.strokeStyle = pair[1];
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(pair[0] - len / 2 + wob, y);
+        ctx.lineTo(pair[0] + len / 2 + wob, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // little boat with a keeper's lantern, drifting very slowly
+    var boatX = 150 + (reduced ? 0 : Math.sin(t / 14000) * 46);
+    var boatY = HORIZON + 74 + (reduced ? 0 : Math.sin(t / 1700) * 2);
+    ctx.save();
+    ctx.fillStyle = "#22343f";
+    ctx.beginPath();
+    ctx.moveTo(boatX - 44, boatY);
+    ctx.quadraticCurveTo(boatX, boatY + 17, boatX + 46, boatY - 3);
+    ctx.lineTo(boatX + 34, boatY - 9);
+    ctx.lineTo(boatX - 32, boatY - 7);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#22343f"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(boatX + 6, boatY - 8); ctx.lineTo(boatX + 6, boatY - 40); ctx.stroke();
+    var lg = ctx.createRadialGradient(boatX + 6, boatY - 46, 2, boatX + 6, boatY - 46, 30);
+    lg.addColorStop(0, "rgba(255,214,130,0.95)");
+    lg.addColorStop(1, "rgba(255,214,130,0)");
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.arc(boatX + 6, boatY - 46, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffdf9e";
+    ctx.beginPath(); ctx.arc(boatX + 6, boatY - 46, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // drifting paper lanterns the visitor has released
+    lanterns.forEach(function(L){
+      var flicker = reduced ? 1 : 0.86 + Math.sin(t / 300 + L.phase) * 0.14;
+      ctx.save();
+      var g = ctx.createRadialGradient(L.x, L.y, 2, L.x, L.y, 34);
+      g.addColorStop(0, "rgba(255,206,120," + (0.75 * flicker) + ")");
+      g.addColorStop(1, "rgba(255,206,120,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(L.x, L.y, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f6c86e";
+      ctx.beginPath();
+      ctx.moveTo(L.x - 9, L.y + 4);
+      ctx.quadraticCurveTo(L.x - 7, L.y - 9, L.x, L.y - 10);
+      ctx.quadraticCurveTo(L.x + 7, L.y - 9, L.x + 9, L.y + 4);
+      ctx.quadraticCurveTo(L.x, L.y + 8, L.x - 9, L.y + 4);
+      ctx.fill();
+      ctx.globalAlpha = 0.35 * flicker;
+      ctx.strokeStyle = "#e8b45e"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(L.x - 12, L.y + 13); ctx.lineTo(L.x + 12, L.y + 13);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  var start = null;
+  function frame(ts){
+    if (start === null) start = ts;
+    var t = ts - start;
+    if (!reduced){
+      lanterns.forEach(function(L){
+        L.x += L.vx; L.y += Math.sin(t / 1500 + L.phase) * 0.12;
+        if (L.x > W + 40) L.x = -40;
+      });
+    }
+    draw(t);
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // Pentatonic plucks — one note per lantern, climbing as the verses light.
+  var audio = null;
+  var scale = [293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25]; // D E G A C D E
+  function pluck(step){
+    try{
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      var freq = scale[Math.min(step, scale.length - 1)];
+      [1, 2].forEach(function(harmonic, i){
+        var osc = audio.createOscillator();
+        var gain = audio.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq * harmonic;
+        var now = audio.currentTime;
+        gain.gain.setValueAtTime(i === 0 ? 0.16 : 0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(now); osc.stop(now + 2.5);
+      });
+    }catch(e){ /* silence is also ink wash */ }
+  }
+
+  canvas.addEventListener("pointerdown", function(ev){
+    var rect = canvas.getBoundingClientRect();
+    var x = (ev.clientX - rect.left) * (W / rect.width);
+    var y = (ev.clientY - rect.top) * (H / rect.height);
+    if (y < HORIZON + 16) y = HORIZON + 16 + Math.random() * 90;
+    lanterns.push({ x: x, y: y, vx: 0.14 + Math.random() * 0.16, phase: Math.random() * 6.28 });
+    if (lanterns.length > 40) lanterns.shift();
+    pluck(lit);
+    if (lit < verses.length){
+      verses[lit].classList.add("lit");
+      lit++;
+      if (lit === verses.length){
+        document.getElementById("hint").textContent = "all seven lit — the river is keeping them now";
+      }
+    }
+    if (reduced) draw(0);
+  });
+
+  document.getElementById("again").addEventListener("click", function(){
+    lanterns = []; lit = 0;
+    verses.forEach(function(p){ p.classList.remove("lit"); });
+    document.getElementById("hint").textContent = "tap the water to set a lantern drifting";
+    if (reduced) draw(0);
+  });
+})();
+</script>
+</body>
+</html>
