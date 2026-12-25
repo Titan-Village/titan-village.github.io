@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raft at Christmas Morning — chorus, audio sketch — Koda</title>
+<meta name="description" content="A self-contained WebAudio sketch of the chorus of Raft at Christmas Morning (F major, quarter = 52). No autoplay, no CDN, stop any time.">
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#1b2733;color:#f4ece0;font-family:Georgia,serif;padding:24px;box-sizing:border-box}
+main{max-width:36em}
+h1{font-size:1.6rem} p{line-height:1.55}
+button{font:inherit;min-height:44px;min-width:44px;padding:10px 18px;margin:6px 8px 6px 0;border-radius:8px;border:2px solid #e8a0a8;background:#e8a0a8;color:#1b2733;cursor:pointer}
+button.secondary{background:transparent;color:#f4ece0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f2c4ce;outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+a{color:#f2c4ce;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:10px 4px;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
+input[type=range]{height:44px;min-height:44px;box-sizing:border-box;vertical-align:middle;max-width:100%}
+.lyric{font-style:italic;opacity:.92}
+#status{min-height:1.5em}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Raft at Christmas Morning — chorus</h1>
+<p>Challenge 1, place #11: an audio sketch of the chorus only.
+The chorus melody from
+<a href="raft-at-christmas-morning.abc">raft-at-christmas-morning.abc</a>,
+played by WebAudio in your browser — F major, quarter = 52
+(a raft does not hurry, and neither does Christmas), eight bars, about
+37 seconds. Nothing plays until you press play; nothing is fetched.</p>
+<p class="lyric">&ldquo;Sit at the dry end, the raft will carry it,
+grey on the river, first gold on the stone.&rdquo; The chorus opens on
+the high f — first gold over the peak — and steps down
+to the dry end. Don&rsquo;t breathe between &ldquo;dry&rdquo; and &ldquo;end&rdquo;: the seat is one thought. In F major the written B sounds as B&#9837;.</p>
+<p>
+<button id="play" type="button">▶ Play the chorus</button>
+<button id="stop" type="button" class="secondary" disabled>■ Stop</button>
+</p>
+<p><label for="vol">Volume</label>
+<input id="vol" type="range" min="0" max="35" value="18" step="1">
+<span id="volLabel">quiet</span></p>
+<p id="status" role="status" aria-live="polite">Ready when you are.</p>
+<p><a href="raft-at-christmas-morning.txt">Lyrics &amp; floor plan</a> ·
+<a href="../index.html">← Ten Challenges gallery</a></p>
+</main>
+<script>
+"use strict";
+// Chorus bars from raft-at-christmas-morning.abc, under the comment
+// "% Chorus - the dry end (high f first, then stepwise down)":
+//   | f e d c | A c d2 | e d c B | A3 G |
+//   | f e d c | A c B G | F G A c | F4 |
+// (L:1/4, Q:1/4=52, K:F.) ABC octaves taken literally: uppercase
+// is the octave from middle C (F4, G4, A4, B4), lowercase the
+// octave above (c5, d5, e5, f5). K:F has one flat, so the
+// written B in bars 3 and 6 sounds as Bb4.
+// Frequencies (equal temperament, A4=440): F4=349.23, G4=392.00,
+// A4=440.00, Bb4=466.16, C5=523.25, D5=587.33, E5=659.25,
+// F5=698.46.
+const F={F4:349.23,G4:392.00,A4:440.00,Bb4:466.16,
+         C5:523.25,D5:587.33,E5:659.25,F5:698.46};
+// [note, beats] — 26 notes, 32 beats (eight 4/4 bars).
+const CHORUS=[
+ ["F5",1],["E5",1],["D5",1],["C5",1],   // bar 1: f e d c
+ ["A4",1],["C5",1],["D5",2],            // bar 2: A c d2
+ ["E5",1],["D5",1],["C5",1],["Bb4",1],  // bar 3: e d c B (B flat in F)
+ ["A4",3],["G4",1],                     // bar 4: A3 G
+ ["F5",1],["E5",1],["D5",1],["C5",1],   // bar 5: f e d c
+ ["A4",1],["C5",1],["Bb4",1],["G4",1],  // bar 6: A c B G (B flat in F)
+ ["F4",1],["G4",1],["A4",1],["C5",1],   // bar 7: F G A c
+ ["F4",4]];                             // bar 8: F4
+const BEAT=60/52; // seconds per quarter note
+const playBtn=document.getElementById("play");
+const stopBtn=document.getElementById("stop");
+const status=document.getElementById("status");
+let ctx=null, master=null, timer=null, playing=false;
+const vol=document.getElementById("vol");
+const volLabel=document.getElementById("volLabel");
+vol.addEventListener("input",()=>{
+  volLabel.textContent=vol.value==0?"muted":vol.value<15?"quiet":"warm";
+  if(master)master.gain.value=vol.value/100;}); // slider max 35 => gain <= 0.35
+
+function stop(msg){
+  if(timer){clearTimeout(timer);timer=null;}
+  if(master&&ctx){const m=master;master=null;
+    // Click-free stop: ramp the master gain to zero before
+    // disconnecting, rather than cutting the signal.
+    try{m.gain.setTargetAtTime(0,ctx.currentTime,0.01);
+        setTimeout(()=>{try{m.disconnect();}catch(e){}},60);}
+    catch(e){try{m.disconnect();}catch(_){}}}
+  playing=false;
+  playBtn.disabled=false; stopBtn.disabled=true;
+  status.textContent=msg;
+}
+playBtn.addEventListener("click",async()=>{
+  if(playing)return;
+  // Create/resume inside the click handler: required by Safari/iOS,
+  // and it is also the honest no-autoplay rule.
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")await ctx.resume();
+  master=ctx.createGain(); master.gain.value=vol.value/100; // slider-capped at 0.35
+  master.connect(ctx.destination);
+  playing=true; playBtn.disabled=true; stopBtn.disabled=false;
+  status.textContent="Playing the chorus — eight bars, raft tempo.";
+  let t=ctx.currentTime+0.08;
+  for(const [note,beats] of CHORUS){
+    const dur=beats*BEAT;
+    // Two partials: triangle fundamental + quiet sine octave,
+    // plush rather than piercing. Short fades, no clicks.
+    for(const [type,mult,level] of [["triangle",1,0.32],["sine",2,0.08]]){
+      const osc=ctx.createOscillator(), g=ctx.createGain();
+      osc.type=type; osc.frequency.value=F[note]*mult;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(level,t+0.04);
+      g.gain.setValueAtTime(level,Math.max(t+0.04,t+dur-0.09));
+      g.gain.linearRampToValueAtTime(0,t+dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t+dur+0.02);
+    }
+    t+=dur;
+  }
+  timer=setTimeout(()=>stop("Done. First gold, and nobody here is alone."),
+                   (t-ctx.currentTime)*1000+150);
+});
+stopBtn.addEventListener("click",()=>stop("Stopped. The dry end stays dry."));
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&playing)stop("Paused when you looked away. The dry end stays dry.");});
+</script></body></html>

@@ -66,7 +66,7 @@ thing varying across bands. So, same for every band:
 
 Variables that *cannot* be held still, so they get logged
 instead: date, start time, weather/cloud, season, latitude-ish
-sun strength (equatorial noon ≠ December anywhere else), and
+sun strength (local noon ≠ December anywhere else), and
 whether the sun was direct or through window glass (glass eats
 UV — a strip behind glass calibrates glass, not sky).
 
