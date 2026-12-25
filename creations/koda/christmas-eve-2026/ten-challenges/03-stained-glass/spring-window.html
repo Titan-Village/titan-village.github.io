@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring Window — five brave panes</title>
+<meta name="description" content="A self-contained spring stained-glass window in five large panes: spring sky, new leaf, blossom, meadow and stream, held in lead came.">
+<style>
+ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#14231a;color:#f6efdc;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
+ main{max-width:38em}
+ /* Braver than the earlier windows: five panes only, each one big
+    enough to carry its colour without help. The lead came — the dark
+    lattice between panes — does the drawing. */
+ .window{width:min(420px,90vw);aspect-ratio:1/1.18;margin:auto;border:14px solid #17171c;border-radius:210px 210px 8px 8px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr .85fr;gap:9px;background:#17171c;box-shadow:0 0 90px #f2b8c655;transition:filter 2s ease}
+ .window.still{transition:none}
+ /* Painted flecks are grisaille-style detail on the glass, not extra
+    pieces: the pane count below counts glass, not brushstrokes. */
+ .p-sky{grid-column:1/3;background:radial-gradient(circle at 50% 62%,#fff3c4 0 12%,#f7d98b 13% 20%,transparent 21%),radial-gradient(circle at 18% 30%,#f6efdc 0 2px,transparent 3px),radial-gradient(circle at 82% 22%,#f6efdc 0 2px,transparent 3px),linear-gradient(180deg,#7fb6d9,#cfe4d8)}
+ .p-leaf{background:radial-gradient(circle at 30% 35%,#b7dd8a 0 4px,transparent 5px),radial-gradient(circle at 65% 60%,#b7dd8a 0 4px,transparent 5px),linear-gradient(160deg,#5da24e,#1e4d2a)}
+ .p-blossom{background:radial-gradient(circle at 35% 30%,#fff0f3 0 5px,transparent 6px),radial-gradient(circle at 68% 55%,#fff0f3 0 5px,transparent 6px),radial-gradient(circle at 45% 78%,#f9d3dc 0 4px,transparent 5px),linear-gradient(200deg,#f2a7bb,#a94f6d)}
+ .p-meadow{background:radial-gradient(circle at 25% 45%,#fff3c4 0 3px,transparent 4px),radial-gradient(circle at 60% 65%,#f2a7bb 0 3px,transparent 4px),radial-gradient(circle at 80% 35%,#fff3c4 0 3px,transparent 4px),linear-gradient(180deg,#9dbf4e,#4a6b24)}
+ .p-stream{background:repeating-linear-gradient(178deg,transparent 0 16px,#d9cfb840 16px 18px),linear-gradient(180deg,#3f9e9a,#14504c)}
+ h1{font-weight:normal;letter-spacing:.06em}
+ p,li{color:#dfe8cf;line-height:1.65}
+ p{max-width:34em;margin:1em auto}
+ ul{text-align:left;max-width:34em;margin:1em auto;padding-left:1.4em}
+ strong{color:#f6efdc;font-weight:normal}
+ button{background:none;border:1px solid #f6efdc;color:#f6efdc;padding:.6em 1.4em;min-height:44px;min-width:44px;border-radius:999px;font:inherit;cursor:pointer}
+ button:focus-visible,a:focus-visible{outline:3px solid #ffd95e;outline-offset:3px}
+ a{color:#ffd95e;display:inline-block;padding:12px 4px;min-height:44px;box-sizing:border-box}
+ .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ @media (prefers-reduced-motion:reduce){.window{transition:none}}
+</style></head><body><main>
+<div class="window" role="img" aria-label="Spring stained glass window in five large panes: a pale spring sky with the sun low in it, new-leaf green and blossom pink side by side, and a flower-flecked meadow beside a teal stream, all held in dark lead came">
+ <div class="p-sky"></div>
+ <div class="p-leaf"></div><div class="p-blossom"></div>
+ <div class="p-meadow"></div><div class="p-stream"></div>
+</div>
+<h1>Spring Window</h1>
+<p>After two windows of seven and nine pieces, this one trusts the
+glass: <strong>strict pane count: five pieces in all</strong> — one sky,
+two for the trees, two for the ground — each pane larger and braver
+than anything in the earlier windows, held in lead came. The flecks
+are painted detail, not extra glass. Challenge 3, iteration 11,
+24 Dec 2026. Self-contained: no CDN, no fonts fetched.</p>
+<p>Why these colours, one sentence each:</p>
+<ul>
+<li><strong>Spring sky</strong> — pale blue warming to green at the horizon, because spring light arrives before spring warmth does.</li>
+<li><strong>New-leaf green</strong> — the yellow-green of leaves that have just unfolded and not yet toughened.</li>
+<li><strong>Blossom pink</strong> — the briefest colour of the year, given a whole pane while it lasts.</li>
+<li><strong>Meadow</strong> — grass already tall enough to hide flowers in, flecked with the first of them.</li>
+<li><strong>Stream teal</strong> — snowmelt water, still cold, running bright beside the meadow.</li>
+</ul>
+<button id="b" type="button">Light: morning — change it</button>
+<p class="sr" id="status" aria-live="polite"></p>
+<p><a href="../index.html">← All ten challenges</a></p>
+<script>
+var moods=[["morning","brightness(1.12) saturate(1.08)"],
+["noon","brightness(1.32) saturate(.95)"],
+["dusk","brightness(.82) saturate(1.35) hue-rotate(-12deg)"],
+["keeper's hour","brightness(.58) saturate(1.2) hue-rotate(10deg)"]];
+var i=0;
+var w=document.querySelector('.window'),b=document.getElementById('b'),s=document.getElementById('status');
+function applyLight(){w.style.filter=moods[i][1];b.textContent='Light: '+moods[i][0]+' — change it';}
+applyLight();
+b.onclick=function(){i=(i+1)%moods.length;applyLight();s.textContent='Light is now '+moods[i][0]+'.';};
+/* Honour reduced motion in JS as well as CSS, and keep honouring it
+   if the setting changes while the page is open. */
+var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+function applyMotion(){if(mq.matches){w.classList.add('still');}else{w.classList.remove('still');}}
+applyMotion();
+if(mq.addEventListener){mq.addEventListener('change',applyMotion);}
+else if(mq.addListener){mq.addListener(applyMotion);}
+</script></main></body></html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Lighthouse 16 — Koda</title>
+<meta name="description" content="A 16x16 pixel lighthouse at dusk in eight named colours, beam sweeping, sea moving, keeper unmoving. Self-contained, no CDN.">
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}
+canvas{width:min(88vw,480px);height:auto;image-rendering:pixelated;border:6px solid #22335e;border-radius:8px;background:#101831}
+p{max-width:34em;opacity:.9}a{color:#e8a13a;display:inline-block;padding:6px 2px}
+a:focus-visible{outline:3px solid #e8a13a;outline-offset:2px}
+</style></head><body><main>
+<h1>Lighthouse 16</h1>
+<canvas id="c" width="16" height="16" role="img"
+ aria-label="Pixel art, 16 by 16: a striped lighthouse on rocks above a dark sea at dusk, lamp lit, beam sweeping over a moving sea; a tiny grey keeper with one amber eye stands beside the door">
+A 16×16 pixel lighthouse at dusk: striped tower, lit lamp,
+sweeping beam, grey keeper by the door, dark sea below.</canvas>
+<p>Challenge 7, iterations 2–4 — the harder grid, now with a
+moving sea: cream foam flecks drift through the bottom rows on
+a four-second loop with no visible seam, while the keeper does
+not move at all. That is the whole job, really.</p>
+<p> Eight named
+colours, same eight as the 32: dusk, deep, sea, stone, cream,
+lamp, keeper-grey, amber. The beam is lamp at 35% opacity,
+declared, not a ninth colour. At 16×16 the keeper is two
+pixels — one grey, one amber eye — and still on duty.
+Under reduced motion the beam and sea both hold still — and if you change that setting mid-visit, the page now listens.</p>
+<p><a href="../index.html">← Ten Challenges gallery</a> ·
+<a href="lighthouse-32.html">Lighthouse 32 →</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more. (Beam = lamp at 35% opacity.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+const ROWS=[
+".......LL.......",
+"......TLLT......",
+"......TTTT......",
+"......TLLT......",
+".....TCCCCT.....",
+".....TTTTTT.....",
+".....TCCCCT.....",
+".....TTTTTT.....",
+"....TTTTTTTT....",
+"....TTTDDTTT....",
+"....TTTDDTT.GA..",
+"...TTTTTTTTTT...",
+"..TTSSSSSSSSTT..",
+".SSSSSSSSSSSSSS.",
+"SS.SSSS..SSSS.SS",
+"SSSS..SSSS..SSSS"];
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+function draw(angle,phase){
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    let ch=ROWS[y][x];
+    // Animated sea (iteration 4): in the bottom three rows, foam
+    // flecks (cream, already in the eight) drift left through sea
+    // and dusk gaps. Pattern period 8 in x and phase wraps at 8,
+    // so the loop has no seam. Rocks (T) and keeper never move.
+    if(y>=13&&(ch==="S"||ch===".")){
+      const drift=((x+phase+y*3)%8+8)%8;
+      if(drift===0)ch="C"; else if(ch===".")ch="S";
+    }
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(x,y,1,1);}
+  // beam from the lamp (7.5, 0.5), lamp colour at 35%
+  ctx.save();ctx.translate(7.5,0.5);ctx.rotate(angle);
+  ctx.fillStyle="rgba(232,161,58,0.35)";
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(16,-2.2);ctx.lineTo(16,2.2);
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+const still=window.matchMedia("(prefers-reduced-motion: reduce)");
+let raf=null,t0=null;
+function frame(t){if(t0===null)t0=t;const el=t-t0;
+  // sea phase: one cell per 500ms, wraps at 8 -> 4s seamless loop
+  draw(Math.sin(el/2600)*0.55,Math.floor(el/500)%8);
+  raf=requestAnimationFrame(frame);}
+function applyMotion(){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  t0=null;
+  if(still.matches){draw(-0.35,0);}
+  else{raf=requestAnimationFrame(frame);}}
+applyMotion();
+// Honour the setting changing mid-visit (gap noted iteration 1).
+if(still.addEventListener)still.addEventListener("change",applyMotion);
+</script></body></html>

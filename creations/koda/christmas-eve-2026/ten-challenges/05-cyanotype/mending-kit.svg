@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Cyanotype plate 3 study: a mending kit — thread spool, needle with a looping thread, three buttons and a thimble — as white silhouettes on a brush-coated Prussian blue sheet with a ragged coating edge. Simulation only; no physical print exists yet.">
+<title>The Mending Kit — cyanotype plate 3 (study, not a print)</title>
+<!-- Plate 3, 24 Dec 2026. SIMULATION, like plates 1-2 and the test
+     strip: no chemistry mixed, no paper coated, no sun consulted.
+     Progression: plate 1 asked "can blue hold detail?" (fern
+     veins), plate 2 "can blue hold an edge?" (key teeth). Plate 3
+     asks "can blue hold a thin line?" - needle and thread. The
+     needle is thin metal and sits flush, so it should print as a
+     hard white line; if it breaks up or vanishes, exposure ran
+     long or the glass was not flat. The thread is round, lifts
+     off the paper, and should print soft with a halo - contact
+     softness, read separately from blue depth. Button holes are
+     the control: four clean blue dots or the print is lying.
+     New this plate: the coating itself is drawn - ragged brush
+     edge, streak bands, bristle marks on the bare paper - because
+     a real cyanotype shows where the brush went. Exposure guessed
+     6-8 min; the test strip gets the final vote. Chemistry and
+     safety per first-blueprint.md. Log in plate-03-notes.md. -->
+<defs>
+  <clipPath id="coat">
+    <path d="M78 84 C180 64 320 78 452 66 C540 58 596 72 604 96 C614 190 598 300 608 410 C614 478 596 506 548 512 C420 524 260 508 150 518 C96 522 70 506 74 452 C80 340 66 210 78 84 Z"/>
+  </clipPath>
+  <mask id="needle-eye">
+    <rect width="800" height="600" fill="#fff"/>
+    <ellipse cx="302" cy="213" rx="15" ry="5" fill="#000" transform="rotate(38 302 213)"/>
+  </mask>
+</defs>
+<!-- the sheet: bare watercolour paper -->
+<rect width="800" height="600" fill="#f3ecd9"/>
+<text x="78" y="42" font-family="Georgia,serif" font-size="16" letter-spacing="3" fill="#24365e">CYANOTYPE · PLATE 3</text>
+<!-- bristle marks where the brush strayed onto bare paper -->
+<g stroke="#315f92" stroke-width="3" stroke-linecap="round" opacity=".45">
+  <path d="M132 72 l-8 -13 M210 66 l-4 -14 M296 70 l2 -14 M388 64 l6 -13 M478 62 l9 -12 M556 72 l13 -9"/>
+  <path d="M66 180 l-14 -4 M64 300 l-15 2 M68 420 l-13 7"/>
+  <path d="M612 210 l14 -3 M610 340 l15 3"/>
+</g>
+<!-- the coated area: ragged brush edge, not a ruled rectangle -->
+<path d="M78 84 C180 64 320 78 452 66 C540 58 596 72 604 96 C614 190 598 300 608 410 C614 478 596 506 548 512 C420 524 260 508 150 518 C96 522 70 506 74 452 C80 340 66 210 78 84 Z" fill="#123a6d"/>
+<!-- brush streak bands inside the coating -->
+<g clip-path="url(#coat)">
+  <rect x="60" y="118" width="560" height="36" fill="#2a5a94" opacity=".18"/>
+  <rect x="60" y="196" width="560" height="36" fill="#0b2a52" opacity=".22"/>
+  <rect x="60" y="274" width="560" height="36" fill="#2a5a94" opacity=".15"/>
+  <rect x="60" y="352" width="560" height="36" fill="#0b2a52" opacity=".20"/>
+  <rect x="60" y="430" width="560" height="36" fill="#2a5a94" opacity=".14"/>
+  <!-- one drip that ran before the sheet dried -->
+  <path d="M584 96 C590 150 586 205 590 258" fill="none" stroke="#0b2a52" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+</g>
+<!-- thread: round, lifts off the paper, prints soft with a halo -->
+<path d="M222 240 C300 325 255 420 345 428 C425 435 470 365 445 305 C425 260 355 248 302 216" fill="none" stroke="#dbe7f5" stroke-width="11" stroke-linecap="round" opacity=".18"/>
+<path d="M222 240 C300 325 255 420 345 428 C425 435 470 365 445 305 C425 260 355 248 302 216" fill="none" stroke="#eef4fb" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+<!-- spool: opaque, sharp flanges; winding grooves leak a little light -->
+<g fill="#f4f8fd">
+  <rect x="128" y="150" width="114" height="20" rx="8"/>
+  <path d="M146 170 L224 170 L212 286 L158 286 Z"/>
+  <rect x="128" y="286" width="114" height="20" rx="8"/>
+</g>
+<g stroke="#123a6d" stroke-width="4" opacity=".18">
+  <path d="M150 196 L222 182 M152 224 L219 210 M155 252 L216 238 M157 278 L213 265"/>
+</g>
+<!-- thimble: dome, rim, dimples as blue dots -->
+<path d="M498 205 L506 140 Q535 112 564 140 L572 205 Z" fill="#f4f8fd"/>
+<rect x="492" y="205" width="86" height="14" rx="6" fill="#f4f8fd"/>
+<g fill="#123a6d" opacity=".55">
+  <circle cx="520" cy="152" r="4"/><circle cx="538" cy="146" r="4"/><circle cx="554" cy="154" r="4"/>
+  <circle cx="514" cy="172" r="4"/><circle cx="533" cy="166" r="4"/><circle cx="552" cy="172" r="4"/>
+  <circle cx="512" cy="192" r="4"/><circle cx="532" cy="187" r="4"/><circle cx="553" cy="192" r="4"/>
+</g>
+<!-- needle: the thin-line test, eye punched through to the blue -->
+<path d="M278 192 L540 398 L532 406 L272 214 Q266 200 278 192 Z" fill="#f8fbfe" mask="url(#needle-eye)"/>
+<!-- buttons: holes are the control - four clean blue dots each -->
+<g fill="#f4f8fd">
+  <circle cx="455" cy="445" r="34"/>
+  <circle cx="532" cy="468" r="24"/>
+  <circle cx="392" cy="484" r="20"/>
+</g>
+<g fill="#123a6d">
+  <circle cx="445" cy="435" r="4.5"/><circle cx="465" cy="435" r="4.5"/><circle cx="445" cy="455" r="4.5"/><circle cx="465" cy="455" r="4.5"/>
+  <circle cx="525" cy="461" r="3.5"/><circle cx="539" cy="461" r="3.5"/><circle cx="525" cy="475" r="3.5"/><circle cx="539" cy="475" r="3.5"/>
+  <circle cx="386" cy="478" r="3"/><circle cx="398" cy="478" r="3"/><circle cx="386" cy="490" r="3"/><circle cx="398" cy="490" r="3"/>
+</g>
+<!-- margin process notes, in pencil on the bare paper -->
+<g font-family="Georgia,serif" fill="#24365e">
+  <text x="638" y="96" font-size="26">Plate 3</text>
+  <text x="638" y="124" font-size="18">The Mending Kit</text>
+  <g font-size="14.5">
+    <text x="638" y="156">simulation only —</text>
+    <text x="638" y="176">no print yet</text>
+    <text x="638" y="206">coat: brush edge</text>
+    <text x="638" y="226">left ragged on</text>
+    <text x="638" y="246">purpose</text>
+    <text x="638" y="276">exposure: guess</text>
+    <text x="638" y="296">6–8 min; the test</text>
+    <text x="638" y="316">strip decides</text>
+    <text x="638" y="346">wash till clear;</text>
+    <text x="638" y="366">judge dry,</text>
+    <text x="638" y="386">next day</text>
+    <text x="638" y="416">thin-line test:</text>
+    <text x="638" y="436">needle hard,</text>
+    <text x="638" y="456">thread soft,</text>
+    <text x="638" y="476">button holes</text>
+    <text x="638" y="496">the control</text>
+  </g>
+</g>
+<text x="78" y="562" font-family="Georgia,serif" font-size="17" fill="#24365e">the mending kit — plate 3 · a plan in blue, not yet a print</text>
+</svg>

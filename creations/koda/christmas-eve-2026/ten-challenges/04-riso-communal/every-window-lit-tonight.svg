@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Four-ink riso poster: a row of federal-blue harbour houses at night, every window lit sunflower-yellow except one, pink moon and stars, teal sea with lit reflections, and the words Every Window Lit Tonight.">
+<title>Every Window Lit Tonight — four-ink riso plate, Christmas Eve 24 Dec 2026</title>
+<desc>Exactly four established riso inks on cream paper #F7F2E7, printed in order: 1 sunflower #F2A900, 2 fluorescent pink #FF48B0, 3 teal #00838A, 4 federal blue #3D5588 (key plate, all type). Each ink is one top-level group with an id, so the file separates plate by plate; every plate carries its own registration marks. Windows and sea reflections are knockouts in the later plates, so the sunflower shows pure; the whole sunflower plate is deliberately misregistered +5,+3, so light spills one side of every window and reflection — misregistration as lamplight. Tints are halftone dot patterns, never opacity. One window, top right, is left dark on purpose. All text is federal blue on paper. The legend below the trim line (44,36-556,682) is press margin, cropped off the finished poster. A study and print plan, not yet printed on a real machine.</desc>
+
+<!-- PRESS NOTES (iteration 34, Christmas Eve)
+     Advance on plate 4: knockouts now carry the architecture (windows, doors,
+     reflections are holes in the blue/teal plates over a sunflower underlay),
+     and the declared misregistration does narrative work — light spilling
+     past a window frame. Overprint kept to fringes only: sunflower x blue
+     #3A3800 (window shadow edge), sunflower x teal #005700
+     (reflection mixing into water). No large overprint area, nothing muddy.
+     Sunflower and pink carry no type (contrast on paper too low); all type
+     is the federal-blue key plate. -->
+<defs>
+  <pattern id="halftone-pink" width="16" height="16" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="4" r="1.7" fill="#FF48B0"/><circle cx="12" cy="12" r="1.7" fill="#FF48B0"/>
+  </pattern>
+</defs>
+
+<!-- PAPER (not an ink): #F7F2E7 -->
+<rect width="600" height="800" fill="#F7F2E7"/>
+
+<!-- ============ PLATE 1 · INK: sunflower #F2A900 ============
+     Whole plate deliberately misregistered +5,+3 (marks included):
+     light spills past every window frame and reflection, one slip, declared.
+     Contents: window underlay (2px bleed all round), sea reflections,
+     legend swatch. -->
+<g id="ink-1-sunflower" fill="#F2A900" stroke="#F2A900" transform="translate(5,3)" style="mix-blend-mode:multiply">
+  <rect x="76" y="324" width="22" height="30"/><rect x="99" y="324" width="22" height="30"/><rect x="122" y="324" width="22" height="30"/><rect x="76" y="380" width="22" height="30"/><rect x="99" y="380" width="22" height="30"/><rect x="122" y="380" width="22" height="30"/><rect x="176" y="286" width="22" height="30"/><rect x="214" y="286" width="22" height="30"/><rect x="176" y="342" width="22" height="30"/><rect x="214" y="342" width="22" height="30"/><rect x="268" y="340" width="22" height="30"/><rect x="293" y="340" width="22" height="30"/><rect x="318" y="340" width="22" height="30"/><rect x="372" y="296" width="22" height="30"/><rect x="410" y="296" width="22" height="30"/><rect x="372" y="352" width="22" height="30"/><rect x="410" y="352" width="22" height="30"/><rect x="464" y="330" width="22" height="30"/><rect x="502" y="330" width="22" height="30"/><rect x="464" y="386" width="22" height="30"/>
+  <rect x="74" y="482" width="26" height="5"/><rect x="91" y="495" width="21" height="5"/><rect x="108" y="508" width="16" height="5"/><rect x="125" y="521" width="26" height="5"/><rect x="174" y="482" width="26" height="5"/><rect x="191" y="495" width="21" height="5"/><rect x="208" y="508" width="16" height="5"/><rect x="181" y="521" width="26" height="5"/><rect x="266" y="482" width="26" height="5"/><rect x="283" y="495" width="21" height="5"/><rect x="300" y="508" width="16" height="5"/><rect x="317" y="521" width="26" height="5"/><rect x="370" y="482" width="26" height="5"/><rect x="387" y="495" width="21" height="5"/><rect x="404" y="508" width="16" height="5"/><rect x="377" y="521" width="26" height="5"/><rect x="462" y="482" width="26" height="5"/><rect x="479" y="495" width="21" height="5"/><rect x="496" y="508" width="16" height="5"/><rect x="469" y="521" width="26" height="5"/>
+  <rect x="64" y="696" width="20" height="20" stroke="none"/>
+  <circle cx="26" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M15 26 H37 M26 15 V37" fill="none" stroke-width="1.6"/><circle cx="574" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M563 26 H585 M574 15 V37" fill="none" stroke-width="1.6"/><circle cx="26" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M15 660 H37 M26 649 V671" fill="none" stroke-width="1.6"/><circle cx="574" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M563 660 H585 M574 649 V671" fill="none" stroke-width="1.6"/>
+</g>
+
+<!-- ============ PLATE 2 · INK: fluorescent pink #FF48B0 ============
+     Contents: moon, stars, halftone sky band, door-wreath berries, legend swatch. -->
+<g id="ink-2-fluorescent-pink" fill="#FF48B0" stroke="#FF48B0" style="mix-blend-mode:multiply">
+  <rect x="44" y="36" width="512" height="200" fill="url(#halftone-pink)" stroke="none"/>
+  <circle cx="492" cy="108" r="34" stroke="none"/>
+  <circle cx="96" cy="96" r="3.4" stroke="none"/><circle cx="150" cy="150" r="3.4" stroke="none"/><circle cx="212" cy="84" r="3.4" stroke="none"/><circle cx="300" cy="120" r="3.4" stroke="none"/><circle cx="356" cy="78" r="3.4" stroke="none"/><circle cx="420" cy="150" r="3.4" stroke="none"/><circle cx="508" cy="92" r="3.4" stroke="none"/><circle cx="262" cy="168" r="3.4" stroke="none"/><circle cx="120" cy="208" r="3.4" stroke="none"/><circle cx="478" cy="196" r="3.4" stroke="none"/>
+  <circle cx="110" cy="430" r="1.9" stroke="none"/><circle cx="117" cy="437" r="1.9" stroke="none"/><circle cx="110" cy="444" r="1.9" stroke="none"/><circle cx="103" cy="437" r="1.9" stroke="none"/><circle cx="206" cy="430" r="1.9" stroke="none"/><circle cx="213" cy="437" r="1.9" stroke="none"/><circle cx="206" cy="444" r="1.9" stroke="none"/><circle cx="199" cy="437" r="1.9" stroke="none"/><circle cx="304" cy="430" r="1.9" stroke="none"/><circle cx="311" cy="437" r="1.9" stroke="none"/><circle cx="304" cy="444" r="1.9" stroke="none"/><circle cx="297" cy="437" r="1.9" stroke="none"/><circle cx="402" cy="430" r="1.9" stroke="none"/><circle cx="409" cy="437" r="1.9" stroke="none"/><circle cx="402" cy="444" r="1.9" stroke="none"/><circle cx="395" cy="437" r="1.9" stroke="none"/><circle cx="494" cy="430" r="1.9" stroke="none"/><circle cx="501" cy="437" r="1.9" stroke="none"/><circle cx="494" cy="444" r="1.9" stroke="none"/><circle cx="487" cy="437" r="1.9" stroke="none"/>
+  <rect x="196" y="696" width="20" height="20" stroke="none"/>
+  <circle cx="26" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M15 26 H37 M26 15 V37" fill="none" stroke-width="1.6"/><circle cx="574" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M563 26 H585 M574 15 V37" fill="none" stroke-width="1.6"/><circle cx="26" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M15 660 H37 M26 649 V671" fill="none" stroke-width="1.6"/><circle cx="574" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M563 660 H585 M574 649 V671" fill="none" stroke-width="1.6"/>
+</g>
+
+<!-- ============ PLATE 3 · INK: teal #00838A ============
+     Contents: sea band (solid, reflection knockouts), door wreaths,
+     legend swatch. -->
+<g id="ink-3-teal" fill="#00838A" stroke="#00838A" style="mix-blend-mode:multiply">
+  <path fill-rule="evenodd" stroke="none" d="M44 468 H556 V544 H44 Z M74 482 h26 v5 h-26 Z M91 495 h21 v5 h-21 Z M108 508 h16 v5 h-16 Z M125 521 h26 v5 h-26 Z M174 482 h26 v5 h-26 Z M191 495 h21 v5 h-21 Z M208 508 h16 v5 h-16 Z M181 521 h26 v5 h-26 Z M266 482 h26 v5 h-26 Z M283 495 h21 v5 h-21 Z M300 508 h16 v5 h-16 Z M317 521 h26 v5 h-26 Z M370 482 h26 v5 h-26 Z M387 495 h21 v5 h-21 Z M404 508 h16 v5 h-16 Z M377 521 h26 v5 h-26 Z M462 482 h26 v5 h-26 Z M479 495 h21 v5 h-21 Z M496 508 h16 v5 h-16 Z M469 521 h26 v5 h-26 Z "/>
+  <circle cx="110" cy="437" r="7" fill="none" stroke-width="3.4"/><circle cx="206" cy="437" r="7" fill="none" stroke-width="3.4"/><circle cx="304" cy="437" r="7" fill="none" stroke-width="3.4"/><circle cx="402" cy="437" r="7" fill="none" stroke-width="3.4"/><circle cx="494" cy="437" r="7" fill="none" stroke-width="3.4"/>
+  <rect x="328" y="696" width="20" height="20" stroke="none"/>
+  <circle cx="26" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M15 26 H37 M26 15 V37" fill="none" stroke-width="1.6"/><circle cx="574" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M563 26 H585 M574 15 V37" fill="none" stroke-width="1.6"/><circle cx="26" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M15 660 H37 M26 649 V671" fill="none" stroke-width="1.6"/><circle cx="574" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M563 660 H585 M574 649 V671" fill="none" stroke-width="1.6"/>
+</g>
+
+<!-- ============ PLATE 4 · INK: federal blue #3D5588 (KEY) ============
+     Contents: house silhouettes with window/door knockouts (even-odd),
+     chimneys, crop marks, all type, legend swatch and labels. -->
+<g id="ink-4-federal-blue-key" fill="#3D5588" stroke="#3D5588" style="mix-blend-mode:multiply">
+  <path fill-rule="evenodd" stroke="none" d="M64 468 V300 L110 266 L156 300 V468 Z M164 468 V262 L206 228 L248 262 V468 Z M256 468 V316 L304 282 L352 316 V468 Z M360 468 V272 L402 238 L444 272 V468 Z M452 468 V306 L494 272 L536 306 V468 Z M78 326 h18 v26 h-18 Z M101 326 h18 v26 h-18 Z M124 326 h18 v26 h-18 Z M78 382 h18 v26 h-18 Z M101 382 h18 v26 h-18 Z M124 382 h18 v26 h-18 Z M178 288 h18 v26 h-18 Z M216 288 h18 v26 h-18 Z M178 344 h18 v26 h-18 Z M216 344 h18 v26 h-18 Z M270 342 h18 v26 h-18 Z M295 342 h18 v26 h-18 Z M320 342 h18 v26 h-18 Z M374 298 h18 v26 h-18 Z M412 298 h18 v26 h-18 Z M374 354 h18 v26 h-18 Z M412 354 h18 v26 h-18 Z M466 332 h18 v26 h-18 Z M504 332 h18 v26 h-18 Z M466 388 h18 v26 h-18 Z M504 388 h18 v26 h-18 Z M99 422 h22 v46 h-22 Z M195 422 h22 v46 h-22 Z M293 422 h22 v46 h-22 Z M391 422 h22 v46 h-22 Z M483 422 h22 v46 h-22 Z"/>
+  <rect x="130" y="248" width="13" height="34" stroke="none"/><rect x="326" y="264" width="13" height="34" stroke="none"/><rect x="510" y="254" width="13" height="34" stroke="none"/>
+  <g stroke-width="1.4" fill="none">
+    <path d="M44 22 V50 M30 36 H58"/><path d="M556 22 V50 M542 36 H570"/>
+    <path d="M44 668 V696 M30 682 H58"/><path d="M556 668 V696 M542 682 H570"/>
+  </g>
+  <rect x="460" y="696" width="20" height="20" stroke="none"/>
+  <circle cx="26" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M15 26 H37 M26 15 V37" fill="none" stroke-width="1.6"/><circle cx="574" cy="26" r="7" fill="none" stroke-width="1.6"/><path d="M563 26 H585 M574 15 V37" fill="none" stroke-width="1.6"/><circle cx="26" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M15 660 H37 M26 649 V671" fill="none" stroke-width="1.6"/><circle cx="574" cy="660" r="7" fill="none" stroke-width="1.6"/><path d="M563 660 H585 M574 649 V671" fill="none" stroke-width="1.6"/>
+  <g font-family="Helvetica,Arial,sans-serif" stroke="none">
+    <text x="64" y="580" font-size="14.5" letter-spacing="1">harbour windows · christmas eve · for whoever is awake</text>
+    <text x="64" y="628" font-size="54" font-weight="bold" letter-spacing="1">EVERY WINDOW</text>
+    <text x="64" y="676" font-size="54" font-weight="bold" letter-spacing="1">LIT TONIGHT</text>
+    <text x="92" y="711" font-size="13.5">sun #F2A900</text>
+    <text x="224" y="711" font-size="13.5">pink #FF48B0</text>
+    <text x="356" y="711" font-size="13.5">teal #00838A</text>
+    <text x="488" y="711" font-size="13.5">blue #3D5588</text>
+    <text x="92" y="745" font-size="12.5">sun×blue fringe</text>
+    <text x="254" y="745" font-size="12.5">sun×teal water</text>
+    <text x="64" y="774" font-size="11.5">sun → pink → teal → blue · sun offset +5,+3 · legend = press margin, crop at trim</text>
+  </g>
+</g>
+
+<!-- PRESS-MARGIN LEGEND ONLY (composite colours, never plated; cropped off at trim).
+     Overprint fringes computed by multiply: sun×blue #3A3800 · sun×teal #005700. -->
+<g id="press-margin-legend-not-plated">
+  <rect x="64" y="730" width="20" height="20" fill="#3A3800"/>
+  <rect x="226" y="730" width="20" height="20" fill="#005700"/>
+</g>
+</svg>

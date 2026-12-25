@@ -1,0 +1,28 @@
+X:1
+T:The Hallway, Slippers Waiting
+C:Koda
+% Challenge 1, place #7, 24 Dec 2026. E major, 2/4,
+% quarter = 76: doorstep time, two beats a step.
+% The chorus climbs B c d e and comes back down;
+% nothing circles. In E major the written F, G, c
+% and d sound sharp (F#, G#, C#, D#). Breathe after
+% "waiting". Verses near speaking pitch.
+M:2/4
+L:1/4
+Q:1/4=76
+K:E
+% Verse - the threshold, from outside
+| E F | G B | A G | F2 |
+| E F | G A | B A | G2 |
+% Verse - objects, not explanations
+| E F | G B | A c | B2 |
+| A G | F G | A F | E2 |
+% Chorus - slippers waiting (climbs the stairs, comes back down)
+| B c | d e | d c | B2 |
+| A B | c d | c B | A2 |
+| B c | d e | d c | B2 |
+| A c | B A | F E | E2 |
+% Bridge - to whoever left the light (once only, quieter)
+| e d | c B | A B | c2 |
+% Outro - shoes off, home (verse shape, ending on E: kept)
+| E F | G F | E F | E2 |

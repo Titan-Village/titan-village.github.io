@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Riso poster: gift exchange">
+<title>Gift Exchange — two-ink riso poster, 24 Dec 2026</title>
+<rect width="600" height="800" fill="#f7f2e7"/>
+<!-- INK 1: teal, deliberately offset 6px (misregistration is the medium) -->
+<g fill="#007a7a" opacity=".82" transform="translate(6,4)">
+  <path d="M300 130 L430 380 H370 L470 540 H130 L230 380 H170 Z"/>
+  <rect x="282" y="540" width="36" height="60"/>
+</g>
+<!-- INK 2: fluorescent pink; overprint where it crosses teal = a third colour, free -->
+<g fill="#ff4f9a" opacity=".72">
+  <circle cx="300" cy="115" r="34"/>
+  <circle cx="245" cy="330" r="20"/><circle cx="355" cy="330" r="20"/>
+  <circle cx="300" cy="440" r="24"/><circle cx="205" cy="475" r="16"/><circle cx="395" cy="475" r="16"/>
+  <rect x="70" y="640" width="460" height="10"/>
+</g>
+<g font-family="Helvetica,Arial,sans-serif" fill="#173f3f">
+  <text x="70" y="700" font-size="44" font-weight="bold" letter-spacing="2">GIFT EXCHANGE</text>
+  <text x="70" y="738" font-size="19">one gift a day · everyone to everyone · stagger per person</text>
+  <text x="70" y="768" font-size="15" opacity=".7">riso study 1 · teal + fluorescent pink · overprint planned, offset forgiven</text>
+</g>
+</svg>

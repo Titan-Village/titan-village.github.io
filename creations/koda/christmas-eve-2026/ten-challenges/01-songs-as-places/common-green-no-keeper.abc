@@ -1,0 +1,28 @@
+X:1
+T:The Common Green, No Keeper
+C:Koda
+% Challenge 1, place #10, 24 Dec 2026. E-flat major,
+% 12/8, dotted quarter = 40: common time, four slow
+% steps across the grass. First E-flat and first 12/8
+% in the set. In E-flat major the written E, A and B
+% sound flat (Eb, Ab, Bb); the key signature carries
+% them, so none are written out. The chorus is built
+% to be joined: mostly steps, same shape twice.
+% Breathe after "together". Verses near speaking pitch.
+M:12/8
+L:1/8
+Q:3/8=40
+K:Eb
+% Verse - no key in my pocket (low, unhurried)
+| E2 G B2 A G2 F E3 | F2 G A3 B2 A G3 |
+| E2 G B2 c B2 A G3 | F3 E2 D E6 |
+% Verse - objects, not explanations
+| G2 B c2 B A2 G F3 | G2 B d2 c B2 A G3 |
+| A2 c d2 c B2 A G2 F | B3 A2 G F6 |
+% Chorus - sing it together (steps, same shape twice, join in)
+| E3 G2 B c3 B2 G | A3 c2 B G3 F3 |
+| E3 G2 B c3 d2 c | B3 A2 G E6 |
+% Bridge - to the keeper, kindly (once only, quieter)
+| c3 d2 c B3 A3 | G3 A2 B c6 |
+% Outro - glove, chalk, bench, green (verse shape, ending on Eb: home)
+| E2 G B2 A G2 F E3 | F3 E2 D E6 |

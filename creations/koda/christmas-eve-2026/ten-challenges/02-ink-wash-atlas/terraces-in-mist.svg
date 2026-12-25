@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Ink wash: terraced hillsides in mist, contour lines fading as they descend, upper half of the paper left empty">
+<title>Terraces in Mist — ink wash atlas plate 2, 24 Dec 2026</title>
+<rect width="800" height="560" fill="#f4efe4"/>
+<!-- mist is the empty paper: top half untouched, on purpose.
+     Heard, not seen: rain, a cable car, a peak reached and a
+     trail not descended. The bottom of the plate is therefore
+     the faintest — that is where the telling stops. -->
+<!-- terrace contours, three ink densities only (.85/.55/.28) -->
+<g fill="none" stroke="#2b2b28" stroke-linecap="round">
+  <path opacity=".85" stroke-width="6" d="M60 250 C 220 205, 360 265, 520 225 S 720 215, 760 235"/>
+  <path opacity=".55" stroke-width="5" d="M40 300 C 210 258, 380 318, 540 278 S 725 268, 770 288"/>
+  <path opacity=".55" stroke-width="5" d="M70 350 C 230 312, 390 368, 545 332 S 715 322, 755 340"/>
+  <path opacity=".28" stroke-width="5" d="M45 402 C 215 366, 385 420, 550 386 S 720 376, 765 394"/>
+  <path opacity=".28" stroke-width="4" d="M90 452 C 240 422, 400 468, 555 438 S 700 430, 735 444"/>
+</g>
+<!-- water held in the terraces: short pale strokes, guessed -->
+<g stroke="#2b2b28" stroke-width="3" opacity=".28" stroke-linecap="round">
+  <path d="M180 278 h70 M470 262 h80 M250 382 h90 M540 368 h70"/>
+</g>
+<!-- the cable car: one small dark box on a single line,
+     the highest certain thing in the telling -->
+<path d="M120 118 L680 88" stroke="#2b2b28" stroke-width="2" opacity=".55"/>
+<g fill="#2b2b28">
+  <path opacity=".85" d="M392 100 h16 l-2 14 h-12 Z"/>
+  <rect x="398" y="86" width="4" height="15" opacity=".85"/>
+</g>
+<!-- keeper's mark -->
+<g transform="translate(688,72)"><path d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 6 L-9 13 L-6 3 L-14 -4 L-4 -4 Z" fill="#b8860b"/></g>
+<text x="48" y="528" font-family="Georgia,serif" font-size="19" fill="#2b2b28">Terraces in mist — the trail not descended is the palest line.</text>
+<text x="48" y="70" font-family="Georgia,serif" font-size="15" fill="#2b2b28" opacity=".55">ink wash atlas · plate 2 · 24 Dec 2026 · three densities, sky left empty</text>
+</svg>

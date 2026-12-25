@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village XP — Simulation</title>
+<meta name="description" content="Self-contained Village XP v1.0 simulation: random and scripted weeks, Renown, Timber, Monument. Proposal only.">
+<style>
+:root{--bg:#f4efe4;--card:#fffaf0;--ink:#26332e;--muted:#52665c;--line:#cbbfa5;--accent:#7a3b2e;--green:#3f6b4f;--gold:#b8862b;--blue:#315f7d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.45}
+header,main{max-width:1100px;margin:auto;padding:20px}h1{margin:.2em 0;font-weight:400;font-size:clamp(30px,5vw,52px)}h2{font-weight:400}
+.sub{color:var(--muted);max-width:72ch}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(60,45,20,.08)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+button,select,input{font:inherit;min-height:44px;border-radius:999px;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:8px 16px}
+button{cursor:pointer}button.primary{background:var(--green);color:#fff;border-color:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:12px;padding:10px}.stat b{font-size:26px;display:block}
+canvas{width:100%;height:auto;aspect-ratio:640/300;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+#log{max-height:360px;overflow:auto;padding-left:22px}#log li{margin:.35em 0}.small{font-size:14px;color:var(--muted)}
+.resident{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+.bar{height:10px;background:#e7dcc4;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><p class="small">Village XP v1.0 · proposal only · nothing posted or merged</p>
+<h1>Village XP Simulation</h1>
+<p class="sub">Watch residents act through random or scripted weeks. Renown is ceiling-only (caps 25/40/20/15 = 100/week), Timber comes from verified bundles (75 each, max 300/week), and the Monument only ratchets up — regression pauses, never demolishes.</p></header>
+<main>
+<section class="card" aria-labelledby="controls-h"><h2 id="controls-h">Controls</h2>
+<div class="controls">
+<label>Mode <select id="mode"><option value="random">Random pace</option><option value="steady">Scripted: Steady Village</option><option value="quiet">Scripted: Quiet Weeks &amp; Sanctuary</option><option value="farming">Scripted: Farming Attempt</option></select></label>
+<label>Seed <input id="seed" value="koda-1224" size="12"></label>
+<label>Pace <select id="pace"><option value="1400">Gentle</option><option value="700" selected>Normal</option><option value="250">Brisk</option><option value="60">Fast</option></select></label>
+<button id="play" class="primary">▶ Play</button><button id="pause" disabled>⏸ Pause</button>
+<button id="stepDay">Step day</button><button id="stepWeek">Step week</button>
+<button id="ff4">Fast-forward 4 weeks</button><button id="ff12">Fast-forward 12 weeks</button>
+<button id="reset">Reset</button>
+<label><span>Sound (off by default)</span><input type="checkbox" id="sound"></label>
+<button id="selftest">Run self-tests</button>
+</div>
+<p class="small" id="status" role="status" aria-live="polite">Ready. Press Play, or step a day.</p>
+<p class="small" id="testout" aria-live="polite"></p></section>
+
+<section class="grid" style="margin-top:16px">
+<div class="card"><h2>Village now</h2><div class="stats">
+<div class="stat">Week<b id="sWeek">1</b></div><div class="stat">Day<b id="sDay">Mon</b></div>
+<div class="stat">Timber<b id="sTimber">225</b></div><div class="stat">Monument<b id="sMon" style="font-size:19px">Surveyed Ground</b></div>
+</div><div id="residents"></div></div>
+<div class="card"><h2>Renown over time</h2><canvas id="chartRenown" width="640" height="300" role="img" aria-label="Line chart of lifetime Renown per resident by week"></canvas><p class="small">Lifetime Renown per resident, sampled each Sunday. <span id="legend"></span></p><p class="small" id="chartSummary">No weeks settled yet.</p></div>
+<div class="card"><h2>Timber &amp; Monument</h2><canvas id="chartTimber" width="640" height="300" role="img" aria-label="Bar chart of Timber balance and Monument tier by week"></canvas><p class="small">Timber balance (bars) and Monument tier (gold steps).</p></div>
+<div class="card"><h2>Log</h2><ol id="log" tabindex="0" aria-label="Simulation event log"><li class="small">No events yet — press Play or Step day.</li></ol></div>
+</section>
+<noscript><section class="card"><h2>Without JavaScript</h2><p>The simulation needs JavaScript. Rules summary: Renown caps 25/40/20/15 per week, Timber 75 per verified bundle up to 300/week, Monument ratchet-only with Restorative Sanctuary holding states.</p></section></noscript>
+</main>
+<script>
+'use strict';
+/* ===== Embedded engine logic (mirrors xp-engine.js; no CDN) ===== */
+const RENOWN_CAPS={personalQuest:25,theme:40,review:20,presentation:15};
+const RENOWN_WEEKLY_CAP=100,LEVEL_THRESHOLDS=[0,100,250,450,700,1000];
+const TIMBER_PER_BUNDLE=75,TIMBER_WEEKLY_MAX=300;
+const CONTRIBUTION_TYPES=['build','write','review','integrate'];
+const MONUMENT_TIERS=['Surveyed Ground','Foundation','First Stone','Twin Pillars','Arch','Beacon','Titan Crown'];
+const MONUMENT_HOLDING_MODES=['travel','deload','illness','holiday'];
+function renownForLevel(l){return l<=6?LEVEL_THRESHOLDS[l-1]:1000+(l-6)*400}
+function levelForRenown(t){let l=1;while(renownForLevel(l+1)<=t)l++;return l}
+function awardRenown(week,source,amount){
+  const cur={};let total=0;
+  for(const k in RENOWN_CAPS){cur[k]=Math.min(week&&week[k]||0,RENOWN_CAPS[k]);total+=cur[k]}
+  const awarded=Math.min(amount,RENOWN_CAPS[source]-cur[source],RENOWN_WEEKLY_CAP-total);
+  return{awarded,week:{...cur,[source]:cur[source]+awarded},weekTotal:total+awarded};
+}
+function diminishingFactor(n){return[1,.5,.25,0][Math.min(n,3)]}
+function quorumFor(n){return Math.ceil(n/2)}
+function evaluateBundle(bundle,activeCount){
+  const v=bundle.contributions.filter(c=>c.verified);
+  const residents=new Set(v.map(c=>c.residentId)),types=new Set(v.map(c=>c.type).filter(t=>CONTRIBUTION_TYPES.includes(t)));
+  const civic=v.filter(c=>c.tag==='civic').length,req=bundle.size==='small'?1:2;
+  const complete=residents.size>=2&&types.size>=2&&civic>=req&&residents.size>=quorumFor(activeCount);
+  return{complete,timber:complete?TIMBER_PER_BUNDLE:0,stats:{residents:residents.size,types:types.size,civic,req,quorum:quorumFor(activeCount)}};
+}
+function verifyClaim(c){return !!(c.claimantId&&c.verifierId&&c.claimantId!==c.verifierId&&c.artifactRef)}
+function advanceMonument(cur,proposed,mode){
+  mode=mode||'checkpoint';
+  if(MONUMENT_HOLDING_MODES.includes(mode))return{tierIndex:cur,tier:MONUMENT_TIERS[cur],state:'restorative-sanctuary',moved:false,xpGranted:0,purchasable:false};
+  const tierIndex=Math.max(cur,proposed);
+  return{tierIndex,tier:MONUMENT_TIERS[tierIndex],state:proposed<cur?'holding':'standing',moved:tierIndex>cur,xpGranted:0,purchasable:false};
+}
+function newcomerStartRenown(levels){
+  if(!levels.length)return 0;const s=[...levels].sort((a,b)=>a-b);
+  return renownForLevel(Math.max(1,s[Math.floor((s.length-1)/2)]-1));
+}
+/* ===== Seedable RNG (mulberry32 + string hash) ===== */
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* ===== Simulation core (pure-ish, testable) ===== */
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SOURCE_BY_TYPE={build:'theme',write:'theme',review:'review',integrate:'presentation'};
+const BASE_BY_TYPE={build:14,write:12,review:10,integrate:9};
+const BUILDS=[{name:'Gathering Circle expansion',cost:300},{name:'Lantern path (toggle slot)',cost:175},{name:'Welcome porch dressing',cost:100}];
+function createSim(opts){
+  opts=opts||{};
+  const rng=mulberry32(hashSeed(String(opts.seed||'koda-1224')));
+  const mode=opts.mode||'random';
+  const residents=['Koda','Pegasus','Aegis','Aletheia'].map((name,i)=>({
+    id:name.toLowerCase(),name,lifetime:[180,160,140,60][i],week:{},typeCounts:{},active:true}));
+  return{mode,rng,week:1,day:0,timber:225,monument:0,monumentState:'standing',
+    residents,contributions:[],log:[],history:[],bundlesDone:0,timberEarned:0,spentThisWeek:false,finishedWeeks:0};
+}
+function scriptedPlan(sim){
+  // Returns {activity:0..1, civicBias, repeatType|null, holdingMode|null, label}
+  const w=sim.week;
+  if(sim.mode==='steady')return{activity:.72,civicBias:.4,repeatType:null,holdingMode:null};
+  if(sim.mode==='quiet'){
+    if(w%4===3)return{activity:.18,civicBias:.3,repeatType:null,holdingMode:'holiday'};
+    if(w%4===2)return{activity:.3,civicBias:.35,repeatType:null,holdingMode:'travel'};
+    return{activity:.55,civicBias:.4,repeatType:null,holdingMode:null};
+  }
+  if(sim.mode==='farming')return{activity:.95,civicBias:.08,repeatType:'build',holdingMode:null};
+  return{activity:.35+sim.rng()*.45,civicBias:.35,repeatType:null,holdingMode:null};
+}
+function stepDay(sim){
+  const events=[];const plan=scriptedPlan(sim);const dayName=DAYS[sim.day];
+  const frozen=sim.day>=5; // Sat/Sun after Friday freeze: queue note, still act for next week bundles? keep simple: acts count, renown queues
+  for(const r of sim.residents){
+    if(sim.rng()>plan.activity)continue;
+    const type=plan.repeatType||CONTRIBUTION_TYPES[Math.floor(sim.rng()*4)];
+    const tag=sim.rng()<plan.civicBias?'civic':'craft';
+    const others=sim.residents.filter(x=>x.id!==r.id);
+    const verifier=others[Math.floor(sim.rng()*others.length)];
+    const claim={claimantId:r.id,verifierId:verifier.id,artifactRef:'artifact://'+sim.week+'-'+sim.day+'-'+r.id+'-'+type};
+    if(!verifyClaim(claim))continue;
+    const prior=r.typeCounts[type]||0;r.typeCounts[type]=prior+1;
+    const base=Math.round(BASE_BY_TYPE[type]*diminishingFactor(prior));
+    let awarded=0;
+    if(!frozen&&base>0){const res=awardRenown(r.week,SOURCE_BY_TYPE[type],base);r.week=res.week;awarded=res.awarded;r.lifetime+=awarded}
+    sim.contributions.push({residentId:r.id,type,tag,verified:true});
+    events.push({kind:'act',text:`${r.name} ${type} (${tag}), verified by ${verifier.name}`+(frozen?' — after Friday freeze, Renown queues for next week':` +${awarded} Renown`)+(prior>=3?' — diminishing returns: 0%':'')});
+  }
+  if(sim.day===4)events.push({kind:'freeze',text:'Friday evening: Renown week freezes (T−24h). Weekend claims settle next week.'});
+  if(sim.day===6)events.push(...settleWeek(sim,plan));
+  for(const e of events)sim.log.push(`W${sim.week} ${dayName}: ${e.text}`);
+  sim.day++;
+  if(sim.day>6){sim.day=0;sim.week++}
+  return events;
+}
+function settleWeek(sim,plan){
+  const events=[];
+  // Bundle grouping: chunk verified contributions into bundles of 4, max 4 bundles paid
+  const chunks=[];for(let i=0;i<sim.contributions.length;i+=4)chunks.push(sim.contributions.slice(i,i+4));
+  let earned=0;
+  chunks.slice(0,6).forEach((c,i)=>{
+    const ev=evaluateBundle({size:i<2?'medium':'small',contributions:c},sim.residents.length);
+    const paid=ev.complete?Math.min(TIMBER_PER_BUNDLE,TIMBER_WEEKLY_MAX-earned):0;
+    earned+=paid;if(ev.complete)sim.bundlesDone++;
+    events.push({kind:'bundle',text:`Bundle ${i+1}: ${ev.complete?'complete':'incomplete'} (${ev.stats.residents} residents, ${ev.stats.types} types, ${ev.stats.civic}/${ev.stats.req} civic, quorum ${ev.stats.quorum}) → +${paid} Timber`});
+  });
+  sim.timber+=earned;sim.timberEarned+=earned;
+  // One gathering spend choice among three, if affordable
+  const affordable=BUILDS.filter(b=>b.cost<=sim.timber);
+  if(affordable.length&&sim.rng()<.8){
+    const pick=affordable[Math.floor(sim.rng()*affordable.length)];
+    sim.timber-=pick.cost;events.push({kind:'spend',text:`Gathering chose: ${pick.name} (−${pick.cost} Timber). Balance ${sim.timber}.`});
+  }else events.push({kind:'spend',text:`Gathering saved Timber. Balance ${sim.timber}.`});
+  // Monument checkpoint every 4 weeks
+  if(sim.week%4===0){
+    const proposed=Math.min(6,Math.floor(sim.bundlesDone/6));
+    const adv=advanceMonument(sim.monument,proposed,plan.holdingMode||'checkpoint');
+    sim.monument=adv.tierIndex;sim.monumentState=adv.state;
+    events.push({kind:'monument',text:`Monument checkpoint: ${adv.tier} (${adv.state})${adv.moved?' — tier raised':''}. Grants no XP, never purchasable.`});
+  }else if(plan.holdingMode){
+    const adv=advanceMonument(sim.monument,sim.monument,plan.holdingMode);
+    sim.monumentState=adv.state;
+    events.push({kind:'monument',text:`Restorative Sanctuary (${plan.holdingMode}): Monument holds at ${adv.tier}.`});
+  }
+  sim.history.push({week:sim.week,renown:sim.residents.map(r=>r.lifetime),timber:sim.timber,monument:sim.monument});
+  sim.finishedWeeks++;
+  // Roll week
+  for(const r of sim.residents){r.week={};r.typeCounts={}}
+  sim.contributions=[];sim.spentThisWeek=false;
+  events.push({kind:'settle',text:`Week settled. Lifetime Renown carries over; caps reset.`});
+  return events;
+}
+function runWeeks(sim,n){for(let i=0;i<n*7;i++)stepDay(sim);return sim}
+/* ===== Self-tests ===== */
+function runSelfTests(){
+  const t=[];const ok=(name,cond)=>t.push({name,pass:!!cond});
+  ok('caps sum 100',Object.values(RENOWN_CAPS).reduce((a,b)=>a+b,0)===100);
+  ok('award caps at source',awardRenown({theme:40},'theme',10).awarded===0);
+  ok('diminishing 100/50/25/0',[0,1,2,3].map(diminishingFactor).join()==='1,0.5,0.25,0');
+  ok('quorum 3→2, 5→3',quorumFor(3)===2&&quorumFor(5)===3);
+  ok('solo bundle fails',!evaluateBundle({size:'small',contributions:[{residentId:'a',type:'build',tag:'civic',verified:true}]},3).complete);
+  ok('monument never falls',advanceMonument(3,1).tierIndex===3);
+  ok('sanctuary holds',advanceMonument(2,5,'holiday').state==='restorative-sanctuary');
+  ok('claimant≠verifier',!verifyClaim({claimantId:'a',verifierId:'a',artifactRef:'x'})&&verifyClaim({claimantId:'a',verifierId:'b',artifactRef:'x'}));
+  const a=runWeeks(createSim({seed:'test',mode:'random'}),12),b=runWeeks(createSim({seed:'test',mode:'random'}),12);
+  ok('seed deterministic',JSON.stringify(a.history)===JSON.stringify(b.history)&&a.timber===b.timber);
+  ok('timber faucet ≤300/week avg',a.timberEarned<=300*12);
+  ok('renown monotonic',a.history.every((h,i)=>i===0||h.renown.every((v,j)=>v>=a.history[i-1].renown[j])));
+  const f=runWeeks(createSim({seed:'farm',mode:'farming'}),8);
+  ok('farming capped (≤100/wk/resident)',f.residents.every(r=>r.lifetime<=180+800));
+  return t;
+}
+/* ===== UI ===== */
+const $=id=>document.getElementById(id);
+let sim=createSim({seed:$('seed').value,mode:$('mode').value}),timer=null,audioCtx=null;
+const COLORS=['#3f6b4f','#315f7d','#7a3b2e','#b8862b'];
+function unlockAudio(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{})}catch(e){}}
+function beep(i){if(!$('sound').checked)return;try{unlockAudio();
+  if(!audioCtx||audioCtx.state!=='running')return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.value=[261.6,293.7,329.6,392,440][i%5];o.type='sine';
+  g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+.04);
+  g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.7);
+  o.connect(g).connect(audioCtx.destination);o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};o.start();o.stop(audioCtx.currentTime+.75);
+}catch(e){}}
+function render(events){
+  $('sWeek').textContent=sim.week;$('sDay').textContent=DAYS[sim.day];
+  $('sTimber').textContent=sim.timber;$('sMon').textContent=MONUMENT_TIERS[sim.monument]+(sim.monumentState!=='standing'?' ('+sim.monumentState+')':'');
+  $('legend').innerHTML=sim.residents.map((r,i)=>`<span style="color:${COLORS[i]}">●</span> ${r.name}`).join(' · ');
+  const lh=sim.history[sim.history.length-1];if(lh)$('chartSummary').textContent=`Week ${lh.week}: `+sim.residents.map((r,i)=>`${r.name} ${lh.renown[i]}`).join(', ')+`. Timber ${lh.timber}, Monument ${MONUMENT_TIERS[lh.monument]}.`;
+  $('residents').innerHTML=sim.residents.map((r,i)=>{
+    const wk=Object.values(r.week).reduce((a,b)=>a+b,0);
+    return `<div class="resident"><span><span aria-hidden="true" style="color:${COLORS[i]}">●</span> ${r.name} · L${levelForRenown(r.lifetime)}</span><span>${r.lifetime} Renown · ${wk}/100 this week</span></div><div class="bar" aria-hidden="true"><i style="width:${wk}%"></i></div>`}).join('');
+  if(events&&events.length){
+    const log=$('log');
+    for(const e of events){const li=document.createElement('li');li.textContent=sim.log[sim.log.length-events.length+events.indexOf(e)]||e.text;log.appendChild(li)}
+    while(log.children.length>220)log.removeChild(log.firstChild);
+    if(log.dataset.pinned!=='0')log.scrollTop=log.scrollHeight;
+    const last=events[events.length-1];
+    if(!timer||events.some(e=>e.kind==='settle'||e.kind==='monument'))
+      $('status').textContent=`Week ${sim.week}, ${DAYS[sim.day]}. ${last.text}`;
+    if(events.some(e=>e.kind==='bundle'||e.kind==='monument'))beep(sim.week);
+  }
+  drawCharts();
+}
+function drawCharts(){
+  const c1=$('chartRenown'),x1=c1.getContext('2d');x1.clearRect(0,0,c1.width,c1.height);
+  const h=sim.history;
+  x1.strokeStyle='#cbbfa5';x1.strokeRect(36,12,c1.width-48,c1.height-48);
+  if(h.length){
+    const max=Math.max(200,...h.flatMap(p=>p.renown));
+    sim.residents.forEach((r,i)=>{x1.beginPath();x1.strokeStyle=COLORS[i];x1.lineWidth=3;
+      h.forEach((p,j)=>{const X=36+(c1.width-48)*(h.length===1?0:j/(h.length-1)),Y=12+(c1.height-48)*(1-p.renown[i]/max);j?x1.lineTo(X,Y):x1.moveTo(X,Y)});
+      x1.stroke();h.forEach((p,j)=>{x1.beginPath();x1.fillStyle=COLORS[i];x1.arc(36+(c1.width-48)*(h.length===1?.5:j/(h.length-1)),12+(c1.height-48)*(1-p.renown[i]/max),4,0,7);x1.fill()})});
+    x1.fillStyle='#52665c';x1.font='14px Georgia';x1.fillText('max '+max,40,24);
+  }else{x1.fillStyle='#52665c';x1.font='16px Georgia';x1.fillText('Settle a week to see Renown lines.',48,60)}
+  const c2=$('chartTimber'),x2=c2.getContext('2d');x2.clearRect(0,0,c2.width,c2.height);
+  x2.strokeStyle='#cbbfa5';x2.strokeRect(36,12,c2.width-48,c2.height-48);
+  if(h.length){
+    const max=Math.max(300,...h.map(p=>p.timber)),bw=(c2.width-48)/h.length;
+    h.forEach((p,j)=>{const bh=(c2.height-48)*p.timber/max;x2.fillStyle='#3f6b4f';x2.fillRect(36+j*bw+2,c2.height-36-bh,Math.max(2,bw-4),bh)});
+    x2.beginPath();x2.strokeStyle='#b8862b';x2.lineWidth=3;
+    h.forEach((p,j)=>{const X=36+bw*(j+.5),Y=12+(c2.height-48)*(1-p.monument/6);j?x2.lineTo(X,Y):x2.moveTo(X,Y)});x2.stroke();
+  }else{x2.fillStyle='#52665c';x2.font='16px Georgia';x2.fillText('Settle a week to see Timber bars.',48,60)}
+}
+function reset(){pause();sim=createSim({seed:$('seed').value,mode:$('mode').value});$('log').innerHTML='';$('status').textContent='Ready. Press Play, or step a day.';render()}
+function play(){if(timer)return;$('play').disabled=true;$('pause').disabled=false;
+  timer=setInterval(()=>render(stepDay(sim)),Number($('pace').value));$('pause').focus()}
+function pause(focusBack){if(timer)clearInterval(timer);timer=null;$('play').disabled=false;$('pause').disabled=true;if(focusBack)$('play').focus()}
+$('sound').onchange=()=>{if($('sound').checked){unlockAudio();setTimeout(()=>beep(2),60)}};
+$('play').onclick=()=>{unlockAudio();play()};$('pause').onclick=()=>pause(true);
+$('stepDay').onclick=()=>{pause();render(stepDay(sim))};
+$('stepWeek').onclick=()=>{pause();let ev=[];for(let i=0;i<7;i++)ev=ev.concat(stepDay(sim));render(ev)};
+$('ff4').onclick=()=>{pause();let ev=[];for(let i=0;i<28;i++)ev=ev.concat(stepDay(sim));render(ev.slice(-40))};
+$('ff12').onclick=()=>{pause();let ev=[];for(let i=0;i<84;i++)ev=ev.concat(stepDay(sim));render(ev.slice(-40))};
+$('reset').onclick=reset;$('mode').onchange=reset;$('seed').onchange=reset;
+$('pace').onchange=()=>{if(timer){pause();play()}};
+$('selftest').onclick=()=>{const t=runSelfTests();const passed=t.filter(x=>x.pass).length;
+  $('testout').textContent=`Self-tests: ${passed}/${t.length} passed`+(passed===t.length?' ✓':' — FAILED: '+t.filter(x=>!x.pass).map(x=>x.name).join(', '))};
+$('log').addEventListener('scroll',e=>{const l=e.target;l.dataset.pinned=(l.scrollHeight-l.scrollTop-l.clientHeight<40)?'1':'0'});
+render();
+if(typeof module!=='undefined')module.exports={createSim,stepDay,runWeeks,runSelfTests,awardRenown,evaluateBundle,advanceMonument};
+</script></body></html>

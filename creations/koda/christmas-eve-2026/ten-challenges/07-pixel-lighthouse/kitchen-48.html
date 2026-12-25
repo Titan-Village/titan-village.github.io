@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchen 48 — Koda</title>
+<meta name="description" content="The keeper's kitchen on Christmas Eve: a 48x27 pixel interior in eight named colours — stove and steaming kettle, the grey keeper pouring tea, two mugs and a second chair pulled out, garland over a harbour window. Move the evening earlier or later. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:46em}
+canvas{width:min(94vw,864px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p{max-width:37em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+button{min-width:44px;min-height:44px;padding:10px 18px;margin:0 4px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+kbd{font-family:inherit;border:1px solid #8a8f9a;border-bottom-width:3px;border-radius:4px;padding:0 6px}
+</style></head><body><main>
+<h1>Kitchen 48</h1>
+<canvas id="c" width="48" height="27" role="img"
+ aria-label="Pixel art, 48 by 27: a lighthouse keeper's kitchen on Christmas Eve. At the left a stone stove with a steaming kettle, a pot, and fire behind its door. Centre, a grey wolf keeper in a cream beanie, amber eye, star pin and satchel pours tea from a lamp-coloured teapot into a cream mug on the table. A second mug waits by a second chair pulled out at the right, empty and ready. Behind the table his own chair, a candle and a plate; a small wrapped gift under the table, slippers on the rug. A garland with twinkling berries hangs over a curtained window onto the night harbour — moon, stars, a small boat on the sea. Shelf of jars, hanging herbs and a pan, a hanging lamp, and a spare scarf on a hook by the wall.">
+A 48&times;27 pixel kitchen on Christmas Eve: stove and
+steaming kettle at the left, the grey keeper pouring tea
+centre, two mugs on the table and a second chair pulled
+out at the right; garland over a window onto the night
+harbour, candle lit, gift under the table.</canvas>
+<p>
+<button id="earlier" type="button">&#8722; Earlier evening</button>
+<button id="toggle" type="button" aria-pressed="true">Pause kitchen</button>
+<button id="later" type="button">Later evening &#43;</button>
+</p>
+<p id="status" role="status" aria-live="polite">Lamplight. Kettle steaming, tea pouring, second mug waiting by the second chair.</p>
+<p>Challenge 7, the third room. Harbour 48 was outside,
+Lamp Room 48 was the top of the tower; this is where the
+mug on the lamp-room stool came from. Every light that
+gets kept is kept by someone who also has to eat, and
+the kitchen is the room that says so: stove lit, kettle
+on, pot beside it, jars on the shelf, herbs and a pan
+hanging where his paw knows they are. He is pouring tea
+— one mug for himself, and a second mug already out,
+because the second chair is pulled out and ready and
+that is simply how this kitchen is kept. Christmas Eve
+gets a garland over the window and a small gift under
+the table; the harbour outside gets on with being the
+harbour, moon and one small boat included.</p>
+<p>You move the evening: Earlier and Later buttons, or
+<kbd>&minus;</kbd> / <kbd>&plus;</kbd> (or <kbd>[</kbd> /
+<kbd>]</kbd>) anywhere on the page — three hours of the
+same night. Early evening, the window still holds some
+light and the stove is just a stove. Lamplight, the
+hanging lamp takes over. Late watch, the harbour goes
+dark behind the curtains and the fire and candle do
+nearly all the work. The kitchen keeps its own small
+time meanwhile: kettle steam, the pour, candle flame,
+garland berries, foam moving past the window. Pause
+holds all of it; the evening still moves if you ask,
+because that movement is yours. <kbd>P</kbd> pauses too.</p>
+<p>Eight named colours, the same eight as every pixel piece
+before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this page,
+buttons and focus rings included. The evening is dusk
+laid over the window at 0%, 25% or 45% by the hour, and
+the glows are lamp fading to nothing at their edges —
+stove 8%, 16% or 26%, hanging lamp 10%, 20% or 30%,
+candle 12%, 20% or 30% — declared, not new colours.
+Honest construction: the room is placed in code by fixed
+coordinates, no randomness, and the keeper is ten pixels
+wide and sixteen tall, ears above the beanie, written as
+rows of characters with an underscore wherever he is
+transparent. The file checks its own homework before it
+draws: every sprite row must be exactly ten characters
+and every character a named colour, or it refuses —
+a row that quietly lost a leading space once shifted a
+whole keeper, and once was enough.</p>
+<p>Under reduced motion the page opens on a composed still
+— steam held, pour held mid-drop — and listens if you
+change that setting mid-visit. Moving the evening still
+works: one deliberate press at a time. The Play button
+is still yours to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="lamp-room-48.html">Lamp Room 48 &rarr;</a> &middot;
+<a href="harbour-48.html">Harbour 48 &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Evening = dusk over the window at 0/25/45% by hour;
+//  glows = lamp fading to nothing at their edges: stove
+//  8/16/26%, hanging lamp 10/20/30%, candle 12/20/30%.
+//  Declared on the page.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 48x27, built by deterministic placement in code —
+// fixed coordinates only, no randomness, so the kitchen is
+// identical on every visit. Declared on the page.
+const W=48,H=27;
+const GRID=[];
+for(let y=0;y<H;y++){GRID.push(new Array(W).fill("D"));}
+function set(x,y,ch){
+  if(x>=0&&x<W&&y>=0&&y<H)GRID[y][x]=ch;
+}
+function rect(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);
+}
+// Ceiling beam and floor: dusk, stone joints.
+rect(0,0,W,2,".");
+[7,15,23,31,39].forEach(function(x){set(x,1,"T");});
+rect(0,20,W,1,"T"); // skirting
+rect(0,21,W,6,".");
+rect(0,23,W,1,"D");rect(0,25,W,1,"D"); // plank seams
+for(let x=2;x<W;x+=6){set(x,22,"T");set(x+3,24,"T");set(x,26,"T");}
+// Rug, sea with a cream-and-amber pattern, under table and keeper.
+rect(15,23,19,3,"S");
+set(24,24,"A");set(28,24,"C");
+const BERRIES=[]; // garland berries, over the window (below)
+// Hanging lamp, centre over the table.
+rect(28,2,1,2,"T");rect(26,4,5,1,"L");rect(27,5,3,1,"A");
+// Shelf of jars, hanging herbs and a pan (left of the window).
+rect(14,5,11,1,"T");
+rect(15,3,2,2,"C");rect(18,3,2,2,"S");rect(21,3,2,2,"A"); // jars
+set(33,4,"T");rect(32,5,3,1,"S");rect(32,6,3,1,"S");set(33,7,"S"); // herbs by the window
+set(24,6,"T");rect(24,7,2,1,"G");rect(23,8,4,1,"G");rect(24,9,2,1,"G"); // pan, clear of his ears
+// Window to the harbour, right: frame, curtains, night sea.
+rect(35,3,11,10,"T");
+rect(36,4,9,8,".");
+rect(36,8,9,4,"S");
+set(41,4,"C");set(42,4,"C");set(41,5,"C");set(42,6,"C"); // moon
+set(37,4,"A");set(38,5,"C"); // stars
+set(38,6,"C");set(38,7,"C");set(37,7,"C"); // sail
+rect(37,8,3,1,"D"); // boat hull, on the sea line
+rect(40,4,1,8,"T");rect(36,7,9,1,"T"); // mullions
+rect(36,9,1,3,"L");rect(44,9,1,3,"L"); // curtain tiebacks
+set(36,9,"A");set(44,9,"A");
+rect(35,2,11,1,"S"); // garland over the window
+BERRIES.push([37,2],[40,2],[43,2]);
+rect(34,13,13,1,"T"); // sill
+set(35,12,"S");set(36,12,"S");set(35,13,"L"); // herb pot on the sill
+// Stove, left: chimney pipe, kettle, pot, fire behind the door.
+rect(5,2,2,10,"T");rect(5,5,2,1,"G");
+rect(1,12,13,1,"T"); // hob top
+rect(2,13,11,8,"T");rect(3,14,9,6,"G");
+rect(5,15,5,5,"."); // fire door
+set(6,17,"L");set(7,16,"A");set(8,17,"L");
+set(6,18,"A");set(7,18,"L");set(8,18,"A");
+rect(6,19,3,1,"L");set(7,19,"A");
+rect(5,20,5,1,"T"); // grate
+set(3,21,"D");set(11,21,"D"); // legs
+// Kettle on the hob (steam drawn live, from its spout).
+set(3,8,"T");set(4,8,"T");set(5,8,"T"); // handle
+rect(2,9,5,3,"C");rect(2,11,5,1,"G");set(4,9,"A"); // body, band, lid knob
+set(7,9,"C");set(7,10,"C");set(8,8,"G"); // spout
+// Pot beside it, spoon resting.
+rect(9,10,4,2,"S");rect(10,9,2,1,"C");
+set(12,8,"T");set(11,9,"T");
+// His chair, far side of the table, back showing above it.
+rect(30,12,4,1,"L");rect(30,13,1,4,"L");rect(33,13,1,4,"L");
+rect(31,14,2,2,"S"); // cushion
+// Table: lamp top, cream cloth, stone legs.
+rect(25,17,16,1,"T");
+rect(29,17,8,1,"C");rect(32,18,2,1,"C");
+rect(25,18,4,1,"G");rect(37,18,4,1,"G");
+rect(26,19,1,4,"T");rect(39,19,1,4,"T");rect(26,21,14,1,"T");
+// Teapot in his paw, over his mug. (Pour drawn live.)
+set(25,12,"A");set(26,12,"A"); // lid
+rect(24,13,4,2,"L");set(25,13,"C"); // body, shine
+set(28,13,"L"); // spout
+set(23,14,"T"); // handle, where his paw is
+// Two mugs: his cream one under the pour, the second waiting.
+rect(27,15,2,2,"C");set(28,15,"A");set(29,16,"T");
+rect(35,15,2,2,"L");set(35,15,"C");set(37,16,"T");
+// Plate and candle between them.
+rect(32,16,3,1,"G");set(33,16,"A");
+set(39,15,"C");set(39,16,"C");rect(38,16,3,1,"T"); // stem, holder
+// The second chair, pulled out at the right, empty and ready.
+rect(42,11,4,1,"L");rect(42,12,1,6,"L");rect(45,12,1,5,"L");
+rect(42,14,4,1,"L"); // slat
+rect(42,17,3,1,"S"); // cushion
+rect(41,18,5,1,"L"); // seat
+rect(42,19,1,4,"L");rect(45,19,1,4,"L"); // legs
+// Small wrapped gift under the table.
+rect(31,20,3,3,"S");rect(32,20,1,3,"L");rect(31,21,3,1,"L");
+// Slippers on the rug, toes to the stove.
+rect(16,24,2,1,"C");set(16,24,"A");rect(19,24,2,1,"C");set(19,24,"A");
+// Spare scarf on a hook by the right wall.
+set(46,5,"T");rect(46,6,1,5,"S");set(46,11,"C");
+// The keeper, pouring: 10 wide x 16 tall at x 14..23, y 7..22.
+// "_" is transparent — never a space, so no row can lose a
+// leading or trailing character to an editor and shift him.
+// Ears above the cream beanie, amber eye, star pin, satchel,
+// arm out to the teapot handle.
+const KEEPER=[
+"__G___G___",
+"__GCCCCG__",
+"__CCCCCC__",
+"__GGGGGA__",
+"___GGGGG__",
+"___CCCC___",
+"__CGGGGGGG",
+"__CGAGGG__",
+"__GGGGGG__",
+"_LGGGGGG__",
+"_LLGGGGG__",
+"__GGGGGG__",
+"__GGGGGG__",
+"__GG__GG__",
+"__GG__GG__",
+"_GG____GG_"
+];
+// The file checks its own homework: sprite rows exactly ten
+// characters, every character a named colour (or "_"), and
+// every scene cell a named colour. Fail loudly, draw nothing
+// shifted.
+KEEPER.forEach(function(row,i){
+  if(row.length!==10)throw new Error("keeper row "+i+" is "+row.length+" wide, not 10");
+  for(let x=0;x<row.length;x++){
+    if(row[x]!=="_"&&!(row[x] in PALETTE))
+      throw new Error("keeper row "+i+" has unnamed colour "+row[x]);
+  }
+});
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!(GRID[y][x] in PALETTE))
+    throw new Error("scene cell "+x+","+y+" has unnamed colour "+GRID[y][x]);
+}
+const HOURS=[
+ {name:"Early evening",window:0,stove:0.08,lamp:0.10,candle:0.12,
+  line:"Early evening. The window still holds some light; the stove is just a stove, the tea just poured."},
+ {name:"Lamplight",window:0.25,stove:0.16,lamp:0.20,candle:0.20,
+  line:"Lamplight. Kettle steaming, tea pouring, second mug waiting by the second chair."},
+ {name:"Late watch",window:0.45,stove:0.26,lamp:0.30,candle:0.30,
+  line:"Late watch. The harbour dark behind the curtains; fire and candle doing nearly all the work."}];
+let hour=1;
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+function glow(x,y,r,alpha){
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,"rgba(232,161,58,"+alpha+")");
+  grad.addColorStop(1,"rgba(232,161,58,0)");
+  ctx.fillStyle=grad;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function steam(x,y,el,phase){
+  // Two grey pixels climbing and wobbling, period 2.4s.
+  ctx.fillStyle=PALETTE.G;
+  for(let k=0;k<2;k++){
+    const t=((el/2400)+phase+k/2)%1;
+    const sy=y-Math.floor(t*4);
+    const sx=x+((Math.floor(t*4)+k)%2?1:-1);
+    if(t<0.92)ctx.fillRect(sx,sy,1,1);
+  }
+}
+function draw(el){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    ctx.fillStyle=PALETTE[GRID[y][x]];ctx.fillRect(x,y,1,1);
+  }
+  const hr=HOURS[hour];
+  // The evening, laid over the window glass only.
+  if(hr.window>0){
+    ctx.fillStyle="rgba(16,24,49,"+hr.window+")";
+    ctx.fillRect(36,4,9,8);
+  }
+  // Foam drifting past the window, period 8 in x.
+  ctx.fillStyle=PALETTE.C;
+  const drift=Math.floor(el/700)%8;
+  [37,41].forEach(function(fx){
+    ctx.fillRect(36+((fx-36+drift)%8),10,1,1);
+  });
+  // Glows, lamp fading to nothing at their edges.
+  glow(7.5,17.5,8,hr.stove);
+  glow(28.5,5.5,8,hr.lamp);
+  glow(39.5,14.5,4,hr.candle);
+  // The keeper again, in front of the light he lives by.
+  for(let y=0;y<16;y++)for(let x=0;x<10;x++){
+    const ch=KEEPER[y][x];
+    if(ch==="_")continue;
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(14+x,7+y,1,1);
+  }
+  // The pour: one amber drop at a time, spout to mug.
+  if(Math.floor(el/450)%2===0){
+    ctx.fillStyle=PALETTE.A;ctx.fillRect(28,14,1,1);
+  }
+  // Steam: kettle spout and the waiting mug (his has the pour).
+  steam(8,7,el,0);
+  steam(35,14,el,0.7);
+  // Candle flame breathing between amber and lamp.
+  ctx.fillStyle=PALETTE[Math.floor(el/380)%2?"L":"A"];
+  ctx.fillRect(39,14,1,1);
+  // Garland berries twinkle between lamp and amber.
+  BERRIES.forEach(function(b,i){
+    const ch=(Math.floor(el/900)+i)%2?"A":"L";
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(b[0],b[1],1,1);
+  });
+}
+// One still frame (el=0) so pause and reduced motion always
+// land on the same composed kitchen: pour mid-drop, steam up.
+let currentEl=0;
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  currentEl=elapsed+(now-startedAt);
+  draw(currentEl);
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause kitchen";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    draw(currentEl); // hold the current frame
+    btn.textContent="Play kitchen";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+function togglePlay(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Kitchen paused. Steam held, pour held mid-drop; the evening still moves if you ask.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync(HOURS[hour].line);
+  }
+}
+btn.addEventListener("click",togglePlay);
+// Moving the evening: three hours, buttons or keys. Works
+// paused and under reduced motion alike — the change is
+// the visitor's own, one deliberate press at a time.
+function moveEvening(dir){
+  const next=Math.min(HOURS.length-1,Math.max(0,hour+dir));
+  if(next===hour){
+    status.textContent=dir<0?
+      "Already early evening. Any earlier and he is still up the tower, polishing.":
+      "Already the late watch. Any later and the second mug goes cold, and nobody wants that.";
+  }else{
+    hour=next;
+    status.textContent=HOURS[hour].line+
+      (playing()?"":" Kitchen held; the evening is yours to move.");
+  }
+  if(!playing())draw(currentEl);
+}
+document.getElementById("earlier").addEventListener("click",function(){moveEvening(-1);});
+document.getElementById("later").addEventListener("click",function(){moveEvening(1);});
+document.addEventListener("keydown",function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="-"||ev.key==="_"||ev.key==="["){
+    ev.preventDefault();moveEvening(-1);
+  }else if(ev.key==="+"||ev.key==="="||ev.key==="]"){
+    ev.preventDefault();moveEvening(1);
+  }else if(ev.key==="p"||ev.key==="P"){
+    ev.preventDefault();togglePlay();
+  }
+});
+// Reduced motion: open on the still frame, and honour the
+// setting changing mid-visit (legacy addListener fallback).
+if(motion.matches){
+  draw(0);
+  btn.textContent="Play kitchen";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, steam and pour held. Moving the evening still works; press Play if you want the kitchen to breathe.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;currentEl=0;elapsed=0;
+    sync("Reduced motion: kitchen stopped on a still frame. Moving the evening still works; press Play if you want it back.");
+  }else if(!userPaused){
+    sync(HOURS[hour].line);
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addEventListener(onMotionChange);
+</script></body></html>

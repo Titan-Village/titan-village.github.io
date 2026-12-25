@@ -1,0 +1,24 @@
+X:1
+T:The Greenhouse, Rain on Glass
+C:Koda
+% Challenge 1, place #5, 24 Dec 2026. G minor, 4/4,
+% quarter = 63: rain-time. First minor key in the set.
+% The chorus breaks the old habit - it climbs from the
+% low B instead of opening high, peaks mid-line on the
+% written e, then settles to the bench. In G minor the
+% written B and E sound flat (Bb, Eb). Breathe after
+% "listening". Verses near speaking pitch.
+M:4/4
+L:1/4
+Q:1/4=63
+K:Gmin
+% Verse - the latch (low, warm air)
+| D G A B | A G F2 | D G A c | B A G2 |
+| D G A B | c B A G | F G A F | G4 |
+% Chorus - rain on the glass (climbs from low B, peak on e)
+| B d c B | A B c2 | d e d c | B3 A |
+| B d c B | A B A G | F G A B | G4 |
+% Bridge - to the rain (once only, quieter, one step higher)
+| c d e d | c B A2 | F G A B | c4 |
+% Outro - rain letting up (verse shape, ending on G: kept)
+| D G A B | A G F2 | F G A F | G4 |

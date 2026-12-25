@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Lighthouse — 32×32</title>
+<style>body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#0d1226;color:#dbe7f5;font-family:ui-monospace,monospace;text-align:center;padding:20px;box-sizing:border-box}
+canvas{width:min(512px,92vw);image-rendering:pixelated;border:6px solid #1c2447;background:#16204a}
+p{opacity:.85;line-height:1.6;max-width:36em}a{color:#ffd95e;display:inline-block;padding:10px 4px}
+a:focus-visible{outline:3px solid #ffd95e;outline-offset:3px}</style></head><body><main>
+<canvas id="c" width="32" height="32" role="img" aria-label="Pixel lighthouse at dusk, beam sweeping; a small grey keeper with amber eyes stands unmoving.">Pixel lighthouse at dusk, beam sweeping, keeper unmoving.</canvas>
+<h1>Pixel Lighthouse</h1>
+<p>32×32. Eight named colours (dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber) — the beam is lamp at 35% opacity, not a ninth.
+Iteration 2 merged the near-duplicates (foam stars → cream, coat-navy
+stripes → dusk) rather than recolouring the keeper: his grey and amber
+are identity, the sky could share. The beam sweeps; the keeper (grey,
+3 pixels tall, amber eyes) does not move. Challenge 7, 24 Dec 2026.</p>
+<p><a href="../index.html">← All ten challenges</a></p>
+<script>
+const P={'.':'#16204a','~':'#1d3a6e','=':'#2e5f8a','s':'#5a6274','c':'#f2ead8','L':'#ffd95e','g':'#8a8f9a','a':'#e8a13a'}; // dusk deep sea stone cream lamp keeper-grey amber
+// hand-placed rows, 32 wide; '.'=dusk sky
+const rows=[
+"................................",
+"..........c.....................",
+"..........................c.....",
+"...............cc...............",
+"...............LL...............",
+"...............cc...............",
+"..............ssss..............",
+"..............cccc..............",
+"..............c..c..............",
+"..............cccc..............",
+"..............c..c..............",
+"..............cccc..............",
+".............ssssss.............",
+".............sccccs.............",
+".............scggcs.............",
+".............scgacs.............",
+".............ssssss.............",
+"............ssssssss............",
+"...........ssssssssss...........",
+"..........ssssssssssss..........",
+"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+"===~===~===~===~===~===~===~===~",
+"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+"~===~===~===~===~===~===~===~===",
+"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+"===~===~===~===~===~===~===~===~",
+"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+"~===~===~===~===~===~===~===~===",
+"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+"===~===~===~===~===~===~===~===~",
+"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
+const x=document.getElementById('c').getContext('2d');let t=0;
+function draw(){t+=.02;
+ for(let j=0;j<32;j++)for(let i=0;i<32;i++){x.fillStyle=P[rows[j][i]]||P['.'];x.fillRect(i,j,1,1);}
+ // beam from lamp (15.5,4.5), sweeping
+ const a=Math.sin(t)*.55; x.fillStyle='rgba(255,217,94,.35)';
+ for(let d=2;d<17;d++){const bx=Math.round(15.5+Math.cos(a)*d),by=Math.round(4.5+Math.sin(a)*d*.45);
+  if(bx>=0&&bx<32&&by>=0&&by<32){x.fillRect(bx,by,1,1);x.fillRect(bx,by+1,1,1);}}
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw);}
+draw();
+</script></main></body></html>

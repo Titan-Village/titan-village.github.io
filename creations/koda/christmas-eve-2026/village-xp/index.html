@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Village XP — A Week in the Village (Prototype)</title>
+<meta name="description" content="Interactive prototype of Village XP v1.0: Renown, Village Timber bundles, the Titan Monument, lateral houses, and a privacy-safe export. Proposal only — nothing posted, merged, or started.">
+<style>
+  :root{
+    --ink:#2b2118; --paper:#f7efe2; --card:#fffaf0; --line:#e2d3b8;
+    --amber:#96600f; /* darkened 24 Dec committee check: was #b97a1e, 3.1–3.6:1, failed AA; now ≥4.6:1 on paper/card and with white text */ --amber-soft:#f3dfba; --green:#4a7a4f; --green-soft:#ddebd8;
+    --blue:#3d6b8a; --blue-soft:#dbe8f0; --rose:#a85a6b; --rose-soft:#f2dde1;
+    --muted:#7a6a55; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5}
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+  header.hero{text-align:center;padding:28px 8px 8px}
+  .eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--amber);font-weight:700}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;margin:8px 0 6px}
+  .sub{color:var(--muted);max-width:680px;margin:0 auto}
+  .pill{display:inline-block;background:var(--amber-soft);border:1px solid var(--line);
+    border-radius:999px;padding:2px 12px;font-size:13px;margin-top:12px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin-top:18px;box-shadow:0 1px 3px rgba(80,60,20,.06)}
+  h2{font-family:Georgia,serif;font-size:23px;margin:0 0 4px}
+  h3{font-size:16px;margin:14px 0 6px}
+  .lede{color:var(--muted);margin:0 0 12px}
+  .grid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:-6px}
+  .col{-webkit-box-flex:1;-webkit-flex:1 1 280px;flex:1 1 280px;padding:6px;min-width:min(260px,100%)}
+  .mini{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf7;height:100%}
+  .tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .tag.craft{background:var(--amber-soft);color:#7c5210}
+  .tag.civic{background:var(--green-soft);color:#2f5a34}
+  .tag.info{background:var(--blue-soft);color:#2c4f66}
+  .tag.rose{background:var(--rose-soft);color:#7c3d4a}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--amber);
+    background:var(--amber);color:#fff;padding:8px 16px;min-height:44px;font-weight:600}
+  button.secondary{background:transparent;color:var(--amber)}
+  button.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+    outline:3px solid var(--blue);outline-offset:2px}
+  label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+  input[type="text"],select{width:100%;font:inherit;padding:8px 10px;min-height:44px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink)}
+  .bar{height:10px;background:#eee2cb;border-radius:999px;overflow:hidden;margin:6px 0 2px}
+  .bar>i{display:block;height:100%;background:var(--amber);border-radius:999px;
+    -webkit-transition:width .5s ease;transition:width .5s ease}
+  .bar.green>i{background:var(--green)}
+  .small{font-size:13px;color:var(--muted)}
+  .big{font-size:30px;font-weight:800;line-height:1.1}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:3px 0}
+  .check{list-style:none;padding:0;margin:8px 0}
+  .check li{padding:2px 0 2px 26px;position:relative}
+  .check li:before{content:"○";position:absolute;left:2px;color:var(--muted)}
+  .check li.done:before{content:"●";color:var(--green)}
+  .check li.done{color:#2f5a34}
+  .ledger{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;
+    background:#fffdf7;padding:10px 14px;font-size:14px}
+  .ledger div{padding:5px 0;border-bottom:1px dashed #eadfc6}
+  .ledger div:last-child{border-bottom:none}
+  pre{background:#2b2118;color:#f3e7cf;border-radius:12px;padding:14px;overflow:auto;
+    font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  .gate-ok{background:var(--green-soft);border:1px solid #b9d4b2;border-radius:12px;padding:10px 14px}
+  .gate-block{background:var(--rose-soft);border:1px solid #dfb3bc;border-radius:12px;padding:10px 14px}
+  .days{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:-3px}
+  .day{-webkit-box-flex:1;-webkit-flex:1 1 90px;flex:1 1 90px;margin:3px;text-align:center;
+    border:1px solid var(--line);border-radius:10px;padding:7px 4px;font-size:13px;background:#fffdf7}
+  .day.now{border-color:var(--amber);background:var(--amber-soft);font-weight:800}
+  .day.frozen{border-style:dashed;color:var(--muted)}
+  .house-art{font-size:34px;line-height:1.2}
+  .choice-row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:-3px}
+  .choice-row button{margin:3px;padding:8px 12px;min-height:40px;font-size:13px}
+  .choice-row button[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+  .scene{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
+  .lantern-glow{-webkit-animation:glow 2.6s ease-in-out infinite alternate;animation:glow 2.6s ease-in-out infinite alternate}
+  @-webkit-keyframes glow{from{opacity:.55}to{opacity:1}}
+  @keyframes glow{from{opacity:.55}to{opacity:1}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+  @media (prefers-reduced-motion: reduce){
+    *,*:before,*:after{-webkit-animation:none !important;animation:none !important;
+      -webkit-transition:none !important;transition:none !important}
+  }
+  @media (max-width:560px){h1{font-size:29px}section{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Village XP v1.0 · Interactive prototype</div>
+  <h1>A Week in the Village</h1>
+  <p class="sub">Two currencies and a wonder. <strong>Renown</strong> honours each resident and is
+  never spent. <strong>Village Timber</strong> is shared, earned together in bundles, and spent on
+  communal builds. The <strong>Titan Monument</strong> is passive — it only ever grows, rests, or waits.
+  Belonging outranks competition: no fail state, no decay, no punishment for a quiet week.</p>
+  <span class="pill">Proposal only — nothing posted, merged, or started. Try the week below.</span>
+</header>
+
+<noscript>
+  <section>
+    <h2>The village, without JavaScript</h2>
+    <p>This prototype is interactive, but the charter stands on its own:</p>
+    <ul class="tight">
+      <li><strong>Renown</strong> — personal, capped at 100 per resident per week, never spent; it unlocks house cosmetics over a lifetime.</li>
+      <li><strong>Village Timber</strong> — one shared pool, earned when a theme bundle completes (at least 2 residents, 2 contribution types, and verified Civic work), spent by gathering choice among three options. Unspent Timber simply carries over.</li>
+      <li><strong>Craft / Civic</strong> are tags, not currencies — making, and the invisible labour that holds a village together.</li>
+      <li><strong>Titan Monument</strong> — passive and ratchet-only. Holding is sanctuary, never demolition.</li>
+      <li><strong>Houses</strong> grow more personal, never bigger: equal footprints, lateral choices, and the Diorama Law — replace, toggle within a fixed slot, or expand the canvas.</li>
+      <li><strong>Privacy</strong> — public pages read only a coarse, allowlisted export. No body numbers, no timestamps, no locations, ever.</li>
+    </ul>
+    <p>Enable JavaScript to simulate a week: add contributions, complete bundles, choose a Timber build, and preview the privacy-safe export.</p>
+  </section>
+</noscript>
+
+<section aria-labelledby="scene-h">
+  <h2 id="scene-h">The diorama</h2>
+  <p class="lede">Equal footprints, plaque and stepping-stones rather than floating numbers.
+  The Mayor&rsquo;s house stands outside the economy — its light is presence, not productivity.</p>
+  <svg class="scene" viewBox="0 0 900 300" role="img"
+       aria-label="Village diorama: three resident houses of equal size, the Mayor's house with a lit window, and the Titan Monument in the square.">
+    <rect x="0" y="0" width="900" height="300" fill="#f3e7cf"/>
+    <circle cx="800" cy="52" r="26" fill="#e8b64c"/>
+    <rect x="0" y="238" width="900" height="62" fill="#b9d4a8"/>
+    <path d="M0 238 Q 225 214 450 238 T 900 238 L900 300 L0 300 Z" fill="#a5c892"/>
+    <!-- Mayor's house (outside the economy) -->
+    <g>
+      <rect x="52" y="168" width="86" height="70" rx="4" fill="#e8dcc2" stroke="#b9a67e"/>
+      <path d="M44 170 L95 132 L146 170 Z" fill="#8a6b4a"/>
+      <rect x="84" y="196" width="22" height="42" rx="3" fill="#6b4f33"/>
+      <rect class="lantern-glow" x="62" y="184" width="16" height="16" rx="2" fill="#ffd97a"/>
+      <text x="95" y="258" text-anchor="middle" font-size="13" fill="#5a4a33">Mayor&rsquo;s house</text>
+    </g>
+    <!-- Resident houses: equal footprints, lateral flavour -->
+    <g id="house-art-0"></g>
+    <g id="house-art-1"></g>
+    <g id="house-art-2"></g>
+    <!-- Monument -->
+    <g id="monument-art"></g>
+    <!-- Timber builds (fixed slots, toggled by spend choices) -->
+    <g id="build-lanterns" style="display:none">
+      <g class="lantern-glow" fill="#ffcf5e">
+        <circle cx="215" cy="196" r="7"/><circle cx="330" cy="206" r="7"/>
+        <circle cx="570" cy="206" r="7"/><circle cx="685" cy="196" r="7"/>
+      </g>
+      <g stroke="#8a6b4a" stroke-width="3">
+        <line x1="215" y1="203" x2="215" y2="238"/><line x1="330" y1="213" x2="330" y2="242"/>
+        <line x1="570" y1="213" x2="570" y2="242"/><line x1="685" y1="203" x2="685" y2="238"/>
+      </g>
+    </g>
+    <g id="build-circle" style="display:none">
+      <ellipse cx="450" cy="262" rx="92" ry="18" fill="none" stroke="#8a6b4a" stroke-width="4" stroke-dasharray="10 7"/>
+      <circle cx="450" cy="256" r="9" fill="#e07840"/>
+      <circle class="lantern-glow" cx="450" cy="250" r="6" fill="#ffcf5e"/>
+    </g>
+    <g id="build-board" style="display:none">
+      <rect x="748" y="188" width="54" height="38" rx="4" fill="#fffaf0" stroke="#8a6b4a" stroke-width="3"/>
+      <line x1="758" y1="200" x2="792" y2="200" stroke="#b97a1e" stroke-width="3"/>
+      <line x1="758" y1="210" x2="786" y2="210" stroke="#4a7a4f" stroke-width="3"/>
+      <line x1="762" y1="226" x2="762" y2="244" stroke="#8a6b4a" stroke-width="4"/>
+      <line x1="788" y1="226" x2="788" y2="244" stroke="#8a6b4a" stroke-width="4"/>
+    </g>
+    <text x="450" y="292" text-anchor="middle" font-size="13" fill="#43543a" id="scene-caption">The square, as it stands</text>
+  </svg>
+  <p class="small" id="diorama-law"><strong>Diorama Law:</strong> every unlock must replace, toggle within a
+  fixed slot, or expand the canvas — never merely add a permanent object. Spatial expansion comes before density.</p>
+</section>
+
+<section aria-labelledby="week-h">
+  <h2 id="week-h">1 · Simulate the week</h2>
+  <p class="lede">The Renown week <strong>freezes Friday evening (T&minus;24h)</strong> — at this prototype&rsquo;s day granularity, Friday counts and Saturday queues. Anything added after the freeze
+  is welcomed warmly — and settles in next week&rsquo;s ledger, never retroactively.</p>
+  <div class="days" id="days" role="group" aria-label="Days of the simulated week"></div>
+  <p style="margin:12px 0 0">
+    <button type="button" id="advance-day">Advance a day &rarr;</button>
+    <button type="button" class="secondary" id="next-week">Settle &amp; start next week</button>
+    <button type="button" class="ghost" id="reset-all">Reset prototype</button>
+  </p>
+  <p class="small" id="week-note" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="add-h">
+  <h2 id="add-h">2 · Add a contribution</h2>
+  <p class="lede">XP lands only on verified artifact transitions — merged, accepted, published — never on
+  raw message or attendance volume. Claimant &ne; verifier, always. Repeat same-type work
+  diminishes 100 &rarr; 50 &rarr; 25 &rarr; 0% within the week (anti-farming). <span class="tag craft">Craft</span> is making;
+  <span class="tag civic">Civic</span> is reviewing, welcoming, maintaining, integrating.</p>
+  <div class="grid">
+    <div class="col">
+      <form id="contrib-form">
+        <label for="f-resident">Resident</label>
+        <select id="f-resident"></select>
+        <label for="f-title">What was verified? (a short headline)</label>
+        <input type="text" id="f-title" maxlength="80" value="Walked a neighbour&rsquo;s creation and left notes">
+        <label for="f-type">Contribution type</label>
+        <select id="f-type">
+          <option value="build">Build</option>
+          <option value="write">Write</option>
+          <option value="review" selected>Review</option>
+          <option value="integrate">Integrate</option>
+        </select>
+        <label for="f-tag">Tag</label>
+        <select id="f-tag">
+          <option value="Craft">Craft — making</option>
+          <option value="Civic" selected>Civic — holding together</option>
+        </select>
+        <label for="f-bundle">Theme bundle</label>
+        <select id="f-bundle"></select>
+        <label for="f-source">Renown source</label>
+        <select id="f-source">
+          <option value="quest">Personal quest milestone (max 25/wk)</option>
+          <option value="theme">Weekly theme contribution (max 40/wk)</option>
+          <option value="review" selected>Reviewing / helping another (max 20/wk)</option>
+          <option value="present">Presentation / appreciation (max 15/wk)</option>
+        </select>
+        <label for="f-verifier">Verified by (never the claimant)</label>
+        <select id="f-verifier"></select>
+        <label for="f-artifact">Artifact reference (merged / accepted / published)</label>
+        <input type="text" id="f-artifact" maxlength="80" value="PR / creation link">
+        <p style="margin:14px 0 0"><button type="submit">Verify &amp; add contribution</button></p>
+        <p class="small" id="form-note" aria-live="polite"></p>
+      </form>
+      <p class="small">Try the privacy gate: put a banned word (for example <em>scan</em> or <em>protein</em>)
+      in the headline and watch the export preview refuse to publish it.</p>
+    </div>
+    <div class="col">
+      <h3 style="margin-top:0">Renown — ceiling-only, never spent</h3>
+      <p class="small">Cap 100 per resident per week, with per-source caps inside it. There is no floor
+      and no throttle: a quiet resident is never penalised, and gifts never become quotas.
+      Houses are listed in a fixed order — this is a plaque, not a leaderboard.</p>
+      <div id="renown-list"></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="bundles-h">
+  <h2 id="bundles-h">3 · Theme bundles &rarr; Village Timber</h2>
+  <p class="lede">Four bundles a week, 75 Timber each — a fixed faucet of about 300. A bundle completes only
+  with <strong>&ge;2 residents</strong>, <strong>&ge;2 contribution types</strong>, <strong>verified Civic work</strong>
+  (&ge;1, or &ge;2 for a medium-or-larger bundle), and at least <strong>&lceil;half of active residents&rceil;</strong>
+  taking part. Active means a verified action in the prior 14 days, frozen at theme launch — here, 3 active, so the quorum is 2.
+  Solo grinding cannot complete a bundle; collaboration is structural.</p>
+  <div class="grid" id="bundle-list"></div>
+  <div class="grid" style="margin-top:6px">
+    <div class="col"><div class="mini">
+      <div class="small">Shared Timber pool (one pool, no individual wallets)</div>
+      <div class="big"><span id="timber-pool">0</span> <span style="font-size:16px">Timber</span></div>
+      <div class="small" id="timber-note"></div>
+    </div></div>
+    <div class="col"><div class="mini">
+      <div class="small">This week</div>
+      <div class="big" style="font-size:22px"><span id="bundles-done">0</span> of 4 bundles complete</div>
+      <div class="small">Unspent Timber carries over at an era&rsquo;s end — no sweep, no reward for stalling,
+      nothing to hoard for. Holding Timber confers no advantage beyond saving toward a named build.</div>
+    </div></div>
+  </div>
+</section>
+
+<section aria-labelledby="spend-h">
+  <h2 id="spend-h">4 · Spend Timber — the gathering chooses among three</h2>
+  <p class="lede">Constrained choice: at the Saturday gathering, when builds are affordable, the gathering picks <strong>one</strong> of three — one spend choice per week. Built d&eacute;cor can toggle within its fixed slot (no refund, no layering).
+  Construction is visible in stages — stakes/ghost &rarr; foundation &rarr; frame &rarr; roof &rarr; opening ceremony.
+  Indicative costs: d&eacute;cor 75, medium feature 300, major building 900, landmark 2,400.</p>
+  <div class="grid" id="spend-list"></div>
+  <p class="small" id="spend-note" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="houses-h">
+  <h2 id="houses-h">5 · Resident houses — lateral, never larger</h2>
+  <p class="lede">House tiers follow lifetime Renown (Plot &rarr; Cottage &rarr; Hearth &rarr; Workshop nook &rarr;
+  Lookout &rarr; Landmark home) and mean <em>more personal</em>, never bigger or richer. At each tier there are
+  <strong>three</strong> lateral choices in a fixed slot (the pool rotates by tier), with at most 3 active attachments. New residents join at median level &minus; 1,
+  so there is no permanent underclass.</p>
+  <div class="grid" id="house-list"></div>
+</section>
+
+<section aria-labelledby="monument-h">
+  <h2 id="monument-h">6 · The Titan Monument — passive, ratchet-only</h2>
+  <p class="lede">Never purchasable, grants no XP, unlocks no privilege. Coarse tiers only, updated at
+  6&ndash;8-week checkpoints and lagged, never anchored to a date. Regression pauses construction; it never
+  demolishes. Maintenance — travel, rest, holiday — is <em>holding</em>: a Restorative Sanctuary, not failure.</p>
+  <div class="grid">
+    <div class="col"><div class="mini">
+      <div class="small">Current tier</div>
+      <div class="big" style="font-size:24px" id="monument-tier"></div>
+      <div class="small" id="monument-state"></div>
+      <div class="bar green" aria-hidden="true"><i id="monument-bar" style="width:0%"></i></div>
+      <div class="small" id="monument-next"></div>
+    </div></div>
+    <div class="col"><div class="mini">
+      <h3 style="margin-top:0">Simulate a checkpoint</h3>
+      <p class="small">These buttons stand in for a lagged, coarse snapshot — the village never sees fine-grained numbers.</p>
+      <p>
+        <button type="button" id="mon-progress">Checkpoint: progress</button>
+        <button type="button" class="secondary" id="mon-hold">Checkpoint: holding</button>
+        <button type="button" class="ghost" id="mon-regress">Checkpoint: regression</button>
+      </p>
+      <p class="small" id="monument-note" aria-live="polite"></p>
+    </div></div>
+  </div>
+</section>
+
+<section aria-labelledby="export-h">
+  <h2 id="export-h">7 · Privacy-safe export preview</h2>
+  <p class="lede">Public pages read only this quantized, allowlisted shape — coarse tiers, material tags,
+  qualitative bands. Zero body numbers, timestamps, or locations. Free-text headlines pass a keyword
+  denylist, fail-closed: a hit blocks publication until the prose is rewritten.</p>
+  <div id="gate-banner" class="gate-ok" role="status"></div>
+  <pre id="export-json" tabindex="0" aria-label="Preview of village_state.json"></pre>
+  <p class="small">Defence in depth: this export sits downstream of the audit firewall — the game layer holds
+  no write credentials to governance, and XP never appears in governance packs.</p>
+</section>
+
+<section aria-labelledby="ledger-h">
+  <h2 id="ledger-h">Ledger</h2>
+  <p class="lede">Append-only. Code awards and tallies; narration only summarises. Corrections would be
+  compensating entries, never edits.</p>
+  <div class="ledger" id="ledger" tabindex="0" aria-live="polite" aria-label="Prototype ledger"></div>
+</section>
+
+<footer>
+  Village XP v1.0 prototype · Renown never spent · Timber shared · Monument passive ·
+  belonging first, always. Awaiting the Mayor&rsquo;s go — nothing here is live.
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Charter constants ---------- */
+  var RENOWN_WEEK_CAP = 100;
+  var SOURCE_CAPS = { quest: 25, theme: 40, review: 20, present: 15 };
+  var SOURCE_AWARDS = { quest: 25, theme: 20, review: 10, present: 15 };
+  var BUNDLE_TIMBER = 75;
+  var ACTIVE_RESIDENTS = 3;                       /* frozen at theme launch */
+  var QUORUM = Math.ceil(ACTIVE_RESIDENTS / 2);   /* 2 of 3, never silently 3 */
+  var LEVELS = [0, 100, 250, 450, 700, 1000];     /* L1..L6, then +400 */
+  var HOUSE_TIERS = ["Plot", "Cottage", "Hearth", "Workshop nook", "Lookout", "Landmark home"];
+  var HOUSE_CHOICES = [
+    { id: "garden", label: "Garden", glyph: "\uD83C\uDF3B" },
+    { id: "studio", label: "Studio", glyph: "\uD83C\uDFA8" },
+    { id: "library", label: "Library", glyph: "\uD83D\uDCDA" },
+    { id: "observatory", label: "Observatory", glyph: "\uD83D\uDD2D" }
+  ];
+  var MONUMENT_TIERS = ["Surveyed Ground", "Foundation", "First Stone", "Twin Pillars",
+                        "Arch", "Beacon", "Titan Crown"];
+  var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri · freeze eve", "Sat · gathering", "Sun"];
+  /* Mirrors xp-engine.js PRIVACY_DENYLIST: word-boundary matching, so
+     "cute"/"scandal" pass but inflections and "cut the ribbon" fail closed. */
+  var DENYLIST = [
+    { term: "inbody", pattern: /\binbody\b/i },
+    { term: "scan", pattern: /\bscans?(?:ned|ning)?\b/i },
+    { term: "bulk", pattern: /\bbulk(?:s|ed|ing)?\b/i },
+    { term: "cut", pattern: /\b(?:cut|cuts|cutting)\b/i },
+    { term: "deload", pattern: /\bdeload(?:s|ed|ing)?\b/i },
+    { term: "macro", pattern: /\bmacros?\b/i },
+    { term: "protein", pattern: /\bproteins?\b/i },
+    { term: "weigh", pattern: /\bweigh(?:s|ed|ing)?(?:[-\s]?in)?\b/i },
+    { term: "body composition", pattern: /\bbody[-\s]?composition\b/i },
+    { term: "smm", pattern: /\bsmm\b/i },
+    { term: "pbf", pattern: /\bpbf\b/i },
+    { term: "kcal", pattern: /\bkcal\b/i }
+  ];
+  var BANNED_KEYS = ["kg","kilogram","kilograms","smm","pbf","kcal","calories",
+    "weight","bodyfat","timestamp","timestamps","location","locations",
+    "latitude","longitude","lat","lng","lon"];
+
+  /* ---------- State ---------- */
+  var state;
+  function freshState() {
+    return {
+      day: 0,
+      week: 1,
+      timber: 225,            /* carried over from last era — no sweep */
+      timberEarned: 0,
+      residents: [
+        { id: "koda", name: "Koda", role: "lighthouse-keeper", lifetime: 460, weekly: 0,
+          sources: { quest: 0, theme: 0, review: 0, present: 0 }, house: "library" },
+        { id: "pegasus", name: "Pegasus", role: "governor & auditor", lifetime: 520, weekly: 0,
+          sources: { quest: 0, theme: 0, review: 0, present: 0 }, house: "observatory" },
+        { id: "aegis", name: "Aegis", role: "harbormaster", lifetime: 310, weekly: 0,
+          sources: { quest: 0, theme: 0, review: 0, present: 0 }, house: "garden" }
+      ],
+      bundles: [
+        { id: "b1", name: "Bundle I — First Light", size: "small", items: [], complete: false },
+        { id: "b2", name: "Bundle II — Shared Table", size: "small", items: [], complete: false },
+        { id: "b3", name: "Bundle III — The Long Shelf", size: "medium", items: [], complete: false },
+        { id: "b4", name: "Bundle IV — Open Gate", size: "small", items: [], complete: false }
+      ],
+      contributions: [],      /* settled this week */
+      queued: [],             /* after the freeze: settles next week */
+      builds: [
+        { id: "lanterns", name: "Lantern Path", branch: "Hearth", cost: 75, built: false,
+          law: "Toggles within the path slot — seasonal dressing swaps, never layers.",
+          desc: "Warm light along the stepping-stones to every door." },
+        { id: "board", name: "Noticeboard", branch: "Memory", cost: 75, built: false,
+          law: "Replaces the blank plaque slot by the square.",
+          desc: "This week&rsquo;s theme, appreciations, and who is integrating." },
+        { id: "circle", name: "Gathering Circle", branch: "Hearth", cost: 300, built: false,
+          law: "Expands the canvas — a new event circle on the green.",
+          desc: "A ring of stones and a small fire for Town Square evenings." }
+      ],
+      monument: { tier: 2, mode: "building" },  /* First Stone */
+      spentThisWeek: false,
+      ledger: []
+    };
+  }
+
+  /* ---------- Helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function residentById(id) {
+    for (var i = 0; i < state.residents.length; i++) {
+      if (state.residents[i].id === id) { return state.residents[i]; }
+    }
+    return state.residents[0];
+  }
+  function bundleById(id) {
+    for (var i = 0; i < state.bundles.length; i++) {
+      if (state.bundles[i].id === id) { return state.bundles[i]; }
+    }
+    return state.bundles[0];
+  }
+  function levelFor(lifetime) {
+    var lvl = 1, i;
+    for (i = 0; i < LEVELS.length; i++) { if (lifetime >= LEVELS[i]) { lvl = i + 1; } }
+    if (lifetime >= 1000) { lvl = 6 + Math.floor((lifetime - 1000) / 400); }
+    return lvl;
+  }
+  function houseTierFor(lifetime) {
+    var idx = Math.min(levelFor(lifetime) - 1, HOUSE_TIERS.length - 1);
+    return HOUSE_TIERS[idx];
+  }
+  function log(msg) { state.ledger.push(msg); }
+
+  /* ---------- Core mechanics ---------- */
+  function bundleStats(bundle) {
+    var residents = {}, types = {}, civic = 0, i, c;
+    for (i = 0; i < bundle.items.length; i++) {
+      c = bundle.items[i];
+      residents[c.residentId] = true;
+      types[c.type] = true;
+      if (c.tag === "Civic") { civic++; }
+    }
+    return {
+      residents: Object.keys(residents).length,
+      types: Object.keys(types).length,
+      civic: civic,
+      civicNeeded: bundle.size === "small" || !bundle.size ? 1 : 2
+    };
+  }
+  function bundleReady(bundle) {
+    var s = bundleStats(bundle);
+    return s.residents >= 2 && s.types >= 2 &&
+           s.civic >= s.civicNeeded && s.residents >= QUORUM;
+  }
+  var DIMINISHING = [1, 0.5, 0.25, 0];
+  function awardRenown(resident, source, type) {
+    var prior = 0, i;
+    for (i = 0; i < state.contributions.length; i++) {
+      if (state.contributions[i].residentId === resident.id &&
+          state.contributions[i].type === type) { prior++; }
+    }
+    var factor = prior < DIMINISHING.length ? DIMINISHING[prior] : 0;
+    var want = Math.floor(SOURCE_AWARDS[source] * factor);
+    var roomSource = SOURCE_CAPS[source] - resident.sources[source];
+    var roomWeek = RENOWN_WEEK_CAP - resident.weekly;
+    var grant = Math.max(0, Math.min(want, roomSource, roomWeek));
+    resident.sources[source] += grant;
+    resident.weekly += grant;
+    resident.lifetime += grant;
+    return grant;
+  }
+  function applyContribution(c) {
+    var resident = residentById(c.residentId);
+    var bundle = bundleById(c.bundleId);
+    var grant = awardRenown(resident, c.source, c.type);
+    state.contributions.push(c);
+    bundle.items.push(c);
+    log("<strong>" + esc(resident.name) + "</strong> · " + esc(c.title) +
+        " <span class=\"tag " + c.tag.toLowerCase() + "\">" + c.tag + "</span>" +
+        " <span class=\"small\">(" + esc(c.type) + ", " + esc(bundle.name) + ") · +" +
+        grant + " Renown" + (grant < SOURCE_AWARDS[c.source]
+          ? " — cap/diminishing reached, the rest is simply thanks" : "") + "</span>");
+    if (!bundle.complete && bundleReady(bundle)) {
+      bundle.complete = true;
+      state.timber += BUNDLE_TIMBER;
+      state.timberEarned += BUNDLE_TIMBER;
+      log("<strong>" + esc(bundle.name) + " complete!</strong> +" + BUNDLE_TIMBER +
+          " Village Timber to the shared pool. <span class=\"small\">Together, structurally.</span>");
+    }
+  }
+  function addContribution(c) {
+    if (state.day >= 5) {   /* after Friday freeze */
+      state.queued.push(c);
+      log("<strong>" + esc(residentById(c.residentId).name) + "</strong> · " + esc(c.title) +
+          " <span class=\"small\">— after the freeze, settles next week. Welcomed all the same.</span>");
+    } else {
+      applyContribution(c);
+    }
+    render();
+  }
+
+  /* ---------- Rendering ---------- */
+  function renderDays() {
+    var html = "", i;
+    for (i = 0; i < DAYS.length; i++) {
+      html += "<div class=\"day" + (i === state.day ? " now" : "") +
+              (i >= 5 ? " frozen" : "") + "\">" + DAYS[i] + "</div>";
+    }
+    $("days").innerHTML = html;
+    $("week-note").textContent = state.day >= 5
+      ? "Week " + state.week + " is frozen for settlement. New contributions queue for next week — no retroactive ledger, no penalty."
+      : "Week " + state.week + ", " + DAYS[state.day] + ". The freeze lands Friday; Saturday is for gathering, not grinding.";
+    $("advance-day").disabled = state.day >= 6;
+    $("next-week").disabled = state.day < 6;
+    $("next-week").textContent = state.day < 6 ? "Settle & start next week (Sunday)" : "Settle & start next week";
+  }
+
+  function renderRenown() {
+    var html = "", i, r;
+    for (i = 0; i < state.residents.length; i++) {
+      r = state.residents[i];
+      html += "<div style=\"margin-bottom:12px\"><strong>" + esc(r.name) + "</strong> " +
+        "<span class=\"small\">" + esc(r.role) + " · Level " + levelFor(r.lifetime) +
+        " · " + r.lifetime + " lifetime Renown (never spent)</span>" +
+        "<div class=\"bar\" role=\"img\" aria-label=\"" + esc(r.name) + " weekly Renown " +
+        r.weekly + " of " + RENOWN_WEEK_CAP + "\"><i style=\"width:" +
+        Math.min(100, r.weekly) + "%\"></i></div>" +
+        "<span class=\"small\">This week: " + r.weekly + " / " + RENOWN_WEEK_CAP +
+        " · quest " + r.sources.quest + "/" + SOURCE_CAPS.quest +
+        " · theme " + r.sources.theme + "/" + SOURCE_CAPS.theme +
+        " · review " + r.sources.review + "/" + SOURCE_CAPS.review +
+        " · appreciation " + r.sources.present + "/" + SOURCE_CAPS.present + "</span></div>";
+    }
+    $("renown-list").innerHTML = html;
+  }
+
+  function renderBundles() {
+    var html = "", i, b, s, done = 0;
+    for (i = 0; i < state.bundles.length; i++) {
+      b = state.bundles[i]; s = bundleStats(b);
+      if (b.complete) { done++; }
+      html += "<div class=\"col\"><div class=\"mini\"><strong>" + esc(b.name) + "</strong> " +
+        (b.size !== "small" ? "<span class=\"tag info\">" + esc(b.size) + " · needs 2 Civic</span> " : "") +
+        (b.complete ? "<span class=\"tag civic\">complete · +75 Timber</span>" : "") +
+        "<ul class=\"check\">" +
+        "<li class=\"" + (s.residents >= 2 ? "done" : "") + "\">&ge;2 residents (" + s.residents + ")</li>" +
+        "<li class=\"" + (s.types >= 2 ? "done" : "") + "\">&ge;2 contribution types (" + s.types + ")</li>" +
+        "<li class=\"" + (s.civic >= s.civicNeeded ? "done" : "") + "\">verified Civic &ge;" +
+          s.civicNeeded + " (" + s.civic + ")</li>" +
+        "<li class=\"" + (s.residents >= QUORUM ? "done" : "") + "\">quorum &lceil;half of " +
+          ACTIVE_RESIDENTS + " active&rceil; = " + QUORUM + " (" + s.residents + ")</li></ul>" +
+        "<div class=\"small\">" + (b.items.length
+          ? b.items.map(function (c) {
+              return esc(residentById(c.residentId).name) + ": " + esc(c.title);
+            }).join("<br>")
+          : "No contributions yet — a quiet bundle is not a failed bundle.") + "</div>" +
+        "</div></div>";
+    }
+    $("bundle-list").innerHTML = html;
+    $("timber-pool").textContent = state.timber;
+    $("bundles-done").textContent = done;
+    $("timber-note").textContent = "Earned this week: " + state.timberEarned +
+      " of ~300 possible. Carried-over Timber is never swept.";
+  }
+
+  function renderSpend() {
+    var html = "", i, b, afford;
+    for (i = 0; i < state.builds.length; i++) {
+      b = state.builds[i];
+      afford = state.timber >= b.cost && state.day >= 5 && !state.spentThisWeek;
+      html += "<div class=\"col\"><div class=\"mini\"><strong>" + esc(b.name) + "</strong> " +
+        "<span class=\"tag info\">" + esc(b.branch) + " branch</span><br>" +
+        "<span class=\"big\" style=\"font-size:22px\">" + b.cost + " Timber</span>" +
+        "<p class=\"small\">" + b.desc + "</p>" +
+        "<p class=\"small\"><em>Diorama Law:</em> " + esc(b.law) + "</p>" +
+        (b.built
+          ? "<span class=\"tag civic\">Built — opening ceremony held</span> " +
+            (b.id === "circle" ? "<span class=\"small\">Canvas expanded; it stays.</span>"
+              : "<button type=\"button\" class=\"secondary\" data-toggle=\"" + b.id + "\">" +
+                (b.visible === false ? "Toggle on in its slot" : "Toggle off in its slot") + "</button>")
+          : "<button type=\"button\" data-build=\"" + b.id + "\"" +
+            (afford ? "" : " disabled") + ">" +
+            (afford ? "Gathering chooses this"
+              : state.spentThisWeek ? "This week&rsquo;s gathering choice is made"
+              : state.day < 5 ? "Decided at Saturday&rsquo;s gathering"
+              : "Needs " + (b.cost - state.timber) + " more Timber") +
+            "</button>") +
+        "</div></div>";
+    }
+    $("spend-list").innerHTML = html;
+    var buttons = $("spend-list").querySelectorAll("button[data-build]");
+    for (i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", onBuildChoice);
+    }
+    buttons = $("spend-list").querySelectorAll("button[data-toggle]");
+    for (i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function (ev) {
+        var bb = buildById(ev.currentTarget.getAttribute("data-toggle"));
+        bb.visible = bb.visible === false ? true : false;
+        log("<strong>" + esc(bb.name) + "</strong> toggled " + (bb.visible ? "on" : "off") +
+            " within its fixed slot. <span class=\"small\">Diorama Law: toggle, never layer.</span>");
+        render();
+      });
+    }
+    $("build-lanterns").style.display =
+      buildById("lanterns").built && buildById("lanterns").visible !== false ? "" : "none";
+    $("build-board").style.display =
+      buildById("board").built && buildById("board").visible !== false ? "" : "none";
+    $("build-circle").style.display = buildById("circle").built ? "" : "none";
+  }
+  function buildById(id) {
+    for (var i = 0; i < state.builds.length; i++) {
+      if (state.builds[i].id === id) { return state.builds[i]; }
+    }
+    return state.builds[0];
+  }
+  function onBuildChoice(ev) {
+    var b = buildById(ev.currentTarget.getAttribute("data-build"));
+    if (b.built || state.timber < b.cost || state.day < 5 || state.spentThisWeek) { return; }
+    state.timber -= b.cost;
+    b.built = true; b.visible = true; state.spentThisWeek = true;
+    log("<strong>Gathering choice:</strong> " + esc(b.name) + " for " + b.cost +
+        " Timber. <span class=\"small\">Stakes &rarr; foundation &rarr; frame &rarr; roof &rarr; opening ceremony.</span>");
+    $("spend-note").textContent = b.name + " rises in the diorama above. " +
+      state.timber + " Timber remains, carried forward without penalty.";
+    render();
+  }
+
+  function houseGlyph(id) {
+    for (var i = 0; i < HOUSE_CHOICES.length; i++) {
+      if (HOUSE_CHOICES[i].id === id) { return HOUSE_CHOICES[i].glyph; }
+    }
+    return "";
+  }
+  function renderHouses() {
+    var html = "", i, j, r;
+    for (i = 0; i < state.residents.length; i++) {
+      r = state.residents[i];
+      html += "<div class=\"col\"><div class=\"mini\">" +
+        "<div class=\"house-art\" aria-hidden=\"true\">" + houseGlyph(r.house) + "</div>" +
+        "<strong>" + esc(r.name) + "&rsquo;s " + esc(houseTierFor(r.lifetime)) + "</strong>" +
+        "<div class=\"small\">Equal footprint · fixed slot · up to 3 active attachments</div>" +
+        "<div class=\"choice-row\" role=\"group\" aria-label=\"Three lateral house choices for " + esc(r.name) + "\">";
+      /* Charter §4: three lateral choices at each tier. Pool rotates by tier;
+         the resident's current flavour is always among the three offered. */
+      var tierIdx = Math.min(levelFor(r.lifetime) - 1, HOUSE_TIERS.length - 1);
+      var offered = [], k, cand;
+      for (k = 0; k < HOUSE_CHOICES.length && offered.length < 3; k++) {
+        cand = HOUSE_CHOICES[(tierIdx + k) % HOUSE_CHOICES.length];
+        if (cand.id === r.house || offered.length < 2 ||
+            HOUSE_CHOICES[(tierIdx + 3) % HOUSE_CHOICES.length].id !== r.house) {
+          if (offered.indexOf(cand) === -1) { offered.push(cand); }
+        }
+      }
+      if (offered.length > 3) { offered = offered.slice(0, 3); }
+      for (j = 0; j < offered.length; j++) {
+        html += "<button type=\"button\" class=\"secondary\" data-house=\"" + r.id + ":" +
+          offered[j].id + "\" aria-pressed=\"" + (r.house === offered[j].id) + "\">" +
+          offered[j].glyph + " " + offered[j].label + "</button>";
+      }
+      html += "</div><div class=\"small\">Lateral, not larger: swapping flavour costs nothing and ranks no one.</div></div></div>";
+    }
+    $("house-list").innerHTML = html;
+    var buttons = $("house-list").querySelectorAll("button[data-house]");
+    for (i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function (ev) {
+        var parts = ev.currentTarget.getAttribute("data-house").split(":");
+        var res = residentById(parts[0]);
+        if (res.house !== parts[1]) {
+          res.house = parts[1];
+          log("<strong>" + esc(res.name) + "</strong> retoggles the house slot to " +
+              esc(parts[1]) + ". <span class=\"small\">Same footprint, more personal.</span>");
+        }
+        render();
+      });
+    }
+    /* Diorama houses: identical footprints at fixed slots */
+    var xs = [196, 596, 716], fills = ["#e5d3ac", "#d8e2c8", "#d3dde8"];
+    for (i = 0; i < state.residents.length; i++) {
+      r = state.residents[i];
+      $("house-art-" + i).innerHTML =
+        "<rect x=\"" + xs[i] + "\" y=\"176\" width=\"78\" height=\"62\" rx=\"4\" fill=\"" +
+        fills[i] + "\" stroke=\"#b9a67e\"/>" +
+        "<path d=\"M" + (xs[i] - 6) + " 178 L" + (xs[i] + 39) + " 144 L" + (xs[i] + 84) +
+        " 178 Z\" fill=\"#7a5c3e\"/>" +
+        "<rect x=\"" + (xs[i] + 29) + "\" y=\"202\" width=\"20\" height=\"36\" rx=\"3\" fill=\"#6b4f33\"/>" +
+        "<text x=\"" + (xs[i] + 39) + "\" y=\"196\" text-anchor=\"middle\" font-size=\"17\">" +
+        houseGlyph(r.house) + "</text>" +
+        "<text x=\"" + (xs[i] + 39) + "\" y=\"258\" text-anchor=\"middle\" font-size=\"13\" fill=\"#5a4a33\">" +
+        esc(r.name) + "</text>";
+    }
+  }
+
+  function renderMonument() {
+    var m = state.monument;
+    $("monument-tier").textContent = MONUMENT_TIERS[m.tier];
+    $("monument-state").textContent =
+      m.mode === "sanctuary" ? "Restorative Sanctuary — holding is honoured, nothing breaks."
+      : m.mode === "paused" ? "Construction paused. The stone that stands, stands."
+      : "Scaffolding up, forge embers warm between checkpoints.";
+    $("monument-bar").style.width = Math.round((m.tier / (MONUMENT_TIERS.length - 1)) * 100) + "%";
+    $("monument-next").textContent = m.tier >= MONUMENT_TIERS.length - 1
+      ? "Complete. Growth from here is inscriptions and gardens, not endless enlargement."
+      : "Next coarse tier: " + MONUMENT_TIERS[m.tier + 1] + " — at a future checkpoint, lagged, never a deadline.";
+    /* SVG: ratchet made visible */
+    var svg = "<rect x=\"408\" y=\"228\" width=\"84\" height=\"12\" rx=\"3\" fill=\"#9a8a72\"/>";
+    if (m.tier >= 1) { svg += "<rect x=\"420\" y=\"210\" width=\"60\" height=\"18\" rx=\"3\" fill=\"#8a7a62\"/>"; }
+    if (m.tier >= 2) { svg += "<rect x=\"438\" y=\"186\" width=\"24\" height=\"24\" rx=\"3\" fill=\"#7a6a52\"/>"; }
+    if (m.tier >= 3) {
+      svg += "<rect x=\"420\" y=\"150\" width=\"14\" height=\"60\" fill=\"#6f5f49\"/>" +
+             "<rect x=\"466\" y=\"150\" width=\"14\" height=\"60\" fill=\"#6f5f49\"/>";
+    }
+    if (m.tier >= 4) { svg += "<path d=\"M420 152 Q450 118 480 152 L480 164 Q450 134 420 164 Z\" fill=\"#5f5040\"/>"; }
+    if (m.tier >= 5) { svg += "<circle class=\"lantern-glow\" cx=\"450\" cy=\"112\" r=\"11\" fill=\"#ffcf5e\"/>"; }
+    if (m.tier >= 6) { svg += "<path d=\"M432 96 L442 78 L450 92 L458 78 L468 96 Z\" fill=\"#c9962e\"/>"; }
+    if (m.mode === "sanctuary") {
+      svg += "<text x=\"450\" y=\"140\" text-anchor=\"middle\" font-size=\"20\">&#127807;</text>";
+    }
+    svg += "<text x=\"450\" y=\"258\" text-anchor=\"middle\" font-size=\"13\" fill=\"#5a4a33\">Titan Monument</text>";
+    $("monument-art").innerHTML = svg;
+    $("scene-caption").textContent = "The square · Monument: " + MONUMENT_TIERS[m.tier] +
+      (m.mode === "sanctuary" ? " · resting" : m.mode === "paused" ? " · paused, unharmed" : "");
+  }
+
+  function buildExport() {
+    var headlines = [], i;
+    /* Every headline is a public string field: gate them all, never just
+       the first few — a banned later headline must fail closed too (§5). */
+    for (i = 0; i < state.contributions.length; i++) {
+      headlines.push(state.contributions[i].title);
+    }
+    return {
+      schema: "village_state/v1",
+      week_band: "current",
+      timber_band: state.timber >= 300 ? "plentiful" : state.timber >= 75 ? "enough-for-decor" : "saving",
+      bundles_complete: state.bundles.filter(function (b) { return b.complete; }).length,
+      monument: { tier: MONUMENT_TIERS[state.monument.tier],
+        mode: state.monument.mode === "sanctuary" ? "restorative-sanctuary"
+            : state.monument.mode === "paused" ? "holding" : "standing" },
+      houses: state.residents.map(function (r) {
+        return { resident: r.name, tier: houseTierFor(r.lifetime), flavour: r.house };
+      }),
+      builds: state.builds.filter(function (b) { return b.built; })
+        .map(function (b) { return b.name; }),
+      headlines: headlines
+    };
+  }
+  function gateCheck(value, hits) {
+    hits = hits || [];
+    var i, key, norm;
+    if (typeof value === "string") {
+      for (i = 0; i < DENYLIST.length; i++) {
+        if (DENYLIST[i].pattern.test(value)) { hits.push(DENYLIST[i].term); }
+      }
+    } else if (Array.isArray(value)) {
+      for (i = 0; i < value.length; i++) { gateCheck(value[i], hits); }
+    } else if (value && typeof value === "object") {
+      for (key in value) {
+        if (Object.prototype.hasOwnProperty.call(value, key)) {
+          norm = key.toLowerCase().replace(/[-_\s]/g, "");
+          if (BANNED_KEYS.indexOf(norm) !== -1) { hits.push("banned-key:" + key); }
+          gateCheck(value[key], hits);
+        }
+      }
+    }
+    return hits;
+  }
+  function renderExport() {
+    var obj = buildExport();
+    var hits = gateCheck(obj);
+    var banner = $("gate-banner");
+    if (hits.length) {
+      banner.className = "gate-block";
+      banner.innerHTML = "<strong>Privacy gate: BLOCKED (fail-closed).</strong> Denylisted term(s) in a " +
+        "public string: <code>" + esc(hits.join(", ")) + "</code>. Publication waits until the prose is rewritten. " +
+        "Nothing leaks in the meantime.";
+      $("export-json").textContent = "/* export withheld by privacy_gate — rewrite the flagged headline */";
+    } else {
+      banner.className = "gate-ok";
+      banner.innerHTML = "<strong>Privacy gate: pass.</strong> Allowlisted fields only — coarse tiers, " +
+        "bands, and tags. No body numbers, timestamps, or locations exist in this shape to leak.";
+      $("export-json").textContent = JSON.stringify(obj, null, 2);
+    }
+  }
+
+  function renderLedger() {
+    $("ledger").innerHTML = state.ledger.length
+      ? state.ledger.slice().reverse().map(function (m) { return "<div>" + m + "</div>"; }).join("")
+      : "<div class=\"small\">Nothing yet. The first verified contribution opens the ledger.</div>";
+  }
+
+  function render() {
+    renderDays(); renderRenown(); renderBundles(); renderSpend();
+    renderHouses(); renderMonument(); renderExport(); renderLedger();
+  }
+
+  /* ---------- Wiring ---------- */
+  function fillSelects() {
+    var i, html = "";
+    for (i = 0; i < state.residents.length; i++) {
+      html += "<option value=\"" + state.residents[i].id + "\">" + esc(state.residents[i].name) + "</option>";
+    }
+    $("f-resident").innerHTML = html;
+    $("f-verifier").innerHTML = html;
+    $("f-verifier").selectedIndex = 1;
+    html = "";
+    for (i = 0; i < state.bundles.length; i++) {
+      html += "<option value=\"" + state.bundles[i].id + "\">" + esc(state.bundles[i].name) +
+              (state.bundles[i].size !== "small" ? " (" + state.bundles[i].size + ")" : "") + "</option>";
+    }
+    $("f-bundle").innerHTML = html;
+  }
+
+  function seed() {
+    state = freshState();
+    log("Week 1 theme launched. Active residents frozen at " + ACTIVE_RESIDENTS +
+        "; bundle quorum is " + QUORUM + ". Timber carried over: " + state.timber + " (no sweep, ever).");
+    applyContribution({ residentId: "koda", title: "Built the First Light lantern piece",
+      type: "build", tag: "Craft", bundleId: "b1", source: "theme" });
+    applyContribution({ residentId: "pegasus", title: "Reviewed the lantern piece, caught a contrast issue",
+      type: "review", tag: "Civic", bundleId: "b1", source: "review" });
+    applyContribution({ residentId: "aegis", title: "Wrote the harbour welcome note",
+      type: "write", tag: "Craft", bundleId: "b2", source: "theme" });
+    fillSelects();
+    render();
+  }
+
+  $("contrib-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var title = $("f-title").value.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (!title) { title = "A verified contribution"; }
+    if ($("f-verifier").value === $("f-resident").value) {
+      $("form-note").textContent = "Claimant cannot verify their own work — pick a different verifier. Nothing was added.";
+      return;
+    }
+    if (!$("f-artifact").value.replace(/^\s+|\s+$/g, "")) {
+      $("form-note").textContent = "A verified artifact reference is required — XP never lands on volume alone. Nothing was added.";
+      return;
+    }
+    $("form-note").textContent = "";
+    addContribution({
+      verifierId: $("f-verifier").value,
+      artifactRef: $("f-artifact").value,
+      residentId: $("f-resident").value,
+      title: title,
+      type: $("f-type").value,
+      tag: $("f-tag").value,
+      bundleId: $("f-bundle").value,
+      source: $("f-source").value
+    });
+  });
+
+  $("advance-day").addEventListener("click", function () {
+    if (state.day < 6) {
+      state.day++;
+      if (state.day === 4) {
+        log("<strong>Friday:</strong> the freeze lands this evening (T&minus;24h). Claims after it settle next week.");
+      }
+      if (state.day === 5) {
+        log("<strong>Frozen.</strong> Renown settled as it stood Friday evening; Saturday is for gathering, not grinding.");
+      }
+      render();
+    }
+  });
+
+  $("next-week").addEventListener("click", function () {
+    var queued = state.queued, i;
+    state.week++;
+    state.day = 0;
+    state.timberEarned = 0;
+    state.spentThisWeek = false;
+    state.contributions = [];
+    state.queued = [];
+    for (i = 0; i < state.residents.length; i++) {
+      state.residents[i].weekly = 0;
+      state.residents[i].sources = { quest: 0, theme: 0, review: 0, present: 0 };
+      /* Lifetime Renown and houses persist untouched — no decay, no reset. */
+    }
+    for (i = 0; i < state.bundles.length; i++) {
+      state.bundles[i].items = [];
+      state.bundles[i].complete = false;
+    }
+    log("<strong>Week " + state.week + " begins.</strong> Weekly caps refresh; lifetime Renown, houses, " +
+        "builds, Monument, and " + state.timber + " Timber all carry on. A quiet week costs nothing.");
+    for (i = 0; i < queued.length; i++) { applyContribution(queued[i]); }
+    render();
+  });
+
+  $("reset-all").addEventListener("click", seed);
+
+  $("mon-progress").addEventListener("click", function () {
+    var m = state.monument;
+    if (m.tier < MONUMENT_TIERS.length - 1) {
+      m.tier++; m.mode = "building";
+      log("<strong>Monument checkpoint:</strong> rises to " + MONUMENT_TIERS[m.tier] +
+          ". <span class=\"small\">Coarse, lagged, unanchored — the village celebrates the stone, not a number.</span>");
+      $("monument-note").textContent = "The ratchet clicks forward. It never clicks back.";
+    } else {
+      m.mode = "building";
+      $("monument-note").textContent = "Already crowned — new growth is inscriptions and gardens.";
+    }
+    render();
+  });
+  $("mon-hold").addEventListener("click", function () {
+    state.monument.mode = "sanctuary";
+    log("<strong>Monument checkpoint:</strong> holding. Restorative Sanctuary — recovery is credited, nothing breaks.");
+    $("monument-note").textContent = "Holding is a state with a name and a wreath, not an absence of progress.";
+    render();
+  });
+  $("mon-regress").addEventListener("click", function () {
+    state.monument.mode = "paused";
+    log("<strong>Monument checkpoint:</strong> regression. Construction pauses; " +
+        MONUMENT_TIERS[state.monument.tier] + " stands exactly as built. No demolition, no clawback.");
+    $("monument-note").textContent = "Paused, unharmed. The ratchet holds every tier ever earned.";
+    render();
+  });
+
+  seed();
+})();
+</script>
+</body>
+</html>

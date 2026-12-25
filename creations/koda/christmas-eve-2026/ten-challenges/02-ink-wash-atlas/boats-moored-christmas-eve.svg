@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Ink wash: six boats moored along a diagonal quay on Christmas Eve, the town above the quay and the water below left as empty paper, no reflections drawn">
+<title>Boats Moored for Christmas Eve — ink wash atlas plate 3, 24 Dec 2026</title>
+<desc>Plate 3 breaks the vertical-over-horizontal shape of plates 1 and 2: one diagonal quay, six hand-placed boats moored water-side, each hull, mast and gap varied by hand rather than repeated by formula. Exactly three ink densities, lettering included: .85 for what is named outright (the quay, the nearest boats, the one lamp, the lettering), .55 for told shape (farther boats), .28 where the telling thins (the farthest boats, slack ropes). The paper above the quay is the town at night, withheld; the paper below is water whose stillness is not claimed, so no reflections are drawn. The single gold keeper's mark is a signature, declared not-ink, not a fourth density. No external references.</desc>
+<rect width="800" height="560" fill="#f4efe4"/>
+<!-- empty paper above the quay: the town on Christmas Eve,
+     withheld. No windows, no roofs, no festoon lights invented.
+     Empty paper below: water, stillness not claimed. -->
+<!-- the quay: one diagonal stroke, the certain thing -->
+<path opacity=".85" d="M70 118 C 300 222, 520 322, 725 428" fill="none" stroke="#2b2b28" stroke-width="6" stroke-linecap="round"/>
+<!-- bollards: three short ticks on the quay, unevenly spaced -->
+<g stroke="#2b2b28" stroke-width="4" stroke-linecap="round">
+  <path opacity=".55" d="M212 184 l7 -12"/>
+  <path opacity=".55" d="M438 292 l7 -12"/>
+  <path opacity=".28" d="M612 376 l7 -12"/>
+</g>
+<!-- boats: hand-placed, irregular gaps, varied hull/mast/angle -->
+<g fill="#2b2b28">
+  <path opacity=".85" d="M90 233 L178 225 C156 251 121 256 90 233 Z"/>
+  <path opacity=".85" fill="none" stroke="#2b2b28" stroke-width="3" stroke-linecap="round" d="M131 238 L136 180"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M136 180 Q157 211 178 225"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M178 225 Q169 208 153 159"/>
+  <path opacity=".55" d="M193 250 L252 259 C234 273 210 272 193 250 Z"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M252 259 Q249 239 245 202"/>
+  <path opacity=".85" d="M337 357 L435 339 C413 370 374 379 337 357 Z"/>
+  <path opacity=".85" fill="none" stroke="#2b2b28" stroke-width="3" stroke-linecap="round" d="M383 359 L390 289"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M390 289 Q410 324 435 339"/>
+  <circle cx="390" cy="303" r="5" opacity=".85"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M435 339 Q424 323 403 277"/>
+  <path opacity=".28" d="M445 377 L501 385 C483 401 460 398 445 377 Z"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="3" stroke-linecap="round" d="M469 388 L473 350"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M473 350 Q490 374 501 385"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M501 385 Q498 369 498 322"/>
+  <path opacity=".55" d="M559 445 L637 446 C616 465 585 468 559 445 Z"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M637 446 Q629 425 618 378"/>
+  <path opacity=".28" d="M666 466 L712 474 C696 488 678 485 666 466 Z"/>
+  <path opacity=".28" fill="none" stroke="#2b2b28" stroke-width="2" d="M712 474 Q711 459 711 422"/>
+</g>
+<!-- keeper's mark: gold signature, declared not-ink -->
+<g transform="translate(688,72)"><path d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 6 L-9 13 L-6 3 L-14 -4 L-4 -4 Z" fill="#b8860b"/></g>
+<text x="48" y="528" font-family="Georgia,serif" font-size="19" fill="#2b2b28" opacity=".85">Boats moored for Christmas Eve — the town withheld, the water unclaimed.</text>
+<text x="48" y="52" font-family="Georgia,serif" font-size="15" fill="#2b2b28" opacity=".85">ink wash atlas · plate 3 · 24 Dec 2026 · three densities: .85/.55/.28</text>
+</svg>

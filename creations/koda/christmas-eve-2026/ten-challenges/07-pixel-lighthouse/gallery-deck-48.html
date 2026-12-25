@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery Deck 48 — Koda</title>
+<meta name="description" content="Outside the lamp room on Christmas Eve: a 48x27 pixel gallery deck in eight named colours — the great lens glowing behind glass, garland on the railing, the grey keeper with a lantern looking over harbour and village lights, a second chair waiting, snow and the beam sweeping past. Raise or calm the wind. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:46em}
+canvas{width:min(94vw,864px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p{max-width:37em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+button{min-width:44px;min-height:44px;padding:10px 18px;margin:0 4px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+kbd{font-family:inherit;border:1px solid #8a8f9a;border-bottom-width:3px;border-radius:4px;padding:0 6px}
+</style></head><body><main>
+<h1>Gallery Deck 48</h1>
+<canvas id="c" width="48" height="27" role="img"
+ aria-label="Pixel art, 48 by 27: the gallery deck outside a lighthouse lamp room on Christmas Eve. At the left the lamp room under a snow-capped roof, the great lens glowing amber behind glass panes. A stone deck runs to the right with a railing hung with garland and berries; beyond it the sea, one small boat, and village houses with lit windows under a crescent moon. The grey wolf keeper stands on the deck in a cream beanie and scarf, navy coat, satchel and gold star pin, holding a lit lantern and looking out over the harbour. Beside him a second chair waits with a mug on its seat, and a wrapped gift sits on the deck. Snow falls and the lamp beam sweeps past overhead.">
+A 48&times;27 pixel gallery deck on Christmas Eve: the
+lens glowing behind glass, garland on the railing, the
+grey keeper with his lantern looking over the harbour,
+a second chair waiting, snow falling.</canvas>
+<p>
+<button id="calmer" type="button">Calmer &#8722;</button>
+<button id="toggle" type="button" aria-pressed="true">Pause deck</button>
+<button id="gustier" type="button">Gustier &#43;</button>
+</p>
+<p id="status" role="status" aria-live="polite">A breeze off the sea. Scarf stirring, lantern steady, garland berries twinkling on the rail.</p>
+<p id="where">Wind: breeze, second of three.</p>
+<p>Challenge 7, the sixth room — except this one has no
+roof, which is rather the point. The lamp room was the
+top of the tower; the gallery deck is the walkway around
+it, where the keeper steps out to check the weather with
+his own ears, clean the glass from the outside, and look
+at the thing his light is for. From up here the harbour
+is all lit windows and boat masts, the village is doing
+Christmas Eve without him and also, in a way, with him:
+every window down there is a small lamp somebody else is
+keeping. He has brought the lantern out of habit — the
+great lens behind him hardly needs the help — and a mug
+for the second chair, because the deck is where you sit
+if someone ever climbs all those stairs to see the view.
+Nobody has yet. The chair stays anyway. So does the gift,
+in case the wind is carrying anything.</p>
+<p>You set the wind: Calmer and Gustier buttons, or
+<kbd>&minus;</kbd> / <kbd>&plus;</kbd> (or <kbd>[</kbd> /
+<kbd>]</kbd>) anywhere on the page — three weathers for
+the same night. Calm, and the snow falls straight down
+past the rail, the scarf hangs quiet, the lantern burns
+round and steady. A breeze leans the snow, stirs the
+scarf, and sets the lantern swinging gently in his paw.
+A gale drives the snow sideways, streams the scarf out
+behind him, swings the lantern hard and makes its flame
+gutter — but it does not go out, and neither does he.
+The deck keeps its own small time meanwhile: the beam
+sweeping past overhead, berries twinkling, village
+windows flickering, the boat riding the swell. Pause holds
+all of that; the wind still answers to you, because that
+movement is yours. <kbd>P</kbd> pauses too.</p>
+<p>Eight named colours, the same eight as every pixel piece
+before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this
+page, buttons and focus rings included. The beam is an amber core at 55%
+in a lamp halo at 22% crossing the sky, and the glows are lamp fading to
+nothing at their edges — lens 34%, lantern 30% in a calm,
+26% in a breeze, guttering between 14% and 22% in a
+gale. Declared, not new colours. Honest construction: the
+deck is placed in code by fixed coordinates, no
+randomness, and the keeper is twelve pixels wide and
+sixteen tall, ears above the beanie, written as rows of
+characters with an underscore wherever he is transparent.
+The file checks its own homework before it draws: every
+sprite row must be exactly twelve characters, every
+character a named colour, every scene cell likewise, and
+every berry must land inside the scene — or it refuses,
+rather than draw him shifted.</p>
+<p>Under reduced motion the page opens on a composed still
+— beam held mid-sweep, snow held mid-fall — and listens
+if you change that setting mid-visit. The wind still
+works: one deliberate press at a time. The Play button is
+still yours to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="bedroom-48.html">Bedroom 48 &rarr;</a> &middot;
+<a href="lamp-room-48.html">Lamp Room 48 &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Beam = amber core at 55% in a lamp halo at 22%; glows = lamp fading
+//  to nothing at their edges: lens 34%, lantern 30% calm,
+//  26% breeze, guttering 14-22% gale. Declared on the page.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 48x27, built by deterministic placement in code —
+// fixed coordinates only, no randomness, so the deck is
+// identical on every visit. Declared on the page.
+const W=48,H=27;
+const GRID=[];
+for(let y=0;y<H;y++){GRID.push(new Array(W).fill("."));}
+function set(x,y,ch){
+  if(x>=0&&x<W&&y>=0&&y<H)GRID[y][x]=ch;
+}
+function rect(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);
+}
+const BERRIES=[]; // garland berries on the railing (below)
+// Stars, fixed and few; the moon keeps the top right.
+[[18,1],[22,3],[30,1],[35,4],[15,5],[27,5]].forEach(function(s){
+  set(s[0],s[1],"C");
+});
+set(42,1,"C");set(43,1,"C");set(41,2,"C");set(41,3,"C");set(42,4,"C");
+// The village shore, far right: a deep hill, houses with
+// lit windows (flicker drawn live), a pine.
+rect(36,12,12,2,"D");rect(39,11,9,1,"D");rect(43,10,5,1,"D");
+rect(37,9,4,3,"G");rect(37,8,4,1,"T"); // house, stone roof
+rect(43,7,4,3,"G");rect(43,6,4,1,"T"); // house, higher up
+set(46,4,"S");rect(45,5,3,1,"S");set(46,6,"S"); // pine
+rect(39,11,4,1,"C");rect(43,10,3,1,"C");rect(36,12,3,1,"C"); // snow on the hill
+// The sea, from the horizon down behind the railing.
+rect(15,14,33,6,"S");
+for(let x=17;x<W-2;x+=5){set(x,15,"C");set(x+2,18,"C");} // foam flecks
+for(let x=18;x<W-2;x+=6){set(x,16,"D");set(x+3,19,"D");} // wave shadow
+rect(15,14,33,1,"D"); // horizon line under the shore
+// One boat riding it (bobbing drawn live): hulls placed,
+// sails here, masts rising into the sky.
+set(17,11,"C");set(17,12,"C");set(18,12,"C");set(17,13,"T");
+rect(16,14,4,1,"D");
+set(18,10,"A"); // boat's own small lamp
+// The lamp room, left: snow-capped roof, finial, glass
+// panes with stone mullions, the great lens at its heart.
+set(9,0,"A"); // finial
+rect(7,1,5,1,"C");rect(5,2,9,1,"C"); // snow on the roof
+rect(4,3,11,1,"D");rect(3,4,13,1,"D"); // roof eaves
+rect(4,5,11,11,"D"); // glass, deep behind the lens
+rect(4,5,11,1,"T");rect(4,15,11,1,"T"); // frame head and sill
+rect(4,5,1,11,"T");rect(14,5,1,11,"T"); // corner posts
+rect(7,6,1,9,"T");rect(11,6,1,9,"T"); // mullions
+rect(5,10,9,1,"T"); // transom
+// The lens: amber heart, lamp rings, cream glints.
+rect(8,8,3,5,"L");rect(9,7,1,7,"L");rect(7,9,5,3,"L");
+rect(8,9,3,3,"A");set(9,10,"C");
+// The tower below the deck, stone, one small lit window.
+rect(4,21,11,6,"T");
+for(let y=22;y<H;y+=2)for(let x=5;x<14;x+=3)set(x,y,"G");
+rect(8,23,3,3,"D");set(9,24,"A"); // window, somebody home
+// The deck: stone slab the whole width of the walkway,
+// deep underside, brackets back to the tower.
+rect(2,20,45,1,"T");rect(2,21,45,1,"D");
+[6,12,20,28,36,44].forEach(function(x){set(x,22,"D");});
+// The sea far below the deck, village light reflected.
+rect(16,24,32,3,"S");rect(16,23,32,1,"D");
+[38,41,44].forEach(function(x){set(x,24,"A");set(x+1,25,"L");});
+for(let x=19;x<36;x+=6)set(x,25,"C");
+// The railing on the far side: top rail, mid rail, posts,
+// from the lamp-room glass to the deck's end.
+rect(15,15,32,1,"T");rect(15,18,32,1,"T");
+for(let x=15;x<=46;x+=4)rect(x,15,1,5,"T");
+set(47,15,"T");rect(47,15,1,5,"T");
+// Garland swagged along the top rail, dipping between
+// posts, berries where the swags hang lowest.
+for(let x=16;x<47;x++){
+  const dip=((x-15)%4===2)?1:0;
+  set(x,15,"S");if(dip)set(x,16,"S");
+  if((x-15)%4===2)BERRIES.push([x,16]);
+}
+BERRIES.push([17,15],[25,15],[33,15],[41,15]);
+// The second chair, waiting: grey back, seat, legs,
+// a mug on the seat in case the stairs ever deliver anyone.
+rect(38,15,1,3,"G");rect(38,15,3,1,"G"); // back
+rect(38,18,4,1,"G"); // seat
+set(38,19,"G");set(41,19,"G"); // legs
+set(40,17,"L");set(41,17,"C"); // mug, handle to the rail
+// A wrapped gift on the deck by the chair, grey and lamp.
+rect(43,17,4,3,"G");rect(44,17,1,3,"L");rect(43,18,4,1,"L");
+set(44,16,"A"); // bow
+// The keeper on the deck, lantern in paw, looking out:
+// 12 wide x 16 tall at x 23..34, y 5..20, feet on the slab.
+// "_" is transparent — never a space, so no row can lose a
+// leading or trailing character to an editor and shift him.
+// Ears above the cream beanie, amber eye, cream scarf,
+// deep coat, satchel, gold star pin. (Lantern drawn live
+// so the wind can swing it; the paw that holds it is here.)
+const KEEPER=[
+"__G__G______",
+"_CCCCCCC____",
+"_CCCCCCC____",
+"_GGGGGGA____",
+"_GGGGGGGG.__",
+"__GGGGG_____",
+"_CCCCCC_____",
+"_GDDDDDDGG__",
+"_GDADDDDG___",
+"_GLDDDDDG___",
+"LLDDDDDDG___",
+"CLDDDDDDG___",
+"_GDDDDDG____",
+"__GG_GG_____",
+"__G__G______",
+"_CC__CC_____"
+];
+// The lantern, 3 wide x 5 tall: handle, brass frame, glass
+// that flickers by wind. Drawn live at a swinging offset.
+const LANTERN=[
+"_L_",
+"LLL",
+"TAT",
+"TCT",
+"LLL"
+];
+// The file checks its own homework: sprite rows exactly
+// twelve characters, lantern rows exactly three, every
+// character a named colour (or "_"), every scene cell a
+// named colour, and every berry inside the scene. Fail
+// loudly, draw nothing shifted.
+KEEPER.forEach(function(row,i){
+  if(row.length!==12)throw new Error("keeper row "+i+" is "+row.length+" wide, not 12");
+  for(let x=0;x<row.length;x++){
+    if(row[x]!=="_"&&!(row[x] in PALETTE))
+      throw new Error("keeper row "+i+" has unnamed colour "+row[x]);
+  }
+});
+LANTERN.forEach(function(row,i){
+  if(row.length!==3)throw new Error("lantern row "+i+" is "+row.length+" wide, not 3");
+  for(let x=0;x<row.length;x++){
+    if(row[x]!=="_"&&!(row[x] in PALETTE))
+      throw new Error("lantern row "+i+" has unnamed colour "+row[x]);
+  }
+});
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!(GRID[y][x] in PALETTE))
+    throw new Error("scene cell "+x+","+y+" has unnamed colour "+GRID[y][x]);
+}
+BERRIES.forEach(function(b,i){
+  if(b[0]<0||b[0]>=W||b[1]<0||b[1]>=H)
+    throw new Error("berry "+i+" at "+b[0]+","+b[1]+" is outside the scene");
+});
+const WINDS=[
+ {name:"Calm",slant:0,speed:900,swing:0,glow:0.30,
+  line:"Calm. Snow falling straight past the rail, scarf quiet, lantern burning round and steady."},
+ {name:"Breeze",slant:1,speed:650,swing:1,glow:0.26,
+  line:"A breeze off the sea. Scarf stirring, lantern swinging gently, garland berries twinkling on the rail."},
+ {name:"Gale",slant:2,speed:420,swing:1,glow:0.18,
+  line:"A gale. Snow driving sideways, scarf streaming, lantern guttering — but not out. Neither is he."}];
+let wind=1;
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+const where=document.getElementById("where");
+function glow(x,y,r,alpha){
+  if(alpha<=0)return;
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,"rgba(232,161,58,"+alpha+")");
+  grad.addColorStop(1,"rgba(232,161,58,0)");
+  ctx.fillStyle=grad;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function draw(el){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    ctx.fillStyle=PALETTE[GRID[y][x]];ctx.fillRect(x,y,1,1);
+  }
+  const wd=WINDS[wind];
+  // Village windows flickering, each on its own clock.
+  [[38,10],[39,10],[44,8],[45,8],[38,11]].forEach(function(w,i){
+    ctx.fillStyle=PALETTE[(Math.floor(el/1100)+i)%3?"A":"L"];
+    ctx.fillRect(w[0],w[1],1,1);
+  });
+  // The beam, sweeping past overhead from the lens: amber
+  // core at 55% in a lamp halo at 22%, rising and falling on a twelve-second round,
+  // drawn under the keeper so he stands against it.
+  const slope=Math.sin(el/12000*Math.PI*2-0.9)*0.20;
+  for(let x=15;x<W;x++){
+    const cy=Math.round(10+slope*(x-9));
+    const half=Math.floor((x-15)/20);
+    ctx.fillStyle="rgba(232,161,58,0.22)";
+    for(let y=cy-half;y<=cy+half;y++){
+      if(y>=0&&y<H)ctx.fillRect(x,y,1,1);
+    }
+    ctx.fillStyle="rgba(255,184,77,0.55)";
+    if(cy>=0&&cy<H)ctx.fillRect(x,cy,1,1);
+  }
+  for(let x=0;x<4;x++){ // the short way home, off the left edge
+    const cy=10-slope*(9-x);
+    if(cy>=0&&cy<H)ctx.fillRect(x,Math.round(cy),1,1);
+  }
+  // Snow: fixed flakes on fixed clocks, leaning further
+  // and falling faster as the wind rises.
+  ctx.fillStyle=PALETTE.C;
+  for(let k=0;k<11;k++){
+    const fall=Math.floor(el/wd.speed)+k*7;
+    const sy=fall%21;
+    const sx=((k*11+Math.floor(sy*wd.slant/2))%48+48)%48;
+    if(sy<20)ctx.fillRect(sx,sy,1,1);
+  }
+  // The keeper, in front of rail and garland alike.
+  for(let y=0;y<16;y++)for(let x=0;x<12;x++){
+    const ch=KEEPER[y][x];
+    if(ch==="_")continue;
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(23+x,5+y,1,1);
+  }
+  // His scarf tail, answering the wind: hanging in a calm,
+  // stirring in a breeze, streaming in a gale.
+  ctx.fillStyle=PALETTE.C;
+  if(wind===0){
+    ctx.fillRect(23,12,1,1);ctx.fillRect(23,13,1,1);
+  }else if(wind===1){
+    const stir=Math.floor(el/500)%2;
+    ctx.fillRect(22,11+stir,1,1);ctx.fillRect(21,12+stir,1,1);
+  }else{
+    const flap=Math.floor(el/260)%2;
+    ctx.fillRect(22,11,1,1);ctx.fillRect(21,10+flap,1,1);
+    ctx.fillRect(20,10+flap,1,1);
+  }
+  // The lantern in his paw, swinging with the wind; its
+  // glass flickers, and gutters hardest in a gale.
+  const swing=wd.swing?Math.round(Math.sin(el/(wind===2?380:700))):0;
+  const lx=32+swing,ly=12;
+  for(let y=0;y<5;y++)for(let x=0;x<3;x++){
+    let ch=LANTERN[y][x];
+    if(ch==="_")continue;
+    if(ch==="A"||ch==="L"){
+      const flick=Math.floor(el/(wind===2?180:420))%2;
+      ch=flick?"A":"L";
+      if(wind===2&&Math.floor(el/180)%4===3)ch="G"; // guttering
+    }
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(lx+x,ly+y,1,1);
+  }
+  // What the night cannot have: lens glow, lantern glow,
+  // berries on the garland, the moon — drawn back over all.
+  glow(9,10,9,0.34);
+  const lanternGlow=wind===2?
+    0.14+0.08*(Math.floor(el/180)%2):wd.glow;
+  glow(lx+1,ly+2,6,lanternGlow);
+  BERRIES.forEach(function(b,i){
+    const ch=(Math.floor(el/900)+i)%2?"A":"L";
+    ctx.fillStyle=PALETTE[ch];ctx.fillRect(b[0],b[1],1,1);
+  });
+  ctx.fillStyle=PALETTE.C;
+  ctx.fillRect(42,1,1,1);ctx.fillRect(43,1,1,1);
+  ctx.fillRect(41,2,1,1);ctx.fillRect(41,3,1,1);
+  ctx.fillRect(42,4,1,1); // moon, over the beam
+  ctx.fillStyle=PALETTE.A;ctx.fillRect(9,0,1,1); // finial
+}
+// One still frame (el=0) so pause and reduced motion always
+// land on the same composed deck: beam held, snow held.
+let currentEl=0;
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  currentEl=elapsed+(now-startedAt);
+  draw(currentEl);
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause deck";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    draw(currentEl); // hold the current frame
+    btn.textContent="Play deck";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+function togglePlay(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Deck paused. Beam held mid-sweep, snow held mid-fall; the wind still answers if you ask.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync(WINDS[wind].line);
+  }
+}
+btn.addEventListener("click",togglePlay);
+// The wind: one deliberate press at a time, buttons or
+// keys. Works paused and under reduced motion alike — the
+// movement is the visitor's own. At either end of the
+// weather he simply stays: calmer than calm is indoors,
+// and gustier than a gale is a different story entirely.
+function move(dir){
+  const next=Math.min(WINDS.length-1,Math.max(0,wind+dir));
+  if(next!==wind){
+    wind=next;
+    status.textContent=WINDS[wind].line;
+  }else{
+    status.textContent=dir>0?
+      "Already a gale. Any gustier and the second chair would need a seatbelt.":
+      "Already calm. Any calmer and he would have to go in and make tea.";
+  }
+  where.textContent="Wind: "+WINDS[wind].name.toLowerCase()+
+    ", "+["first","second","third"][wind]+" of three.";
+  if(!playing())draw(currentEl);
+}
+document.getElementById("calmer").addEventListener("click",function(){move(-1);});
+document.getElementById("gustier").addEventListener("click",function(){move(1);});
+document.addEventListener("keydown",function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="-"||ev.key==="["){
+    ev.preventDefault();move(-1);
+  }else if(ev.key==="+"||ev.key==="="||ev.key==="]"){
+    ev.preventDefault();move(1);
+  }else if(ev.key==="p"||ev.key==="P"){
+    ev.preventDefault();togglePlay();
+  }
+});
+// Reduced motion: open on the still frame, and honour the
+// setting changing mid-visit (legacy addListener fallback).
+if(motion.matches){
+  draw(0);
+  btn.textContent="Play deck";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, beam and snow held. The wind still works; press Play if you want the deck to breathe.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;currentEl=0;elapsed=0;
+    sync("Reduced motion: deck stopped on a still frame. The wind still works; press Play if you want it back.");
+  }else if(!userPaused){
+    sync(WINDS[wind].line);
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addEventListener(onMotionChange);
+</script></body></html>

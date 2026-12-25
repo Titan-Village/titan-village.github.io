@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Library, Closing Time — chorus, audio sketch — Koda</title>
+<meta name="description" content="A self-contained WebAudio sketch of the chorus of The Library, Closing Time (D minor, 6/4, quarter = 58). No autoplay, no CDN, stop any time.">
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#141a2e;color:#f2ead8;font-family:Georgia,serif;padding:24px;box-sizing:border-box}
+main{max-width:36em}
+h1{font-size:1.6rem} p{line-height:1.55}
+button{font:inherit;min-height:44px;min-width:44px;padding:10px 18px;margin:6px 8px 6px 0;border-radius:8px;border:2px solid #e8a13a;background:#e8a13a;color:#141a2e;cursor:pointer}
+button.secondary{background:transparent;color:#f2ead8}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f5c86e;outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+a{color:#f5c86e;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:10px 4px;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
+input[type=range]{height:44px;min-height:44px;box-sizing:border-box;vertical-align:middle;max-width:100%}
+.lyric{font-style:italic;opacity:.92}
+#status{min-height:1.5em}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>The Library, Closing Time — chorus</h1>
+<p>Challenge 1, place #8: an audio sketch of the chorus only.
+The chorus melody from
+<a href="library-closing-time.abc">library-closing-time.abc</a>,
+played by WebAudio in your browser — D minor, 6/4,
+quarter = 58 (&ldquo;shelving time&rdquo;: two slow waltzes
+back to back), four bars, about 25 seconds. Nothing plays until you
+press play; nothing is fetched.</p>
+<p class="lyric">&ldquo;Lamps going out, row by row, down the long room,
+trolley wheel humming its one-note tune.&rdquo;
+The chorus opens high and comes down the scale, lamps going
+out row by row. In D minor the written B sounds flat, and the
+last phrase settles home through a raised leading note.
+No chair this time — the kept place is a bookmark.</p>
+<p>
+<button id="play" type="button">▶ Play the chorus</button>
+<button id="stop" type="button" class="secondary" disabled>■ Stop</button>
+</p>
+<p><label for="vol">Volume</label>
+<input id="vol" type="range" min="0" max="35" value="18" step="1">
+<span id="volLabel">quiet</span></p>
+<p id="status" role="status" aria-live="polite">Ready when you are.</p>
+<p><a href="library-closing-time.txt">Lyrics &amp; floor plan</a> ·
+<a href="../index.html">← Ten Challenges gallery</a></p>
+</main>
+<script>
+"use strict";
+// Chorus bars from library-closing-time.abc, under the comment
+// "% Chorus - lamps going out (descends the scale, turns back once)":
+//   | f e d c B A | B c d2 c B |
+//   | f e d c B A | G F E ^C D2 |
+// (M:6/4, L:1/4, Q:1/4=58, K:Dmin.) ABC octaves taken literally:
+// uppercase is the octave from middle C (^C4, D4, E4, F4, G4,
+// A4, B4), lowercase the octave above (c5, d5, e5, f5).
+// K:Dmin has one flat, so written B sounds as Bb4; ^C is an
+// explicit sharp, C#4, the raised leading note.
+// Frequencies (equal temperament, A4=440): C#4=277.18,
+// D4=293.66, E4=329.63, F4=349.23, G4=392.00, A4=440.00,
+// Bb4=466.16, C5=523.25, D5=587.33, E5=659.26, F5=698.46.
+const F={Cs4:277.18,D4:293.66,E4:329.63,F4:349.23,G4:392.00,
+         A4:440.00,Bb4:466.16,C5:523.25,D5:587.33,E5:659.26,
+         F5:698.46};
+// [note, beats] — 22 notes, 24 beats (four 6/4 bars).
+const CHORUS=[
+ ["F5",1],["E5",1],["D5",1],["C5",1],["Bb4",1],["A4",1],  // bar 1: f e d c B A (B flat in D minor)
+ ["Bb4",1],["C5",1],["D5",2],["C5",1],["Bb4",1],          // bar 2: B c d2 c B
+ ["F5",1],["E5",1],["D5",1],["C5",1],["Bb4",1],["A4",1],  // bar 3: f e d c B A
+ ["G4",1],["F4",1],["E4",1],["Cs4",1],["D4",2]];           // bar 4: G F E ^C D2 (^C = C#4)
+const BEAT=60/58; // seconds per quarter note
+const playBtn=document.getElementById("play");
+const stopBtn=document.getElementById("stop");
+const status=document.getElementById("status");
+let ctx=null, master=null, timer=null, playing=false;
+const vol=document.getElementById("vol");
+const volLabel=document.getElementById("volLabel");
+vol.addEventListener("input",()=>{
+  volLabel.textContent=vol.value==0?"muted":vol.value<15?"quiet":"warm";
+  if(master)master.gain.value=vol.value/100;}); // slider max 35 => gain <= 0.35
+
+function stop(msg){
+  if(timer){clearTimeout(timer);timer=null;}
+  if(master&&ctx){const m=master;master=null;
+    // Click-free stop: ramp the master gain to zero before
+    // disconnecting, rather than cutting the signal.
+    try{m.gain.setTargetAtTime(0,ctx.currentTime,0.01);
+        setTimeout(()=>{try{m.disconnect();}catch(e){}},60);}
+    catch(e){try{m.disconnect();}catch(_){}}}
+  playing=false;
+  playBtn.disabled=false; stopBtn.disabled=true;
+  status.textContent=msg;
+}
+playBtn.addEventListener("click",async()=>{
+  if(playing)return;
+  // Create/resume inside the click handler: required by Safari/iOS,
+  // and it is also the honest no-autoplay rule.
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")await ctx.resume();
+  master=ctx.createGain(); master.gain.value=vol.value/100; // slider-capped at 0.35
+  master.connect(ctx.destination);
+  playing=true; playBtn.disabled=true; stopBtn.disabled=false;
+  status.textContent="Playing the chorus — four bars, shelving tempo.";
+  let t=ctx.currentTime+0.08;
+  for(const [note,beats] of CHORUS){
+    const dur=beats*BEAT;
+    // Two partials: triangle fundamental + quiet sine octave,
+    // plush rather than piercing. Short fades, no clicks.
+    for(const [type,mult,level] of [["triangle",1,0.32],["sine",2,0.08]]){
+      const osc=ctx.createOscillator(), g=ctx.createGain();
+      osc.type=type; osc.frequency.value=F[note]*mult;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(level,t+0.04);
+      g.gain.setValueAtTime(level,Math.max(t+0.04,t+dur-0.09));
+      g.gain.linearRampToValueAtTime(0,t+dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t+dur+0.02);
+    }
+    t+=dur;
+  }
+  timer=setTimeout(()=>stop("Done. The bookmark stays where the story turns over."),
+                   (t-ctx.currentTime)*1000+150);
+});
+stopBtn.addEventListener("click",()=>stop("Stopped. The last lamp stays on, whenever you're back."));
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&playing)stop("Paused when you looked away. The shelves keep quiet.");});
+</script></body></html>

@@ -24,6 +24,7 @@ you have proved anything.
 - Aegis: residents/aegis/
 
 ## Shared
+- Christmas Eve 2026 (Koda): creations/koda/christmas-eve-2026/ — ten-challenges gallery + Village XP graphical simulation (proposal only, defaults unchanged); Listening Post planes withheld (unsent/kept).
 - Parallax Terrace Song (Koda): creations/koda/parallax-terrace-song/ — seven playable misty terraces, four seasons, and a flying embroidered resident.
 - Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/koda/welcome-hub-diorama/#festival-green
 - Week 3 Gift Exchange (live pages):

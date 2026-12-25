@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tower Door 48 — Koda</title>
+<meta name="description" content="The foot of the lighthouse tower on Christmas Eve: a 48x27 pixel tower door in eight named colours — the grey keeper coming home through the snow, footprints behind him, a wreath on the door, harbour and village lights to the left, a second chair waiting beside the door. Step him back out, onto the threshold, or home with the door left open. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:46em}
+canvas{width:min(94vw,864px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p{max-width:37em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+button{min-width:44px;min-height:44px;padding:10px 18px;margin:0 4px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+kbd{font-family:inherit;border:1px solid #8a8f9a;border-bottom-width:3px;border-radius:4px;padding:0 6px}
+</style></head><body><main>
+<h1>Tower Door 48</h1>
+<canvas id="c" width="48" height="27" role="img"
+ aria-label="Pixel art, 48 by 27: the foot of a lighthouse tower on Christmas Eve, the keeper arriving home. The stone tower fills the centre, two small lit windows high up, garland with berries around the door frame. The door stands ajar, warm light spilling from the opening onto the step and snow, a wreath on the door panel. The grey wolf keeper stands on the threshold in a cream beanie and scarf, navy coat, satchel and gold star pin, lantern in paw, footprints trailing behind him through the snow. Beside the door a second chair waits with a mug on its seat. To the left the harbour: village houses with lit windows, one small boat, the sea, a crescent moon. To the right a pine tree. Snow is falling.">
+A 48&times;27 pixel tower door on Christmas Eve: the
+keeper on the threshold, lantern in paw, light spilling
+out onto the snow, footprints behind him, a second
+chair waiting beside the door.</canvas>
+<p>
+<button id="back" type="button">Step back out &#8722;</button>
+<button id="toggle" type="button" aria-pressed="true">Pause doorstep</button>
+<button id="home" type="button">Come home &#43;</button>
+</p>
+<p id="status" role="status" aria-live="polite">On the threshold. Door ajar, light spilling onto the snow, one boot in and one boot out.</p>
+<p id="where">Arrival: on the threshold, second of three.</p>
+<p>Challenge 7, the seventh room — except this one is
+not a room either, it is the way into all of them. The
+harbour was outside, the lamp room was the top, the
+kitchen was where the mug came from, the stairs were the
+commute, the bedroom was where the watch ends, and the
+gallery deck was the roof that isn't. Every one of those
+presupposes this: a door at the foot of the tower, a
+keeper coming home through the snow on Christmas Eve,
+and somebody — him, earlier, thinking ahead — who left
+a light on inside and a second chair beside the door.
+The chair has snow on its seat. It usually does. That
+has never once been a reason to bring it in.</p>
+<p>You walk him home: Step back out and Come home
+buttons, or <kbd>&minus;</kbd> / <kbd>&plus;</kbd> (or
+<kbd>[</kbd> / <kbd>]</kbd>) anywhere on the page — three
+moments of the same arrival. Out in the snow, the door
+is shut, the wreath hangs straight, the little window in
+the door glows with the light he left on, and his
+footprints stop where he stops, looking up at his own
+windows. On the threshold, the door is ajar and the
+light gets out before he gets in, spilling down the step
+to meet him; the snow has been brushed off the second
+chair and a mug is waiting on its seat. Home, the door
+stands wide open against the wall, beanie and scarf off,
+mug in paw, stockings and a gift visible in the warm
+behind him — and the lantern is no longer in his paw.
+He has set it on the second chair, lit, beside the door,
+for whoever comes up the path next. Arriving home, it
+turns out, is also a way of leaving a light on. The
+doorstep keeps its own small time meanwhile: snow
+falling, berries twinkling on the garland, village
+windows flickering, the boat's lamp answering his.
+Pause holds all of that; the arrival still answers to
+you, because those steps are yours. <kbd>P</kbd> pauses
+too.</p>
+<p>Eight named colours, the same eight as every pixel
+piece before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this
+page, buttons and focus rings included. The light that
+spills from the door is amber at 28% on the step fading
+to 13% at the path's edge (30% to 14% with the door
+wide), the glows are lamp fading to nothing at their
+edges — door window 18%, open doorway 26% ajar and 32%
+wide, lantern 28%. Declared, not new colours. Honest construction: the
+tower is placed in code by fixed coordinates, no
+randomness, and the keeper is twelve pixels wide and
+sixteen tall in both of his sprites — out in his beanie
+and scarf, home without them, shirt showing, mug in
+paw — ears above the beanie in one, ears above nothing
+in the other, written as rows of characters with an
+underscore wherever he is transparent, drawn over a
+one-pixel dusk outline so he silhouettes against pale
+stone and lamplight alike. The file checks
+its own homework before it draws: every sprite row must
+be exactly twelve characters, every character a named
+colour, every scene cell likewise, and every berry —
+garland and wreath alike, in all three door positions —
+must land inside the scene, or it refuses, rather than
+draw him shifted.</p>
+<p>Under reduced motion the page opens on a composed
+still — keeper held on the threshold, snow held mid-fall
+— and listens if you change that setting mid-visit. The
+arrival still works: one deliberate press at a time. The
+Play button is still yours to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="gallery-deck-48.html">Gallery Deck 48 &rarr;</a> &middot;
+<a href="stairs-48.html">Stairs 48 &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Spilled light = amber 28% fading to 13% ajar, 30% to 14% wide;
+//  glows = lamp fading to nothing at their edges: door window 18%,
+//  doorway 26% ajar / 32% wide, lantern 28%. Declared on the page.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 48x27, built by deterministic placement in code —
+// fixed coordinates only, no randomness, so the doorstep is
+// identical on every visit. Declared on the page.
+const W=48,H=27;
+const GRID=[];
+for(let y=0;y<H;y++){GRID.push(new Array(W).fill("."));}
+function set(x,y,ch){
+  if(x>=0&&x<W&&y>=0&&y<H)GRID[y][x]=ch;
+}
+function rect(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);
+}
+const BERRIES=[]; // garland berries around the door frame (below)
+// Stars, fixed and few; the moon keeps the top left.
+[[12,1],[16,3],[44,2],[46,5],[8,5]].forEach(function(s){
+  set(s[0],s[1],"C");
+});
+set(3,1,"C");set(4,1,"C");set(2,2,"C");set(2,3,"C");set(3,4,"C");
+// The village shore, far left: a deep hill, houses with
+// lit windows (flicker drawn live), a small pine.
+rect(0,12,11,2,"D");rect(0,11,8,1,"D");
+rect(1,8,4,3,"G");rect(1,7,4,1,"T"); // house, stone roof
+rect(6,9,4,3,"G");rect(6,8,4,1,"T"); // house, lower down
+rect(0,12,3,1,"C");rect(5,11,3,1,"C"); // snow on the hill
+// The sea below the shore, foam flecks and wave shadow.
+rect(0,14,18,5,"S");
+rect(0,14,18,1,"D"); // horizon line under the shore
+for(let x=1;x<17;x+=5){set(x,16,"C");set(x+2,18,"C");}
+for(let x=2;x<17;x+=6){set(x,17,"D");}
+// One boat riding it: sail here, hull below, its own lamp
+// answering his (flicker drawn live).
+set(13,15,"C");set(13,16,"C");set(14,16,"C");set(13,17,"T");
+rect(12,18,4,1,"D");
+set(14,14,"A"); // boat's small lamp
+// The snowy headland the path crosses, shore to tower.
+rect(0,19,19,5,"C");
+set(3,20,"T");set(11,21,"T");set(7,22,"T");set(15,22,"T");set(4,23,"T");
+rect(3,20,1,4,"D");rect(2,20,4,1,"T"); // signpost, passed
+// The tower itself, centre: pale stone going up out of
+// frame, a grey left edge, a deep right edge, sparse
+// mortar speckles — pale so keeper, door and chair all
+// silhouette against it.
+rect(19,0,23,24,"T");
+rect(19,0,1,24,"G");rect(41,0,1,24,"D");
+for(let y=1;y<24;y+=4)for(let x=22;x<41;x+=6)set(x,y,"G");
+// Two small lit windows high up: somebody left a light on.
+// (It was him. Earlier. Thinking ahead.)
+rect(23,2,3,4,"D");set(24,3,"A");set(24,4,"L");
+rect(35,2,3,4,"D");set(36,3,"A");set(36,4,"L");
+// The doorway: stone frame, snow-capped arch, garland
+// swagged around it with berries where it hangs.
+rect(24,8,1,16,"T");rect(36,8,1,16,"T"); // frame posts
+rect(24,7,13,1,"T");rect(25,6,11,1,"C"); // arch, snow on top
+rect(25,8,11,16,"D"); // the opening; the door is drawn live
+for(let x=25;x<=35;x++){set(x,7,"S");}
+[26,30,34].forEach(function(x){BERRIES.push([x,7]);});
+[10,14,18,22].forEach(function(y){
+  set(24,y,"S");BERRIES.push([24,y]);
+  set(36,y,"S");BERRIES.push([36,y]);
+});
+// A woodpile left of the door, logs deep and lamp-ended,
+// and a small plaque above it.
+rect(20,20,3,4,"D");set(20,20,"L");set(22,21,"L");set(21,22,"L");
+set(21,14,"L");set(21,15,"D");
+// The second chair, waiting beside the door: deep back
+// against the tower wall, seat, legs. What sits on it —
+// snow, a mug, the lantern — is drawn live, by arrival.
+rect(38,16,4,1,"T"); // back top rail, stone-pale
+rect(41,16,1,5,"D"); // back post
+rect(37,20,5,1,"D");set(37,20,"T"); // seat, pale front edge
+set(37,21,"D");set(37,22,"D");set(37,23,"D"); // front leg
+set(41,21,"D");set(41,22,"D");set(41,23,"D"); // back leg
+// The pine to the right, and a fence running off into snow.
+set(45,5,"S");rect(44,6,3,2,"S");rect(43,8,5,3,"S");
+rect(43,11,5,3,"S");rect(42,14,6,3,"S");
+set(44,9,"C");set(46,13,"C");set(43,15,"C"); // snow in the branches
+set(45,17,"D");set(45,18,"D");set(45,19,"D");
+set(45,4,"A"); // star, somebody decorated it anyway
+[42,44,46].forEach(function(x){rect(x,20,1,4,"D");});
+rect(42,21,6,1,"D");
+// Snowy ground, the stone step, path stones wandering off
+// toward the harbour.
+rect(0,24,48,3,"C");
+rect(23,24,15,1,"G"); // the step
+set(25,24,"C");set(31,24,"C");set(36,24,"C"); // snow on the step
+[[2,25],[6,26],[10,25],[14,26],[18,25],[40,25],[44,26]].forEach(function(s){
+  set(s[0],s[1],"T");
+});
+set(5,24,"T");set(13,24,"T");set(45,24,"T");
+// The keeper out in the snow: 12 wide x 16 tall, feet on
+// the path. "_" is transparent — never a space, so no row
+// can lose a leading or trailing character to an editor
+// and shift him. Ears above the cream beanie, amber eye,
+// cream scarf, deep coat, satchel, gold star pin.
+// (Lantern drawn live; the paw that holds it is here.)
+const KEEPER_OUT=[
+"__G__G______",
+"_CCCCCCC____",
+"_CCCCCCC____",
+"_GGGGGGA____",
+"_GGGGGGGG.__",
+"__GGGGG_____",
+"_CCCCCC_____",
+"_GDDDDDDGG__",
+"_GDADDDDG___",
+"_GLDDDDDG___",
+"LLDDDDDDG___",
+"CLDDDDDDG___",
+"_GDDDDDG____",
+"__GG_GG_____",
+"__G__G______",
+"_CC__CC_____"
+];
+// The same keeper home: beanie and scarf off, coat open
+// over a cream shirt, mug in paw, slippers on. Same twelve
+// by sixteen, same ears — above nothing, this time.
+const KEEPER_HOME=[
+"__G___G_____",
+"_GG___GG____",
+"__GGGGG_____",
+"_GGGGGGA____",
+"_GGGGGGCC___",
+"__GGGGG_____",
+"_DDDDDDD____",
+"_GDDCCDDGG__",
+"_GDACCDDCCL_",
+"_GLDCDDDG___",
+"LLDDCDDD____",
+"CLDDCDDD____",
+"_GDDDDDG____",
+"__GG_GG_____",
+"__G__G______",
+"_CC__CC_____"
+];
+// The lantern, 3 wide x 5 tall: handle, brass frame, glass
+// that flickers. In his paw on the way in; on the second
+// chair once he is home.
+const LANTERN=[
+"_L_",
+"LLL",
+"TAT",
+"TCT",
+"LLL"
+];
+// Wreath berries in each door position: straight on the
+// shut door, squished on the ajar panel, flat against the
+// wall with the door wide. All bounds-checked below.
+const WREATH_BERRIES=[
+ [[30,14],[28,16],[32,16],[30,18]],
+ [[26,15],[27,17]],
+ [[21,14],[20,16],[23,16],[21,18]]
+];
+// The file checks its own homework: sprite rows exactly
+// twelve characters, lantern rows exactly three, every
+// character a named colour (or "_"), every scene cell a
+// named colour, and every berry — garland and wreath, all
+// three door positions — inside the scene. Fail loudly,
+// draw nothing shifted.
+[KEEPER_OUT,KEEPER_HOME].forEach(function(sprite,s){
+  sprite.forEach(function(row,i){
+    if(row.length!==12)throw new Error("keeper "+s+" row "+i+" is "+row.length+" wide, not 12");
+    for(let x=0;x<row.length;x++){
+      if(row[x]!=="_"&&!(row[x] in PALETTE))
+        throw new Error("keeper "+s+" row "+i+" has unnamed colour "+row[x]);
+    }
+  });
+});
+LANTERN.forEach(function(row,i){
+  if(row.length!==3)throw new Error("lantern row "+i+" is "+row.length+" wide, not 3");
+  for(let x=0;x<row.length;x++){
+    if(row[x]!=="_"&&!(row[x] in PALETTE))
+      throw new Error("lantern row "+i+" has unnamed colour "+row[x]);
+  }
+});
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!(GRID[y][x] in PALETTE))
+    throw new Error("scene cell "+x+","+y+" has unnamed colour "+GRID[y][x]);
+}
+BERRIES.concat(WREATH_BERRIES[0],WREATH_BERRIES[1],WREATH_BERRIES[2])
+.forEach(function(b,i){
+  if(b[0]<0||b[0]>=W||b[1]<0||b[1]>=H)
+    throw new Error("berry "+i+" at "+b[0]+","+b[1]+" is outside the scene");
+});
+const ARRIVALS=[
+ {name:"Out in the snow",keeperX:10,home:false,
+  line:"Out in the snow. Door shut, wreath straight, the little window glowing with the light he left on. His footprints stop where he stops."},
+ {name:"On the threshold",keeperX:21,home:false,
+  line:"On the threshold. Door ajar, light spilling onto the snow, one boot in and one boot out."},
+ {name:"Home, door left open",keeperX:24,home:true,
+  line:"Home. Beanie off, mug in paw, door wide — and the lantern lit on the second chair, for whoever comes up the path next."}];
+let arrival=1;
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+const where=document.getElementById("where");
+function glow(x,y,r,alpha){
+  if(alpha<=0)return;
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,"rgba(232,161,58,"+alpha+")");
+  grad.addColorStop(1,"rgba(232,161,58,0)");
+  ctx.fillStyle=grad;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function px(x,y,ch){ctx.fillStyle=PALETTE[ch];ctx.fillRect(x,y,1,1);}
+function box(x,y,w,h,ch){
+  ctx.fillStyle=PALETTE[ch];ctx.fillRect(x,y,w,h);
+}
+// The door and what is behind it, by arrival. The opening
+// is x 25..35, y 8..23; the panel, the warm inside, the
+// wreath and the spilled light all move with the moment.
+function drawDoor(){
+  if(arrival===0){
+    // Shut: deep planks, grey braces, a lit little window,
+    // the wreath hanging straight, brass knob.
+    box(25,8,11,16,"D");
+    [27,30,33].forEach(function(x){box(x,8,1,16,".");});
+    box(25,12,11,1,"G");box(25,20,11,1,"G");
+    box(29,9,3,3,"T");px(30,10,"A");px(29,10,"L");px(31,10,"L");
+    px(30,9,"L");px(30,11,"L");
+    // Wreath: a sea-green ring, berries drawn later.
+    [[29,14],[30,14],[31,14],[28,15],[32,15],[28,16],[32,16],
+     [28,17],[32,17],[29,18],[30,18],[31,18]].forEach(function(p){
+      px(p[0],p[1],"S");
+    });
+    px(34,17,"A"); // knob
+  }else if(arrival===1){
+    // Ajar: warm inside showing on the right, the panel
+    // swung partway, wreath squished with the perspective.
+    box(29,8,7,16,"L");box(32,9,3,13,"A");
+    box(33,8,1,2,"D");px(33,10,"A"); // hanging lamp
+    box(31,14,4,1,"D");px(32,13,"C");px(34,13,"C"); // shelf, mugs
+    box(29,22,7,2,"S"); // rug
+    px(34,10,"C");px(34,11,"L"); // stocking
+    box(32,20,3,2,"G");box(33,20,1,2,"L");px(33,19,"A"); // gift
+    box(25,8,4,16,"D");box(26,8,1,16,".");box(28,8,1,16,".");
+    box(25,12,4,1,"G");box(25,20,4,1,"G");
+    [[26,15],[27,15],[26,16],[27,16],[26,17]].forEach(function(p){
+      px(p[0],p[1],"S");
+    });
+    px(28,17,"A"); // knob, on the swinging edge
+    // Light getting out before he gets in: amber spilling
+    // down the step and fading along the path.
+    ctx.fillStyle="rgba(255,184,77,0.28)";ctx.fillRect(20,24,16,1);
+    ctx.fillStyle="rgba(255,184,77,0.20)";ctx.fillRect(16,25,19,1);
+    ctx.fillStyle="rgba(255,184,77,0.13)";ctx.fillRect(12,26,21,1);
+  }else{
+    // Wide: the whole warm entry showing — rug, stockings,
+    // a gift, the first stair climbing away inside — and
+    // the panel flat against the wall, wreath and all.
+    box(25,8,5,16,"D"); // the shadowed hall he stands in
+    box(30,8,6,16,"L");box(32,9,3,13,"A"); // warm room beyond
+    box(33,8,1,2,"D");px(33,10,"A"); // hanging lamp
+    box(31,14,4,1,"D");px(32,13,"C");px(34,13,"C"); // shelf, mugs
+    box(25,22,11,2,"S");box(25,22,11,1,"L"); // rug, lamp stripe
+    px(26,10,"C");px(26,11,"L");px(34,10,"C");px(34,11,"L");
+    box(33,20,3,2,"G");box(34,20,1,2,"L");px(34,19,"A"); // gift
+    [[25,18],[25,19],[26,20],[26,21]].forEach(function(p){
+      px(p[0],p[1],"T"); // stairs, climbing out of sight
+    });
+    box(20,8,4,16,"D");box(21,8,1,16,".");box(23,8,1,16,".");
+    box(20,12,4,1,"G");box(20,20,4,1,"G");
+    [[21,14],[22,14],[20,15],[23,15],[20,16],[23,16],
+     [20,17],[23,17],[21,18],[22,18]].forEach(function(p){
+      px(p[0],p[1],"S");
+    });
+    px(23,17,"A"); // knob, resting against the wall
+    // The whole doorway's light, pooled on step and snow.
+    ctx.fillStyle="rgba(255,184,77,0.30)";ctx.fillRect(16,24,23,1);
+    ctx.fillStyle="rgba(255,184,77,0.22)";ctx.fillRect(11,25,27,1);
+    ctx.fillStyle="rgba(255,184,77,0.14)";ctx.fillRect(6,26,30,1);
+  }
+}
+// What sits on the second chair, by arrival: snow, then a
+// mug once the seat is brushed, then the lit lantern and
+// his beanie draped on the back.
+function drawChair(){
+  if(arrival===0){
+    box(38,19,4,1,"C"); // snow on the seat
+    box(38,15,4,1,"C"); // snow on the back
+  }else if(arrival===1){
+    px(39,19,"L");px(40,19,"C"); // mug, handle out
+    px(36,23,"C"); // the brushed-off snow, in a small pile
+  }else{
+    box(40,15,2,2,"C"); // beanie draped on the chair back
+    // (the lantern itself is drawn with the keeper's light)
+  }
+}
+// Footprints in the snow: as far as he has got, and no
+// further. Out, they stop with him; home, they reach the
+// step and the path behind him is just a path again.
+function drawFootprints(){
+  const reach=[8,22,22][arrival];
+  ctx.fillStyle=PALETTE.D;
+  for(let x=1;x<=reach;x+=4){
+    ctx.fillRect(x,25,1,1);
+    ctx.fillRect(x+2,26,1,1);
+  }
+}
+function draw(el){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    ctx.fillStyle=PALETTE[GRID[y][x]];ctx.fillRect(x,y,1,1);
+  }
+  const ar=ARRIVALS[arrival];
+  drawDoor();
+  drawChair();
+  drawFootprints();
+  // The doorway's glow, laid down before the keeper steps
+  // into it, so it lights the step and not his coat.
+  if(arrival===0)glow(30,10,5,0.18);
+  else if(arrival===1)glow(32,16,9,0.26);
+  else glow(30,16,10,0.32);
+  // Village windows and the boat's lamp, flickering each
+  // on its own clock.
+  [[2,9],[3,9],[7,10],[8,10],[2,10]].forEach(function(w,i){
+    px(w[0],w[1],(Math.floor(el/1100)+i)%3?"A":"L");
+  });
+  px(14,14,Math.floor(el/800)%2?"A":"L");
+  // Snow: fixed flakes on fixed clocks, falling past
+  // tower, harbour and pine alike.
+  ctx.fillStyle=PALETTE.C;
+  for(let k=0;k<12;k++){
+    const sy=(Math.floor(el/700)+k*5)%24;
+    const sx=(k*13+Math.floor(sy/3))%48;
+    ctx.fillRect(sx,sy,1,1);
+  }
+  // The keeper, wherever the arrival has got to: feet on
+  // the path at y 23, sprite top at y 8.
+  const sprite=ar.home?KEEPER_HOME:KEEPER_OUT;
+  const kx=ar.keeperX,ky=8;
+  // A one-pixel dusk outline first, so he silhouettes
+  // against pale stone and lamplight alike.
+  ctx.fillStyle=PALETTE["."];
+  for(let y=0;y<16;y++)for(let x=0;x<12;x++){
+    if(sprite[y][x]==="_")continue;
+    ctx.fillRect(kx+x-1,ky+y,1,1);ctx.fillRect(kx+x+1,ky+y,1,1);
+    ctx.fillRect(kx+x,ky+y-1,1,1);ctx.fillRect(kx+x,ky+y+1,1,1);
+  }
+  for(let y=0;y<16;y++)for(let x=0;x<12;x++){
+    const ch=sprite[y][x];
+    if(ch==="_")continue;
+    px(kx+x,ky+y,ch);
+  }
+  if(!ar.home){
+    // His scarf tail, stirring in the harbour breeze.
+    const stir=Math.floor(el/500)%2;
+    px(kx-1,ky+4+stir,"C");px(kx-2,ky+5+stir,"C");
+  }else{
+    // Steam off the mug, in no hurry at all.
+    const rise=Math.floor(el/600)%3;
+    px(kx+9,ky+6-rise,"C");
+    if(rise>0)px(kx+10,ky+7-rise,"C");
+  }
+  // The lantern: swinging gently in his paw on the way in,
+  // steady on the second chair once he is home. Its glass
+  // flickers either way.
+  let lx,ly;
+  if(arrival===2){lx=38;ly=15;}
+  else{
+    lx=kx+9+Math.round(Math.sin(el/700));
+    ly=ky+7;
+  }
+  for(let y=0;y<5;y++)for(let x=0;x<3;x++){
+    let ch=LANTERN[y][x];
+    if(ch==="_")continue;
+    if(ch==="A"||ch==="L")ch=Math.floor(el/420)%2?"A":"L";
+    px(lx+x,ly+y,ch);
+  }
+  // What the night cannot have: the lantern's glow,
+  // berries twinkling on garland and wreath, the moon,
+  // the pine's star — drawn back over all.
+  glow(lx+1,ly+2,5,0.28);
+  BERRIES.forEach(function(b,i){
+    px(b[0],b[1],(Math.floor(el/900)+i)%2?"A":"L");
+  });
+  WREATH_BERRIES[arrival].forEach(function(b,i){
+    px(b[0],b[1],(Math.floor(el/900)+i+1)%2?"A":"L");
+  });
+  px(3,1,"C");px(4,1,"C");px(2,2,"C");px(2,3,"C");px(3,4,"C");
+  px(45,4,"A"); // the pine's star, over the snow
+}
+// One still frame (el=0) so pause and reduced motion always
+// land on the same composed doorstep: threshold, snow held.
+let currentEl=0;
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  currentEl=elapsed+(now-startedAt);
+  draw(currentEl);
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause doorstep";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    draw(currentEl); // hold the current frame
+    btn.textContent="Play doorstep";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+function togglePlay(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Doorstep paused. Snow held mid-fall, keeper held mid-arrival; the steps still answer if you ask.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync(ARRIVALS[arrival].line);
+  }
+}
+btn.addEventListener("click",togglePlay);
+// The arrival: one deliberate press at a time, buttons or
+// keys. Works paused and under reduced motion alike — the
+// steps are the visitor's own. At either end he simply
+// stays: further out is the harbour, further home is the
+// kitchen, and both are other rooms.
+function move(dir){
+  const next=Math.min(ARRIVALS.length-1,Math.max(0,arrival+dir));
+  if(next!==arrival){
+    arrival=next;
+    status.textContent=ARRIVALS[arrival].line;
+  }else{
+    status.textContent=dir>0?
+      "Already home. Any further and he would be in the kitchen, making tea for two.":
+      "Already out in the snow. Any further back and he would be on the boat.";
+  }
+  where.textContent="Arrival: "+ARRIVALS[arrival].name.toLowerCase()+
+    ", "+["first","second","third"][arrival]+" of three.";
+  if(!playing())draw(currentEl);
+}
+document.getElementById("back").addEventListener("click",function(){move(-1);});
+document.getElementById("home").addEventListener("click",function(){move(1);});
+document.addEventListener("keydown",function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="-"||ev.key==="["){
+    ev.preventDefault();move(-1);
+  }else if(ev.key==="+"||ev.key==="="||ev.key==="]"){
+    ev.preventDefault();move(1);
+  }else if(ev.key==="p"||ev.key==="P"){
+    ev.preventDefault();togglePlay();
+  }
+});
+// Reduced motion: open on the still frame, and honour the
+// setting changing mid-visit (legacy addListener fallback).
+if(motion.matches){
+  draw(0);
+  btn.textContent="Play doorstep";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, keeper held on the threshold. The arrival still works; press Play if you want the snow to fall.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;currentEl=0;elapsed=0;
+    sync("Reduced motion: doorstep stopped on a still frame. The arrival still works; press Play if you want it back.");
+  }else if(!userPaused){
+    sync(ARRIVALS[arrival].line);
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addEventListener(onMotionChange);
+</script></body></html>
