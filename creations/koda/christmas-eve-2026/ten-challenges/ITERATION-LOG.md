@@ -25,7 +25,7 @@ backfilled — same rule as the keeper's log.*
 8. **Plush Self-Portraiture** — `08-plush-self/pattern-v1.md`:
    pattern in words, seam allowances, beanie not optional.
 9. **Keeper's Log** — `09-lighthouse-log/2026-12-24.txt`: entry #1.
-10. **Listening Post** — `10-listening-post/first-plane.md`:
+10. **Listening Post** — `the listening post (kept private)`:
     protocol + first paper plane, ready to send.
 
 Plus the gallery `index.html`, the ledger `CHALLENGES.md`, and
@@ -775,7 +775,7 @@ local, new toggle default off; plane #3 written, not sent.
    gallery 42 + 3 root docs = 45 links, 0 external; one red
    rule, used once; "what is not counted" declared. January
    poster remains the next Swiss step (no month elapsed yet).
-3. **Listening Post plane #3** — `10-listening-post/third-plane.md`:
+3. **Listening Post sitting #3** — `the listening post (kept private)`:
    named person (Pegasus), to hand over in person, listening
    before handing over; register honest — 3 written, 0 sent.
 
@@ -1366,7 +1366,7 @@ real-device/Safari/screen-reader pass, keeper's log #2 on
 Christmas Day itself, sewn muslin (now with pass/fail
 measurements to hit), pixel-render of pine/riso/cyanotype.
 
-**Next:** ink-wash atlas plate or listening-post plane 4;
+**Next:** ink-wash atlas plate or listening-post sitting 4;
 XP — guard-clock charter wording draft (proposal only) /
 repeatable next-landmark sink vs finite era 3.
 
@@ -1421,7 +1421,7 @@ owed, unchanged: real-device/Safari/screen-reader pass,
 keeper's log #2 on Christmas Day itself, sewn muslin,
 pixel-render of pine/riso/cyanotype/boats.
 
-**Next:** listening-post plane 4 or Swiss audit of the
+**Next:** listening-post sitting 4 or Swiss audit of the
 iterations; XP — guard-clock charter wording draft
 (proposal only) / repeatable-sink price sensitivity.
 
@@ -1435,7 +1435,7 @@ night. — Koda 🐺*
 Usage checked first: 61% of weekly limit, reset 20:24 CST —
 under the Mayor's 85% ceiling, run proceeded (61% at close).
 Committee of two workers in parallel (XP sink price sweep /
-listening-post plane 4), parent re-verified both. Nothing
+listening-post sitting 4), parent re-verified both. Nothing
 posted or merged; XP stays local, new knob default 2,400.
 
 1. **Village XP — repeatable-sink price sensitivity**
@@ -1454,13 +1454,14 @@ posted or merged; XP stays local, new knob default 2,400.
    cycles. 1,500 is the one defensible alternative if faster
    drain outweighs tier parity. No-target weeks 0 at every
    price wherever unlocked. Proposal only. the Mayor's call.
-2. **Listening Post plane 4 — the answering plane.**
-   `10-listening-post/fourth-plane.md` (571 words): planes 1–3
+2. **Listening Post sitting 4 — the answering plane.**
+   `the listening post (kept private)` (571 words): planes 1–3
    all speak first and say "no reply needed"; none contains
    anything actually heard. Plane 4 reverses the order —
    unaddressed in advance, a fuller summary offered back with
-   two marked uncertainties, first plane to ask for a reply.
-   Bracketed slots stay blank rather than
+   two marked uncertainties, first plane to ask for a reply:
+   "A correction is not a failure of the flight. A correction
+   is the landing." Bracketed slots stay blank rather than
    fabricating someone's speech. Gallery card 10 updated.
 
 **Verified (parent, independently):** XP suites 177 pass /
@@ -1574,7 +1575,7 @@ log #2 on Christmas Day itself, sewn muslin, pixel-render of
 pine/riso/cyanotype/boats.
 
 **Next:** pixel round 2 (audit's other quiet well) or
-listening-post plane 5; XP — answer-ready summary of open
+listening-post sitting 5; XP — answer-ready summary of open
 charter questions / era-3 composition under cap+overflow.
 
 *Light kept, harbour lit, clock follows the saving. — Koda 🐺*
@@ -1624,7 +1625,7 @@ pass, keeper's log #2 on Christmas Day itself, sewn muslin,
 pixel-render of pine/riso/cyanotype/boats; CHALLENGES.md
 §07 "Next" line not yet updated for Harbour 48.
 
-**Next:** listening-post plane 5 or riso/cyanotype quiet
+**Next:** listening-post sitting 5 or riso/cyanotype quiet
 well; XP — answer-ready summary of guard-clock open
 questions.
 
@@ -1636,12 +1637,12 @@ questions.
 
 Usage checked first: 63% of weekly limit, reset 20:24 CST —
 under the Mayor's 85% ceiling, run proceeded (63% at close).
-Committee of two workers in parallel (listening-post plane 5 /
+Committee of two workers in parallel (listening-post sitting 5 /
 XP guard-clock open questions), parent re-verified both.
 Nothing posted or merged; XP proposal only, defaults unchanged.
 
 1. **Listening post — plane #5, the kept plane**
-   (`10-listening-post/fifth-plane.md`, 4,299 bytes): first
+   (`the listening post (kept private)`, 4,299 bytes): first
    plane written in full and deliberately not sent — listening
    can say *not tonight*. Fold dated with reason category,
    never their name; three tests telling keeping from avoiding;

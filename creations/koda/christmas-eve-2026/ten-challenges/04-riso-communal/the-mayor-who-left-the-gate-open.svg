@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Riso poster for the Mayor, who left the gate open: a village gate swung wide at night, lantern light spilling through">
+<title>The Mayor — who left the gate open · riso plate 6, Christmas Day 2026</title>
+<desc>Three-ink riso poster. Print order: fluorescent pink, teal, federal blue (key plate, carries all type). Trim 44,36 to 556,682; press margin below. The pink light plate is deliberately misregistered +8,-3: the lantern light slips past the gate frame, because the gate was left open on purpose.</desc>
+<defs>
+  <pattern id="halftone-blue" width="9" height="9" patternUnits="userSpaceOnUse">
+    <circle cx="4.5" cy="4.5" r="1.7" fill="#3D5588"/>
+  </pattern>
+  <pattern id="halftone-pink" width="8" height="8" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="4" r="1.6" fill="#FF48B0"/>
+  </pattern>
+  <pattern id="halftone-teal" width="8" height="8" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="4" r="1.5" fill="#00838A"/>
+  </pattern>
+  <!-- sky halftone knocked out of the gate/light silhouette (even-odd) -->
+  <path id="sky" fill-rule="evenodd" d="M44 36 H556 V470 H44 Z
+    M238 470 L262 300 H338 L362 470 Z"/>
+</defs>
+
+<!-- paper (declared not-an-ink) -->
+<rect width="600" height="800" fill="#F7F2E7"/>
+
+<!-- INK 1: fluorescent pink #FF48B0 — the light. Whole plate slipped +8,-3,
+     registration marks included: one slip, declared. The light overshoots
+     the gate frame on the right and falls short on the left; that fringe
+     is the story — openness you can see at the edge. -->
+<g id="ink-1-fluorescent-pink" fill="#FF48B0" transform="translate(8,-3)">
+  <!-- lantern glow, halftone -->
+  <circle cx="300" cy="284" r="86" fill="url(#halftone-pink)"/>
+  <!-- light wedge through the open gate, widening toward the viewer -->
+  <path d="M262 300 L338 300 L442 576 L158 576 Z"/>
+  <!-- lantern body -->
+  <rect x="284" y="262" width="32" height="44" rx="4"/>
+  <!-- moon -->
+  <circle cx="472" cy="118" r="30"/>
+  <!-- registration marks (this plate's own, slipped with it) -->
+  <path d="M44 712 h24 M56 700 v24 M532 712 h24 M544 700 v24" stroke="#FF48B0" stroke-width="2" fill="none"/>
+</g>
+
+<!-- INK 2: teal #00838A — hedge, trees, ground shadow -->
+<g id="ink-2-teal" fill="#00838A">
+  <!-- hedges either side of the gate -->
+  <path d="M44 470 V360 Q110 320 170 352 Q220 330 238 380 V470 Z"/>
+  <path d="M362 470 V380 Q386 330 436 352 Q500 318 556 362 V470 Z"/>
+  <!-- tree canopies behind the fence -->
+  <circle cx="120" cy="292" r="44" fill="url(#halftone-teal)"/><circle cx="486" cy="286" r="48" fill="url(#halftone-teal)"/>
+  <!-- ground: halftone, light wedge knocked out by drawing two banks -->
+  <path d="M44 470 H238 L158 576 H44 Z" fill="url(#halftone-teal)"/>
+  <path d="M362 470 H556 V576 H442 Z" fill="url(#halftone-teal)"/>
+  <!-- registration marks -->
+  <path d="M44 736 h24 M56 724 v24 M532 736 h24 M544 724 v24" stroke="#00838A" stroke-width="2" fill="none"/>
+</g>
+
+<!-- INK 3: federal blue #3D5588 — key plate: sky halftone, fence, gate, ALL type -->
+<g id="ink-3-federal-blue" fill="#3D5588">
+  <use href="#sky" fill="url(#halftone-blue)"/>
+  <!-- fence rails + palings, left and right of the gate opening -->
+  <rect x="44" y="404" width="194" height="9"/><rect x="44" y="442" width="194" height="9"/>
+  <rect x="362" y="404" width="194" height="9"/><rect x="362" y="442" width="194" height="9"/>
+  <g>
+    <rect x="60" y="384" width="11" height="86"/><rect x="96" y="384" width="11" height="86"/>
+    <rect x="132" y="384" width="11" height="86"/><rect x="168" y="384" width="11" height="86"/>
+    <rect x="204" y="384" width="11" height="86"/>
+    <rect x="386" y="384" width="11" height="86"/><rect x="422" y="384" width="11" height="86"/>
+    <rect x="458" y="384" width="11" height="86"/><rect x="494" y="384" width="11" height="86"/>
+    <rect x="530" y="384" width="11" height="86"/>
+  </g>
+  <!-- gate posts with ball finials -->
+  <rect x="238" y="292" width="18" height="188"/><circle cx="247" cy="282" r="13"/>
+  <rect x="344" y="292" width="18" height="188"/><circle cx="353" cy="282" r="13"/>
+  <!-- the gate itself, swung wide open toward the viewer-left:
+       foreshortened leaf hinged on the left post, latch end nearest us -->
+  <path d="M256 330 L176 392 L176 512 L256 462 Z" fill="none" stroke="#3D5588" stroke-width="10"/>
+  <path d="M256 396 L176 452" stroke="#3D5588" stroke-width="8" fill="none"/>
+  <path d="M229 351 L229 479 M203 371 L203 496" stroke="#3D5588" stroke-width="7" fill="none"/>
+  <circle cx="190" cy="446" r="7"/>
+  <!-- lantern hanger from an arch between the posts -->
+  <path d="M247 292 Q300 218 353 292" fill="none" stroke="#3D5588" stroke-width="7"/>
+  <rect x="296" y="248" width="8" height="14"/>
+  <!-- type: the name is the largest thing on the sheet, set in the key plate -->
+  <text x="300" y="624" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="64" font-weight="bold" letter-spacing="2">THE MAYOR</text>
+  <text x="300" y="658" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="27" letter-spacing="1">who left the gate open</text>
+  <!-- registration marks -->
+  <path d="M44 760 h24 M56 748 v24 M532 760 h24 M544 748 v24" stroke="#3D5588" stroke-width="2" fill="none"/>
+</g>
+
+<!-- paper knockouts (declared not-an-ink): stars, lantern core, moon bite.
+     Drawn last in composite only; on press these are unprinted paper. -->
+<g id="paper-knockouts-not-an-ink" fill="#F7F2E7">
+  <circle cx="104" cy="96" r="3.4"/><circle cx="188" cy="150" r="2.6"/>
+  <circle cx="392" cy="86" r="3"/><circle cx="512" cy="196" r="2.6"/>
+  <circle cx="70" cy="210" r="2.4"/><circle cx="300" cy="120" r="2.8"/>
+  <rect x="293" y="272" width="14" height="24" rx="3"/>
+  <circle cx="490" cy="106" r="24"/>
+</g>
+
+<!-- press margin (below trim y=682, cropped off): crop marks + legend -->
+<g id="press-margin-legend-not-plated" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#3D5588">
+  <path d="M44 690 v-16 M556 690 v-16 M36 682 h16 M548 682 h16" stroke="#3D5588" stroke-width="1.6" fill="none"/>
+  <rect x="96" y="700" width="20" height="14" fill="#FF48B0"/>
+  <text x="122" y="712">1 pink (light, slipped +8,-3)</text>
+  <rect x="96" y="724" width="20" height="14" fill="#00838A"/>
+  <text x="122" y="736">2 teal (hedge/ground)</text>
+  <rect x="96" y="748" width="20" height="14" fill="#3D5588"/>
+  <text x="122" y="760">3 federal blue (key plate + type)</text>
+  <text x="360" y="712">riso plate 6 · christmas day</text>
+  <text x="360" y="736">trim 44,36 – 556,682</text>
+  <text x="360" y="760">halftone tints, no screens</text>
+</g>
+</svg>
