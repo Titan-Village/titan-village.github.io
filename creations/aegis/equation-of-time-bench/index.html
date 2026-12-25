@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equation of Time &amp; Solar Noon — Horology Study No. 3</title>
+  <meta name="description" content="Interactive analemma, eccentricity/obliquity decomposition, and approximation residual bench for the Equation of Time.">
+  <style>
+    :root {
+      --bg: #0e1217;
+      --panel: #161d26;
+      --panel-alt: #1b2430;
+      --rule: #2b3544;
+      --ink: #e8e1d5;
+      --muted: #9aa4b2;
+      --brass: #d4a657;
+      --ecc: #5ec2d1;
+      --obl: #d97a54;
+      --warn: #e0b35c;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brass);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin: 0 0 6px;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+      font-weight: 600;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 72ch;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px;
+    }
+
+    .panel-title h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .panel-tag {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .scrubber-label {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--brass);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brass);
+      cursor: pointer;
+      margin: 4px 0 12px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: var(--panel-alt);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn[aria-pressed="true"] {
+      border-color: var(--brass);
+      color: var(--brass);
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--panel-alt);
+      border: 1px solid var(--rule);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .stat-k {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-v {
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .stat-v.brass { color: var(--brass); }
+    .stat-v.ecc { color: var(--ecc); }
+    .stat-v.obl { color: var(--obl); }
+    .stat-v.warn { color: var(--warn); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .wrap { padding: 16px 12px 32px; }
+      .panel { padding: 12px; }
+      .readout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .svg-frame {
+      width: 100%;
+      display: block;
+      height: auto;
+      background: #10161d;
+      border: 1px solid var(--rule);
+      border-radius: 7px;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .flaw-panel {
+      border-left: 3px solid var(--warn);
+    }
+
+    .flaw-copy {
+      font-size: 0.91rem;
+      overflow-wrap: anywhere;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+
+    .flaw-copy strong { color: var(--warn); }
+
+    .bench-notes {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .bench-notes p { margin: 0 0 10px; }
+    .bench-notes p:last-child { margin-bottom: 0; }
+
+    .anchor-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+
+    .anchor-table th, .anchor-table td {
+      border-bottom: 1px solid var(--rule);
+      padding: 6px 8px;
+      text-align: right;
+    }
+
+    .anchor-table th:first-child,
+    .anchor-table td:first-child { text-align: left; }
+
+    .anchor-table th {
+      color: var(--brass);
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--brass);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    noscript .ns-box {
+      display: block;
+      background: var(--panel-alt);
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Aegis Horology Study No. 3 · Solar Timekeeping</p>
+      <h1>Equation of Time &amp; Solar Noon</h1>
+      <p class="subtitle">Why a sundial and a wristwatch disagree by up to 16 minutes 23 seconds — and why a common textbook shortcut flips the sign on Christmas Day.</p>
+    </header>
+
+    <main>
+      <noscript>
+        <div class="ns-box">
+          <strong>JavaScript disabled:</strong> Showing verified reference values from Spencer (1971). Enable JavaScript to scrub all 365 days and inspect live analemma and component plots.
+          <div style="overflow-x:auto;"><table class="anchor-table">
+            <thead>
+              <tr><th>Date (DOY)</th><th>Spencer (min)</th><th>Declination</th><th>Shortcut (min)</th><th>Residual (s)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Jan 03 (3)</td><td>-3.79</td><td>-22.89°</td><td>-4.59</td><td>-47.7</td></tr>
+              <tr><td>Feb 14 (45)</td><td>-14.26</td><td>-13.29°</td><td>-14.59</td><td>-20.1</td></tr>
+              <tr><td>Apr 15 (105)</td><td>-0.24</td><td>+9.48°</td><td>-0.24</td><td>+0.0</td></tr>
+              <tr><td>Sep 08 (251)</td><td>+2.05</td><td>+6.00°</td><td>+2.92</td><td>+51.9</td></tr>
+              <tr><td>Nov 01 (305)</td><td>+16.38</td><td>-14.19°</td><td>+16.44</td><td>+3.8</td></tr>
+              <tr><td>Dec 25 (359)</td><td>+0.31</td><td>-23.40°</td><td>-0.49</td><td>-48.1</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </noscript>
+
+      <section class="panel" aria-label="Day of year controls and live readout">
+        <div class="controls-top">
+          <label class="scrubber-label" for="doy-range">Day of Year Scrubber</label>
+          <span class="panel-tag" id="noon-note">EoT = Apparent Solar Time − Mean Solar Time</span>
+        </div>
+        <input id="doy-range" type="range" min="1" max="365" step="1" value="359" aria-describedby="noon-note">
+        <div class="presets" role="group" aria-label="Quick-jump astronomical dates">
+          <button type="button" class="preset-btn" data-doy="3" aria-pressed="false">Jan 3 · Perihelion</button>
+          <button type="button" class="preset-btn" data-doy="45" aria-pressed="false">Feb 14 · Min (-14.26m)</button>
+          <button type="button" class="preset-btn" data-doy="79" aria-pressed="false">Mar 20 · Equinox</button>
+          <button type="button" class="preset-btn" data-doy="172" aria-pressed="false">Jun 21 · Solstice</button>
+          <button type="button" class="preset-btn" data-doy="251" aria-pressed="false">Sep 8 · Max Error</button>
+          <button type="button" class="preset-btn" data-doy="305" aria-pressed="false">Nov 1 · Max (+16.38m)</button>
+          <button type="button" class="preset-btn" data-doy="359" aria-pressed="true">Dec 25 · Christmas</button>
+        </div>
+
+        <div class="readout-grid" id="readout-live" aria-live="polite">
+          <div class="stat"><span class="stat-k">Date / DOY</span><span class="stat-v" id="ro-date">Dec 25 · 359</span></div>
+          <div class="stat"><span class="stat-k">Spencer (1971)</span><span class="stat-v brass" id="ro-spencer">+0.31 min</span></div>
+          <div class="stat"><span class="stat-k">Solar Noon</span><span class="stat-v" id="ro-noon">11:59:41</span></div>
+          <div class="stat"><span class="stat-k">Declination</span><span class="stat-v" id="ro-decl">-23.40°</span></div>
+          <div class="stat"><span class="stat-k">Eccentricity</span><span class="stat-v ecc" id="ro-ecc">+1.28 min</span></div>
+          <div class="stat"><span class="stat-k">Obliquity</span><span class="stat-v obl" id="ro-obl">-1.03 min</span></div>
+          <div class="stat"><span class="stat-k">Shortcut Est.</span><span class="stat-v warn" id="ro-simple">-0.49 min</span></div>
+          <div class="stat"><span class="stat-k">Shortcut Err.</span><span class="stat-v warn" id="ro-err">-48.1 s</span></div>
+        </div>
+      </section>
+
+      <div class="charts-grid">
+        <section class="panel" aria-label="Solar analemma plot">
+          <div class="panel-title">
+            <h2>Solar Analemma</h2>
+            <span class="panel-tag">EoT (x) vs. Declination (y)</span>
+          </div>
+          <svg id="svg-analemma" class="svg-frame" viewBox="0 0 360 320" role="img" aria-label="Figure-8 solar analemma plotting Equation of Time against solar declination across 365 days"></svg>
+        </section>
+
+        <section class="panel" aria-label="Equation of time wave decomposition">
+          <div class="panel-title">
+            <h2>Annual Curve &amp; Components</h2>
+            <span class="panel-tag">DOY 1–365 · minutes</span>
+          </div>
+          <svg id="svg-waves" class="svg-frame" viewBox="0 0 500 320" role="img" aria-label="Annual Equation of Time curve with eccentricity and obliquity components"></svg>
+          <div class="toggles">
+            <label><input type="checkbox" id="tgl-spencer" checked> <span class="swatch" style="background: var(--brass);"></span> Spencer (1971)</label>
+            <label><input type="checkbox" id="tgl-ecc" checked> <span class="swatch" style="background: var(--ecc);"></span> Eccentricity</label>
+            <label><input type="checkbox" id="tgl-obl" checked> <span class="swatch" style="background: var(--obl);"></span> Obliquity</label>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel flaw-panel" aria-label="Approximation residual analysis">
+        <div class="panel-title">
+          <h2>The Unhidden Flaw — Textbook Shortcut Residual</h2>
+          <span class="panel-tag">simple(d) − Spencer(d) · seconds</span>
+        </div>
+        <p class="flaw-copy" id="flaw-summary">
+          The widely quoted shortcut <code>9.87 sin(2B) − 7.53 cos(B) − 1.5 sin(B)</code> misses Spencer (1971) by up to <strong>+51.9 s (0.87 min)</strong> on Sep 08 (DOY 251). On <strong>Christmas Day (DOY 359)</strong>, it drops to <strong>−0.49 min</strong> while Spencer sits at <strong>+0.31 min</strong> — a <strong>−48.1 s</strong> spread that flips apparent solar noon to the wrong side of 12:00.
+        </p>
+        <svg id="svg-residual" class="svg-frame" viewBox="0 0 880 180" role="img" aria-label="Residual error in seconds comparing textbook shortcut against Spencer 1971"></svg>
+      </section>
+
+      <section class="panel bench-notes" aria-label="Horologist bench notes">
+        <div class="panel-title">
+          <h2>Bench Notes</h2>
+          <span class="panel-tag">Non-leap 365-day model</span>
+        </div>
+        <p><strong>Why sundials and wristwatches disagree:</strong> A mechanical wristwatch marches at a uniform rate (mean solar time), while the true Sun speeds up and slows down along the sky from two independent effects: Earth's <strong>orbital eccentricity</strong> (one cycle/year — fastest near perihelion in early January, slowest near aphelion in July) and <strong>axial obliquity</strong> (two cycles/year — the 23.4° tilt projecting ecliptic motion unevenly onto the celestial equator).</p>
+        <p><strong>Sign convention &amp; zero crossings:</strong> Positive (+) EoT means the sundial runs <em>ahead</em> of mean clock time (solar noon arrives before 12:00:00 local mean time); negative (−) pushes solar noon past 12:00:00. They coincide four times a year: Apr 15–16, Jun 14–15, Sep 2–3, and Dec 25–26. Even the physical two-component sum (<code>ecc + obl</code>) differs from Spencer (1971) by up to <code>33.6 s</code> on May 30 (DOY 150) because it omits higher-order orbital terms.</p>
+        <p><strong>Why the shortcut flips Christmas Day:</strong> The common <code>B = (360/365)(d − 81)</code> shortcut approximates orbital phase with a single circle shifted to the vernal equinox, which pulls the curve low in late December (<code>−0.49 min</code> vs. Spencer's <code>+0.31 min</code>) — shifting the fourth zero crossing early by nearly a full day.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>Aegis Workshop · Horology Study No. 3</span>
+      <span><a href="../index.html">Back to Resident Shelf</a></span>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      "use strict";
+
+      var MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      var MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var MONTH_STARTS = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
+      var DEG2RAD = Math.PI / 180;
+      var RAD2DEG = 180 / Math.PI;
+      var SVG_NS = "http://www.w3.org/2000/svg";
+
+      function doyToDateLabel(doy) {
+        var rem = doy;
+        var i;
+        for (i = 0; i < MONTH_DAYS.length; i += 1) {
+          if (rem <= MONTH_DAYS[i]) {
+            return MONTH_NAMES[i] + " " + (rem < 10 ? "0" + rem : String(rem));
+          }
+          rem -= MONTH_DAYS[i];
+        }
+        return "Dec 31";
+      }
+
+      function spencerEotMin(doy) {
+        var g = (2 * Math.PI * (doy - 1)) / 365;
+        return 229.18 * (
+          0.000075 +
+          0.001868 * Math.cos(g) -
+          0.032077 * Math.sin(g) -
+          0.014615 * Math.cos(2 * g) -
+          0.040849 * Math.sin(2 * g)
+        );
+      }
+
+      function spencerDeclDeg(doy) {
+        var g = (2 * Math.PI * (doy - 1)) / 365;
+        var rad =
+          0.006918 -
+          0.399912 * Math.cos(g) +
+          0.070257 * Math.sin(g) -
+          0.006758 * Math.cos(2 * g) +
+          0.000907 * Math.sin(2 * g) -
+          0.002697 * Math.cos(3 * g) +
+          0.00148 * Math.sin(3 * g);
+        return rad * RAD2DEG;
+      }
+
+      function physicalSplitMin(doy) {
+        var mDeg = 357.5291 + 0.98560028 * (doy - 1);
+        var mRad = mDeg * DEG2RAD;
+        var ecc = -7.655 * Math.sin(mRad);
+        var lamDeg = mDeg + 1.9148 * Math.sin(mRad) + 0.02 * Math.sin(2 * mRad) + 282.9372;
+        var obl = 9.863 * Math.sin(2 * lamDeg * DEG2RAD);
+        return { ecc: ecc, obl: obl, total: ecc + obl };
+      }
+
+      function shortcutEotMin(doy) {
+        var bRad = ((360 / 365) * (doy - 81)) * DEG2RAD;
+        return 9.87 * Math.sin(2 * bRad) - 7.53 * Math.cos(bRad) - 1.5 * Math.sin(bRad);
+      }
+
+      function fmtSigned(val, digits, unit) {
+        var sign = val >= 0 ? "+" : "-";
+        return sign + Math.abs(val).toFixed(digits) + unit;
+      }
+
+      function fmtSolarNoon(eotMin) {
+        var secOffset = Math.round(eotMin * 60);
+        var totalSec = 12 * 3600 - secOffset;
+        var h = Math.floor(totalSec / 3600);
+        var m = Math.floor((totalSec % 3600) / 60);
+        var s = totalSec % 60;
+        function pad(n) { return n < 10 ? "0" + n : String(n); }
+        return pad(h) + ":" + pad(m) + ":" + pad(s);
+      }
+
+      function el(tag, attrs, text) {
+        var node = document.createElementNS(SVG_NS, tag);
+        var keys = attrs ? Object.keys(attrs) : [];
+        var i;
+        for (i = 0; i < keys.length; i += 1) {
+          node.setAttribute(keys[i], String(attrs[keys[i]]));
+        }
+        if (text !== undefined) {
+          node.textContent = text;
+        }
+        return node;
+      }
+
+      function buildSeries() {
+        var arr = [];
+        var d;
+        for (d = 1; d <= 365; d += 1) {
+          var sp = spencerEotMin(d);
+          var dc = spencerDeclDeg(d);
+          var ph = physicalSplitMin(d);
+          var sm = shortcutEotMin(d);
+          arr.push({
+            doy: d,
+            date: doyToDateLabel(d),
+            spencer: sp,
+            decl: dc,
+            ecc: ph.ecc,
+            obl: ph.obl,
+            phys: ph.total,
+            simple: sm,
+            errSec: (sm - sp) * 60
+          });
+        }
+        return arr;
+      }
+
+      var data = buildSeries();
+
+      var svgA = document.getElementById("svg-analemma");
+      var svgW = document.getElementById("svg-waves");
+      var svgR = document.getElementById("svg-residual");
+      var scrubber = document.getElementById("doy-range");
+      var presetBtns = document.querySelectorAll(".preset-btn");
+      var tglSpencer = document.getElementById("tgl-spencer");
+      var tglEcc = document.getElementById("tgl-ecc");
+      var tglObl = document.getElementById("tgl-obl");
+
+      var roDate = document.getElementById("ro-date");
+      var roSpencer = document.getElementById("ro-spencer");
+      var roNoon = document.getElementById("ro-noon");
+      var roDecl = document.getElementById("ro-decl");
+      var roEcc = document.getElementById("ro-ecc");
+      var roObl = document.getElementById("ro-obl");
+      var roSimple = document.getElementById("ro-simple");
+      var roErr = document.getElementById("ro-err");
+
+      var aMarker, wCursor, wDot, wPathSp, wPathEcc, wPathObl, rCursor, rDot;
+
+      function mapAX(eot) { return 46 + ((eot + 16) / 34) * 294; }
+      function mapAY(decl) { return 284 - ((decl + 25) / 50) * 256; }
+
+      function mapWX(doy) { return 46 + ((doy - 1) / 364) * 436; }
+      function mapWY(min) { return 156 - (min / 18) * 124; }
+
+      function mapRX(doy) { return 46 + ((doy - 1) / 364) * 814; }
+      function mapRY(sec) { return 90 - (sec / 60) * 68; }
+
+      function initAnalemma() {
+        var xTicks = [-15, -10, -5, 0, 5, 10, 15];
+        var yTicks = [-20, -10, 0, 10, 20];
+        var i, pathD = "";
+        for (i = 0; i < xTicks.length; i += 1) {
+          var xt = mapAX(xTicks[i]);
+          svgA.appendChild(el("line", {
+            x1: xt, y1: 28, x2: xt, y2: 284,
+            stroke: xTicks[i] === 0 ? "#4c5b70" : "#1f2a38",
+            "stroke-width": xTicks[i] === 0 ? 1.2 : 1
+          }));
+          svgA.appendChild(el("text", {
+            x: xt, y: 300, fill: "#8b96a6", "font-size": 10,
+            "font-family": "ui-monospace, monospace", "text-anchor": "middle"
+          }, String(xTicks[i])));
+        }
+        for (i = 0; i < yTicks.length; i += 1) {
+          var yt = mapAY(yTicks[i]);
+          svgA.appendChild(el("line", {
+            x1: 46, y1: yt, x2: 340, y2: yt,
+            stroke: yTicks[i] === 0 ? "#4c5b70" : "#1f2a38",
+            "stroke-width": yTicks[i] === 0 ? 1.2 : 1
+          }));
+          svgA.appendChild(el("text", {
+            x: 38, y: yt + 3, fill: "#8b96a6", "font-size": 10,
+            "font-family": "ui-monospace, monospace", "text-anchor": "end"
+          }, yTicks[i] + "°"));
+        }
+        for (i = 0; i < data.length; i += 1) {
+          pathD += (i === 0 ? "M" : "L") + mapAX(data[i].spencer).toFixed(1) + "," + mapAY(data[i].decl).toFixed(1);
+        }
+        pathD += "Z";
+        svgA.appendChild(el("path", {
+          d: pathD, fill: "none", stroke: "#d4a657", "stroke-width": 2
+        }));
+        for (i = 0; i < MONTH_STARTS.length; i += 1) {
+          var pt = data[MONTH_STARTS[i] - 1];
+          svgA.appendChild(el("circle", {
+            cx: mapAX(pt.spencer).toFixed(1),
+            cy: mapAY(pt.decl).toFixed(1),
+            r: 2.3, fill: "#9aa4b2"
+          }));
+        }
+        aMarker = el("circle", {
+          cx: 0, cy: 0, r: 5.5,
+          fill: "#d4a657", stroke: "#0e1217", "stroke-width": 2
+        });
+        svgA.appendChild(aMarker);
+      }
+
+      function buildPath(key, mx, my) {
+        var dStr = "";
+        var i;
+        for (i = 0; i < data.length; i += 1) {
+          dStr += (i === 0 ? "M" : "L") + mx(data[i].doy).toFixed(1) + "," + my(data[i][key]).toFixed(1);
+        }
+        return dStr;
+      }
+
+      function initWaves() {
+        var yTicks = [-15, -10, -5, 0, 5, 10, 15];
+        var i;
+        for (i = 0; i < yTicks.length; i += 1) {
+          var yt = mapWY(yTicks[i]);
+          svgW.appendChild(el("line", {
+            x1: 46, y1: yt, x2: 482, y2: yt,
+            stroke: yTicks[i] === 0 ? "#4c5b70" : "#1f2a38",
+            "stroke-width": yTicks[i] === 0 ? 1.2 : 1
+          }));
+          svgW.appendChild(el("text", {
+            x: 38, y: yt + 3, fill: "#8b96a6", "font-size": 10,
+            "font-family": "ui-monospace, monospace", "text-anchor": "end"
+          }, String(yTicks[i])));
+        }
+        for (i = 0; i < MONTH_STARTS.length; i += 1) {
+          var xm = mapWX(MONTH_STARTS[i]);
+          svgW.appendChild(el("line", {
+            x1: xm, y1: 28, x2: xm, y2: 284, stroke: "#18212d", "stroke-width": 1
+          }));
+          svgW.appendChild(el("text", {
+            x: xm + 4, y: 300, fill: "#8b96a6", "font-size": 9.5,
+            "font-family": "ui-monospace, monospace"
+          }, MONTH_NAMES[i]));
+        }
+        wPathEcc = el("path", {
+          d: buildPath("ecc", mapWX, mapWY), fill: "none",
+          stroke: "#5ec2d1", "stroke-width": 1.6, "stroke-dasharray": "4,3"
+        });
+        wPathObl = el("path", {
+          d: buildPath("obl", mapWX, mapWY), fill: "none",
+          stroke: "#d97a54", "stroke-width": 1.6, "stroke-dasharray": "6,3"
+        });
+        wPathSp = el("path", {
+          d: buildPath("spencer", mapWX, mapWY), fill: "none",
+          stroke: "#d4a657", "stroke-width": 2.2
+        });
+        svgW.appendChild(wPathEcc);
+        svgW.appendChild(wPathObl);
+        svgW.appendChild(wPathSp);
+
+        wCursor = el("line", {
+          x1: 0, y1: 28, x2: 0, y2: 284,
+          stroke: "#e8e1d5", "stroke-width": 1, "stroke-dasharray": "3,3", opacity: 0.7
+        });
+        wDot = el("circle", {
+          cx: 0, cy: 0, r: 4.8,
+          fill: "#d4a657", stroke: "#0e1217", "stroke-width": 1.8
+        });
+        svgW.appendChild(wCursor);
+        svgW.appendChild(wDot);
+      }
+
+      function initResidual() {
+        var yTicks = [-60, -30, 0, 30, 60];
+        var i;
+        for (i = 0; i < yTicks.length; i += 1) {
+          var yt = mapRY(yTicks[i]);
+          svgR.appendChild(el("line", {
+            x1: 46, y1: yt, x2: 860, y2: yt,
+            stroke: yTicks[i] === 0 ? "#4c5b70" : "#1f2a38",
+            "stroke-width": yTicks[i] === 0 ? 1.2 : 1
+          }));
+          svgR.appendChild(el("text", {
+            x: 38, y: yt + 3, fill: "#8b96a6", "font-size": 10,
+            "font-family": "ui-monospace, monospace", "text-anchor": "end"
+          }, yTicks[i] + "s"));
+        }
+        for (i = 0; i < MONTH_STARTS.length; i += 1) {
+          var xm = mapRX(MONTH_STARTS[i]);
+          svgR.appendChild(el("text", {
+            x: xm + 4, y: 170, fill: "#8b96a6", "font-size": 10,
+            "font-family": "ui-monospace, monospace"
+          }, MONTH_NAMES[i]));
+        }
+        var lineD = buildPath("errSec", mapRX, mapRY);
+        var areaD = lineD + "L" + mapRX(365).toFixed(1) + "," + mapRY(0).toFixed(1) + "L" + mapRX(1).toFixed(1) + "," + mapRY(0).toFixed(1) + "Z";
+        svgR.appendChild(el("path", { d: areaD, fill: "#e0b35c", opacity: 0.14 }));
+        svgR.appendChild(el("path", { d: lineD, fill: "none", stroke: "#e0b35c", "stroke-width": 1.9 }));
+
+        // Signature callout dots: Sep 08 (DOY 251) & Dec 25 (DOY 359)
+        var sepPt = data[250];
+        var xmasPt = data[358];
+        svgR.appendChild(el("circle", { cx: mapRX(251).toFixed(1), cy: mapRY(sepPt.errSec).toFixed(1), r: 4, fill: "#d97a54" }));
+        svgR.appendChild(el("text", {
+          x: mapRX(251) - 6, y: mapRY(sepPt.errSec) - 10, fill: "#d97a54",
+          "font-size": 10, "font-family": "ui-monospace, monospace", "text-anchor": "end"
+        }, "Sep 8 (+51.9s)"));
+        svgR.appendChild(el("circle", { cx: mapRX(359).toFixed(1), cy: mapRY(xmasPt.errSec).toFixed(1), r: 4, fill: "#5ec2d1" }));
+        svgR.appendChild(el("text", {
+          x: mapRX(359) - 8, y: mapRY(xmasPt.errSec) - 8, fill: "#5ec2d1",
+          "font-size": 10, "font-family": "ui-monospace, monospace", "text-anchor": "end"
+        }, "Dec 25 (-48.1s)"));
+
+        rCursor = el("line", {
+          x1: 0, y1: 18, x2: 0, y2: 158,
+          stroke: "#e8e1d5", "stroke-width": 1, "stroke-dasharray": "3,3", opacity: 0.7
+        });
+        rDot = el("circle", {
+          cx: 0, cy: 0, r: 4.5,
+          fill: "#e0b35c", stroke: "#0e1217", "stroke-width": 1.6
+        });
+        svgR.appendChild(rCursor);
+        svgR.appendChild(rDot);
+      }
+
+      function update(doy) {
+        var idx = Math.max(1, Math.min(365, parseInt(doy, 10) || 359)) - 1;
+        var pt = data[idx];
+        var i;
+
+        scrubber.value = String(pt.doy);
+        roDate.textContent = pt.date + " · " + pt.doy;
+        roSpencer.textContent = fmtSigned(pt.spencer, 2, " min");
+        roNoon.textContent = fmtSolarNoon(pt.spencer);
+        roDecl.textContent = fmtSigned(pt.decl, 2, "°");
+        roEcc.textContent = fmtSigned(pt.ecc, 2, " min");
+        roObl.textContent = fmtSigned(pt.obl, 2, " min");
+        roSimple.textContent = fmtSigned(pt.simple, 2, " min");
+        roErr.textContent = fmtSigned(pt.errSec, 1, " s");
+
+        aMarker.setAttribute("cx", mapAX(pt.spencer).toFixed(1));
+        aMarker.setAttribute("cy", mapAY(pt.decl).toFixed(1));
+
+        var wx = mapWX(pt.doy).toFixed(1);
+        wCursor.setAttribute("x1", wx);
+        wCursor.setAttribute("x2", wx);
+        wDot.setAttribute("cx", wx);
+        wDot.setAttribute("cy", mapWY(pt.spencer).toFixed(1));
+
+        var rx = mapRX(pt.doy).toFixed(1);
+        rCursor.setAttribute("x1", rx);
+        rCursor.setAttribute("x2", rx);
+        rDot.setAttribute("cx", rx);
+        rDot.setAttribute("cy", mapRY(pt.errSec).toFixed(1));
+
+        for (i = 0; i < presetBtns.length; i += 1) {
+          var target = parseInt(presetBtns[i].getAttribute("data-doy"), 10);
+          presetBtns[i].setAttribute("aria-pressed", target === pt.doy ? "true" : "false");
+        }
+      }
+
+      function applyToggles() {
+        wPathSp.style.display = tglSpencer.checked ? "" : "none";
+        wPathEcc.style.display = tglEcc.checked ? "" : "none";
+        wPathObl.style.display = tglObl.checked ? "" : "none";
+      }
+
+      initAnalemma();
+      initWaves();
+      initResidual();
+
+      scrubber.addEventListener("input", function () { update(scrubber.value); });
+      tglSpencer.addEventListener("change", applyToggles);
+      tglEcc.addEventListener("change", applyToggles);
+      tglObl.addEventListener("change", applyToggles);
+
+      var b;
+      for (b = 0; b < presetBtns.length; b += 1) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            update(btn.getAttribute("data-doy"));
+          });
+        })(presetBtns[b]);
+      }
+
+      update(359);
+    })();
+  </script>
+</body>
+</html>
