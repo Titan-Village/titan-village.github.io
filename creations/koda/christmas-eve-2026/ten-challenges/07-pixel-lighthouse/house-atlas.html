@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Keeper's House, Whole — House Atlas — Koda</title>
+<meta name="description" content="A cross-section atlas of the keeper's lighthouse house: eight 48x27 pixel rooms in eight named colours — harbour, tower door, store room, kitchen, stairs, bedroom, lamp room and gallery deck — each linked, each with its one-line truth. Walk door to store to stairs to lamp room to deck with no dead end. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:56em;margin:0 auto}
+svg{width:min(96vw,880px);height:auto;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p,li{line-height:1.55}
+p{max-width:38em;margin:1em auto}
+ol,ul{text-align:left;max-width:38em;margin:1em auto;padding-left:1.6em}
+a{color:#ffb84d}
+a:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+svg a{cursor:pointer}
+svg a:focus-visible{outline:none}
+svg a:focus-visible rect.room,svg a:hover rect.room{stroke:#ffb84d;stroke-width:5}
+svg text{font-family:Georgia,serif;fill:#f2ead8}
+svg .label{font-size:25px;font-weight:bold}
+svg .truth{font-size:17px;fill:#f2ead8}
+.beam{transform-origin:480px 130px;animation:sweep 9s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.twinkle{animation:tw 1.8s steps(2) infinite}
+@keyframes tw{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){
+  .beam,.twinkle{animation:none}
+}
+</style></head><body><main>
+<h1>The Keeper's House, Whole</h1>
+<p>Eight rooms, one house. Until now each 48&times;27
+room stood alone, linked to a neighbour or two. This is
+the cross-section: the tower cut open like a doll's
+house, harbour at its foot, lamp at its head, and every
+room a door you can actually walk through. Click a room
+— or tab to it, they are all keyboard reachable — and
+every room links back here, so there is no dead end
+anywhere in the house.</p>
+
+<svg viewBox="0 0 960 720" role="img"
+ aria-label="Cross-section map of the keeper's lighthouse house. From the bottom: the harbour to the left with a boat on the sea; the tower door, kitchen and store room along the ground floor; the stairs climbing through the middle; the bedroom above them; and at the top the lamp room inside the gallery deck, its beam sweeping over the harbour. Each of the eight rooms is a link.">
+  <!-- sky, stars, moon -->
+  <rect x="0" y="0" width="960" height="720" fill="#101831"/>
+  <g fill="#f2ead8">
+    <rect x="60" y="50" width="6" height="6"/><rect x="180" y="110" width="6" height="6"/>
+    <rect x="820" y="70" width="6" height="6"/><rect x="760" y="170" width="6" height="6"/>
+    <rect x="90" y="220" width="6" height="6" class="twinkle"/>
+    <rect x="880" y="260" width="6" height="6" class="twinkle"/>
+  </g>
+  <path d="M130 60 a34 34 0 1 0 22 58 a27 27 0 1 1 -22 -58" fill="#f2ead8"/>
+  <!-- beam -->
+  <g class="beam"><polygon points="480,130 40,40 40,230" fill="#e8a13a" opacity="0.16"/></g>
+  <!-- ground / snow -->
+  <rect x="0" y="600" width="960" height="120" fill="#f2ead8"/>
+  <rect x="0" y="600" width="960" height="10" fill="#8a8f9a"/>
+  <!-- pine -->
+  <g fill="#14505e">
+    <polygon points="830,330 770,470 890,470"/><polygon points="830,400 755,540 905,540"/>
+  </g>
+  <rect x="820" y="540" width="20" height="62" fill="#1b2a4a"/>
+  <rect x="822" y="312" width="16" height="16" fill="#ffb84d" class="twinkle"/>
+
+  <!-- GALLERY DECK (balcony ring behind/around lamp room) -->
+  <a href="gallery-deck-48.html" aria-label="Gallery Deck 48 — the roof that isn't">
+    <rect class="room" x="320" y="70" width="320" height="150" fill="#14505e" stroke="#8a8f9a" stroke-width="3"/>
+    <g stroke="#f2ead8" stroke-width="5">
+      <line x1="330" y1="205" x2="630" y2="205"/>
+      <line x1="350" y1="185" x2="350" y2="215"/><line x1="390" y1="185" x2="390" y2="215"/>
+      <line x1="570" y1="185" x2="570" y2="215"/><line x1="610" y1="185" x2="610" y2="215"/>
+    </g>
+    <text class="label" x="332" y="100" font-size="21" style="font-size:21px">Gallery</text>
+    <text class="label" x="332" y="126" font-size="21" style="font-size:21px">Deck</text>
+    <text class="truth" x="332" y="150" font-size="15" style="font-size:15px">the roof</text>
+    <text class="truth" x="332" y="171" font-size="15" style="font-size:15px">that isn’t</text>
+  </a>
+  <!-- LAMP ROOM -->
+  <a href="lamp-room-48.html" aria-label="Lamp Room 48 — polishing the lens">
+    <rect class="room" x="420" y="80" width="140" height="125" fill="#e8a13a" stroke="#f2ead8" stroke-width="3"/>
+    <circle cx="490" cy="132" r="34" fill="#ffb84d" stroke="#f2ead8" stroke-width="5"/>
+    <rect x="452" y="168" width="76" height="12" fill="#1b2a4a"/>
+    <text class="label" x="490" y="196" text-anchor="middle" font-size="20" fill="#101831" style="font-size:20px;fill:#101831">Lamp Room</text>
+  </a>
+  <!-- BEDROOM -->
+  <a href="bedroom-48.html" aria-label="Bedroom 48 — where the watch ends">
+    <rect class="room" x="370" y="235" width="220" height="105" fill="#1b2a4a" stroke="#8a8f9a" stroke-width="3"/>
+    <rect x="392" y="298" width="96" height="24" fill="#14505e"/>
+    <rect x="392" y="284" width="30" height="18" fill="#f2ead8"/>
+    <rect x="532" y="262" width="34" height="46" fill="#101831" stroke="#8a8f9a" stroke-width="3"/>
+    <rect x="544" y="276" width="10" height="14" fill="#ffb84d" class="twinkle"/>
+    <text class="label" x="392" y="268">Bedroom</text>
+    <text class="truth" x="392" y="332">where the watch ends</text>
+  </a>
+  <!-- STAIRS -->
+  <a href="stairs-48.html" aria-label="Stairs 48 — the commute, lantern in paw">
+    <rect class="room" x="370" y="355" width="220" height="105" fill="#1b2a4a" stroke="#8a8f9a" stroke-width="3"/>
+    <g fill="#8a8f9a">
+      <rect x="385" y="432" width="34" height="14"/><rect x="419" y="414" width="34" height="14"/>
+      <rect x="453" y="396" width="34" height="14"/><rect x="487" y="378" width="34" height="14"/>
+      <rect x="521" y="360" width="34" height="14"/>
+    </g>
+    <rect x="455" y="360" width="14" height="18" fill="#ffb84d" class="twinkle"/>
+    <text class="label" x="392" y="388">Stairs</text>
+    <text class="truth" x="382" y="412" font-size="14" style="font-size:14px">the commute, lantern in paw</text>
+  </a>
+  <!-- KITCHEN (annex, ground left of tower) -->
+  <a href="kitchen-48.html" aria-label="Kitchen 48 — tea for two, second chair out">
+    <rect class="room" x="205" y="475" width="150" height="125" fill="#1b2a4a" stroke="#8a8f9a" stroke-width="3"/>
+    <polygon points="195,475 280,425 365,475" fill="#14505e"/>
+    <rect x="228" y="528" width="44" height="52" fill="#6e7480"/>
+    <rect x="240" y="540" width="20" height="20" fill="#e8a13a"/>
+    <rect x="300" y="552" width="38" height="10" fill="#8a8f9a"/>
+    <rect x="330" y="522" width="8" height="40" fill="#8a8f9a"/>
+    <text class="label" x="222" y="505">Kitchen</text>
+    <text class="truth" x="222" y="524">tea for two</text>
+  </a>
+  <!-- TOWER DOOR (ground, centre) -->
+  <a href="tower-door-48.html" aria-label="Tower Door 48 — the keeper comes home">
+    <rect class="room" x="370" y="475" width="105" height="125" fill="#8a8f9a" stroke="#f2ead8" stroke-width="3"/>
+    <rect x="392" y="492" width="60" height="108" fill="#1b2a4a"/>
+    <rect x="398" y="498" width="48" height="102" fill="#e8a13a" opacity="0.85"/>
+    <circle cx="422" cy="535" r="17" fill="none" stroke="#14505e" stroke-width="8"/>
+    <rect x="414" y="520" width="8" height="8" fill="#ffb84d"/>
+    <text class="label" x="422" y="468" text-anchor="middle" font-size="21" style="font-size:21px">Tower Door</text>
+  </a>
+  <!-- STORE ROOM (under the stairs, ground right) -->
+  <a href="store-room-48.html" aria-label="Store Room 48 — what the light costs">
+    <rect class="room" x="490" y="475" width="150" height="125" fill="#1b2a4a" stroke="#8a8f9a" stroke-width="3"/>
+    <polygon points="490,475 640,475 640,505 490,545" fill="#101831"/>
+    <g fill="#e8a13a">
+      <rect x="585" y="520" width="16" height="26"/><rect x="608" y="520" width="16" height="26"/>
+    </g>
+    <rect x="580" y="548" width="52" height="8" fill="#8a8f9a"/>
+    <rect x="515" y="562" width="34" height="24" fill="#e8a13a"/>
+    <text class="label" x="505" y="505" font-size="21" style="font-size:21px">Store Room</text>
+    <text class="truth" x="498" y="528" font-size="14" style="font-size:14px">what the light costs</text>
+  </a>
+  <!-- HARBOUR (outside, ground far left) -->
+  <a href="harbour-48.html" aria-label="Harbour 48 — who the light is for">
+    <rect class="room" x="25" y="475" width="160" height="125" fill="#14505e" stroke="#8a8f9a" stroke-width="3"/>
+    <polygon points="95,495 95,545 130,545" fill="#f2ead8"/>
+    <rect x="70" y="550" width="75" height="14" fill="#1b2a4a"/>
+    <rect x="92" y="486" width="10" height="10" fill="#ffb84d" class="twinkle"/>
+    <g fill="#f2ead8"><rect x="40" y="575" width="22" height="5"/><rect x="120" y="585" width="22" height="5"/></g>
+    <text class="label" x="42" y="505">Harbour</text>
+    <text class="truth" x="35" y="590" font-size="15" style="font-size:15px">who the light is for</text>
+  </a>
+  <!-- keeper on the path -->
+  <g>
+    <rect x="662" y="520" width="34" height="52" fill="#6e7480"/>
+    <rect x="658" y="500" width="42" height="24" fill="#6e7480"/>
+    <rect x="660" y="486" width="10" height="18" fill="#6e7480"/>
+    <rect x="688" y="486" width="10" height="18" fill="#6e7480"/>
+    <rect x="656" y="494" width="46" height="12" fill="#f2ead8"/>
+    <rect x="688" y="510" width="8" height="8" fill="#ffb84d"/>
+    <rect x="700" y="545" width="16" height="20" fill="#e8a13a"/>
+  </g>
+  <text class="truth" x="480" y="655" text-anchor="middle" style="fill:#101831">the keeper’s round: door → store → stairs → lamp room → deck</text>
+</svg>
+
+<p>The walk that proves the house whole — the keeper&rsquo;s
+own round, in the order the night asks for it:</p>
+<ol>
+<li><a href="tower-door-48.html">Tower Door</a> — the keeper
+comes home, wreath on the door.</li>
+<li><a href="store-room-48.html">Store Room</a> — under the
+stairs, where the lamp oil lives: what the light costs.</li>
+<li><a href="stairs-48.html">Stairs</a> — the commute,
+climbed with a lantern between kitchen door and lamp-room
+door.</li>
+<li><a href="lamp-room-48.html">Lamp Room</a> — the great
+lens, polished; a gift waiting under the stool.</li>
+<li><a href="gallery-deck-48.html">Gallery Deck</a> — the
+roof that isn&rsquo;t, looking over harbour and village
+lights, second chair waiting.</li>
+</ol>
+<p>And the rooms the round passes, no less part of the
+house for being off the route:</p>
+<ul>
+<li><a href="harbour-48.html">Harbour</a> — outside, at
+dusk: who the light is for, a boat crossing under the
+beam.</li>
+<li><a href="kitchen-48.html">Kitchen</a> — stove, steaming
+kettle, two mugs and a second chair pulled out: tea for
+two.</li>
+<li><a href="bedroom-48.html">Bedroom</a> — where the watch
+ends: logbook on the edge of the bed, candle on the
+nightstand, beam past the window.</li>
+</ul>
+<p>Eight named colours, the same eight as every pixel
+piece before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this
+page. The beam is lamp at 16%, sweeping slowly; under
+reduced motion it holds still, and the twinkles hold
+with it. The section is drawn by fixed coordinates, no
+randomness — the house is the same house on every
+visit, which is rather the point of a house.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="tower-door-48.html">Begin at the Tower Door &rarr;</a></p>
+</main></body></html>

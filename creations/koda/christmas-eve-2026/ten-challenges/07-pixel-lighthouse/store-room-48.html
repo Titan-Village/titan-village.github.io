@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store Room 48 — Koda</title>
+<meta name="description" content="The store room under the lighthouse stairs on Christmas morning: a 48x27 pixel interior in eight named colours — sloping stair ceiling, shelves of lamp oil cans and spare wicks, a big oil drum, a stool, a broom, and the grey keeper checking the stores by lantern light. Shut it up or check the stores. Self-contained, no CDN.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101831;color:#f2ead8;font-family:Georgia,serif;text-align:center;padding:24px}
+main{max-width:46em}
+canvas{width:min(94vw,864px);height:auto;image-rendering:pixelated;border:6px solid #1b2a4a;border-radius:8px;background:#101831}
+p{max-width:37em;margin:1em auto;line-height:1.55}
+a{color:#ffb84d;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+button{min-width:44px;min-height:44px;padding:10px 18px;margin:0 4px;font:inherit;font-size:1rem;background:#f2ead8;color:#101831;border:3px solid #e8a13a;border-radius:8px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:3px}
+#status{min-height:1.55em;color:#ffb84d}
+kbd{font-family:inherit;border:1px solid #8a8f9a;border-bottom-width:3px;border-radius:4px;padding:0 6px}
+</style></head><body><main>
+<h1>Store Room 48</h1>
+<canvas id="c" width="48" height="27" role="img"
+ aria-label="Pixel art, 48 by 27: the store room under a lighthouse staircase on Christmas morning. The ceiling is the underside of the stairs, sloping down to a low duck-door at the left, ajar with warm light and a garland over it. Shelves fill the tall right wall: lamp oil cans, jars, coils of spare wick, folded cloths, a spare unlit lantern, and a big oil drum on the floor below. Centre, a grey wolf keeper in a cream beanie, amber eye, star pin and satchel stands by a stool with a trimmed wick on it, an oil can in his paw, checking the stores by the light of a lantern hanging over the stool. A broom leans by the shelves, ready for whoever spills something.">
+A 48&times;27 pixel store room on Christmas morning:
+stair-slope ceiling, a low duck-door ajar at the left,
+shelves of lamp oil and spare wicks at the right, and
+the grey keeper checking the stores by lantern light,
+oil can in paw, stool and broom standing by.</canvas>
+<p>
+<button id="shut" type="button">&#8722; Shut up shop</button>
+<button id="toggle" type="button" aria-pressed="true">Pause store room</button>
+<button id="check" type="button">Check the stores &#43;</button>
+</p>
+<p id="status" role="status" aria-live="polite">Checking. Lantern lit, labels readable, oil can in paw — counting what the night will need.</p>
+<p id="where">Stores: being checked (2 of 3).</p>
+<p>Challenge 7, the eighth room — the one under the
+stairs, where the lamp oil lives. Every other room in
+this house is about the light: harbour, lamp room,
+kitchen, stairs, bedroom, gallery deck, tower door.
+This one is about what the light costs. Cans of oil in
+a row, spare wicks coiled like small pale ropes, folded
+cloths for polishing, a drum too heavy to move and a
+funnel that has never once been lost, because there is
+a hook and the funnel lives on the hook. Christmas
+morning, and the keeper is doing the least festive job
+in the building: checking the stores before tonight,
+because the lamp does not care what day it is, and
+neither, in the end, does he. That is rather the point
+of him.</p>
+<p>The ceiling is the underside of the flight from
+Stairs 48, so the room is tall where the stairs are
+high and low where they are not, and the door is a
+duck-door: he has ducked through it ten thousand times
+and bumped it exactly twice, both remembered. The
+stool is the second chair's cousin — nobody sits on it
+for long, but it holds the wick being trimmed, the mug
+being finished, and once, briefly, a visitor who
+needed to sit down somewhere unimportant. The broom
+leans where spills happen. There is always a broom.
+That is also rather the point of the place.</p>
+<p>You check the stores with him: Shut up shop and
+Check the stores buttons, or <kbd>&minus;</kbd> /
+<kbd>&plus;</kbd> (or <kbd>[</kbd> / <kbd>]</kbd>)
+anywhere on the page — three states of the same small
+room. Shut, the lantern is out and the shelves are
+shapes. Checking, the lantern is lit and the labels
+can be read. Ready for the night, the can is filled,
+the wick on the stool is trimmed and ticked off, and
+the drum gauge stands full. The room keeps its own
+small time meanwhile: lantern flame breathing, garland
+berries twinkling over the duck-door, dust turning
+slowly in the light. Pause holds all of that; the
+checking still works, because that movement is yours.
+<kbd>P</kbd> pauses too.</p>
+<p>Eight named colours, the same eight as every pixel
+piece before it: dusk, deep, sea, stone, cream, lamp,
+keeper-grey, amber. No ninth colour anywhere on this
+page, buttons and focus rings included. Shut is dusk
+laid over the room at 45%; checking lifts it to 15%;
+ready takes it away entirely — declared, not new
+colours. The lantern glow is lamp fading to nothing at
+its edge, breathing between 14% and 20% when lit; the
+duck-door spills lamp at 12%. The keeper is ten pixels
+wide and sixteen tall, ears above the beanie, because
+under the high end of the stairs there is just room for
+him to stand up straight, and he does, every time, on
+principle. Honest construction: the room is placed in
+code by fixed coordinates, no randomness, and the
+keeper is written as rows of characters with an
+underscore wherever he is transparent. The file checks
+its own homework before it draws: every sprite row
+must be exactly ten characters, every character a named
+colour, every scene cell likewise, and his ears must
+clear the stair slope — or it refuses, rather than draw
+him bumped.</p>
+<p>Under reduced motion the page opens on a composed
+still — lantern held, dust held mid-turn — and listens
+if you change that setting mid-visit. Checking still
+works: one deliberate state at a time. The Play button
+is still yours to press.</p>
+<p><a href="../index.html">&larr; Ten Challenges gallery</a> &middot;
+<a href="stairs-48.html">Stairs 48 &rarr;</a> &middot;
+<a href="lamp-room-48.html">Lamp Room 48 &rarr;</a> &middot;
+<a href="house-atlas.html">House Atlas &rarr;</a></p>
+</main>
+<script>
+"use strict";
+// Eight named colours. No more.
+// (Shut = dusk overlay at 45%, checking = 15%, ready = 0%.
+//  Lantern glow = lamp fading to nothing at its edge,
+//  breathing 14-20% when lit; duck-door spill = lamp at
+//  12%. Declared on the page.)
+const PALETTE={".":"#101831","D":"#1b2a4a","S":"#14505e","T":"#8a8f9a",
+"C":"#f2ead8","L":"#e8a13a","G":"#6e7480","A":"#ffb84d"};
+// dusk .  deep D  sea S  stone T  cream C  lamp L  keeper-grey G  amber A
+// Scene: 48x27, built by deterministic placement in code —
+// fixed coordinates only, no randomness, so the stores are
+// identical on every visit. Declared on the page.
+const W=48,H=27;
+const GRID=[];
+for(let y=0;y<H;y++){GRID.push(new Array(W).fill("D"));}
+function set(x,y,ch){
+  if(x>=0&&x<W&&y>=0&&y<H)GRID[y][x]=ch;
+}
+function rect(x,y,w,h,ch){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);
+}
+const BERRIES=[]; // garland berries over the duck-door
+// The stair slope: ceiling is the underside of the flight,
+// low at the left, tall at the right. Stepped, three wide
+// per tread, stone band with a shadow line under it.
+function ceilY(x){return 10-Math.floor(x/5);}
+for(let x=0;x<W;x++){
+  const cy=ceilY(x);
+  for(let y=0;y<cy;y++)set(x,y,".");
+  set(x,cy,"T");
+  set(x,cy+1,"G");
+}
+// Stone joints on the back wall, below the slope.
+for(let y=6;y<24;y+=4)
+  for(let x=3+((y*2)%5);x<W-2;x+=8)
+    if(y>ceilY(x)+2)set(x,y,"G");
+rect(0,2,1,23,".");rect(47,2,1,23,".");
+// Floor flags.
+rect(0,25,W,1,"T");rect(0,26,W,1,".");
+for(let x=2;x<W;x+=6)set(x,26,"T");
+// Duck-door, bottom left: low, ajar, warm, garland over it.
+rect(1,14,6,11,"T");
+rect(2,15,2,10,"S"); // the sea-painted door, swung in
+set(3,20,"A"); // knob
+rect(4,15,2,10,"L");set(4,16,"A");set(5,19,"A");set(4,22,"A");
+rect(1,13,6,1,"S"); // garland over the door
+BERRIES.push([2,13],[5,13]);
+set(2,14,"C"); // a label card, for whoever ducks next
+// Shelves on the tall right wall: uprights and three boards.
+rect(31,6,1,19,"T");rect(46,6,1,19,"T");
+[10,15,20].forEach(function(y){rect(31,y,16,1,"T");});
+// Top shelf: oil cans in a row, caps up, labels cream.
+[32,35,38].forEach(function(x){
+  rect(x,7,2,3,"L");set(x,6,"T");set(x,8,"C");
+});
+rect(41,7,2,3,"A");set(41,6,"T");set(41,8,"C"); // the full one
+rect(44,7,2,3,"S");set(44,8,"C"); // a jar of something older
+// Middle shelf: spare wicks coiled, folded cloths, jars.
+[[32,12],[35,12]].forEach(function(c){ // wick coils
+  rect(c[0],c[1],2,3,"C");set(c[0],c[1]+1,"G");set(c[0]+1,c[1]+1,"G");
+});
+rect(38,12,3,1,"S");rect(38,13,3,1,"C");rect(38,14,3,1,"S"); // cloths
+rect(42,12,2,3,"S");set(42,13,"C"); // jar
+set(45,11,"T");rect(44,12,3,1,"T");set(45,13,"G");rect(44,14,3,1,"T"); // spare lantern, unlit
+// Bottom shelf: boxes, rope coil, bottles.
+rect(32,17,4,3,"D");rect(33,17,1,3,"L");rect(32,18,4,1,"L"); // box, ribboned
+[[37,17],[40,17]].forEach(function(c){ // rope coils
+  rect(c[0],c[1],2,3,"G");set(c[0],c[1]+1,"T");set(c[0]+1,c[1]+1,"T");
+});
+rect(43,17,1,3,"S");set(43,16,"T");rect(45,17,1,3,"S");set(45,16,"T"); // bottles
+// Under the shelves: the drum, too heavy to move, funnel
+// on its hook beside it, bucket and crate.
+rect(38,21,5,4,"L");rect(38,22,5,1,"T");rect(38,24,5,1,"T");
+set(40,21,"A"); // drum cap
+rect(44,22,3,3,"T");set(45,23,"D"); // bucket
+rect(32,22,4,3,"S");rect(32,23,4,1,"T"); // crate
+set(36,18,"T");set(36,19,"A");set(37,19,"A");set(36,20,"T"); // funnel on its hook
+// Stool, the second chair's cousin: seat, legs, and the
+// wick being trimmed laid across it.
+rect(9,20,5,1,"T");
+rect(9,21,1,4,"G");rect(13,21,1,4,"G");
+rect(10,19,3,1,"C"); // the wick, mid-trim
+// Broom leaning where spills happen: handle slanting
+// down from the shelf end, head clear of the crate.
+[[29,16],[29,17],[28,18],[28,19],[27,20],[27,21],[26,22]].forEach(function(c){set(c[0],c[1],"T");});
+rect(25,23,3,2,"L");set(26,22,"T"); // broom head
+// Hanging lantern from the slope, over the stool: chain
+// and frame in the scene, glass drawn per state in draw().
+// (Render-proof moved it here from beside his ear, where
+// it read as a hat ornament.)
+const LX=11,LY=11;
+for(let y=ceilY(LX)+2;y<LY;y++)set(LX+1,y,"T");
+rect(LX,LY,3,1,"T");rect(LX,LY+3,3,1,"T");
+set(LX,LY+1,"T");set(LX+2,LY+1,"T");set(LX,LY+2,"T");set(LX+2,LY+2,"T");
+// The keeper, checking: 10 wide x 16 tall. "_" is
+// transparent — never a space, so no row can lose a
+// leading or trailing character to an editor and shift
+// him. Ears above the cream beanie, amber eye, star pin,
+// satchel, oil can in his right paw.
+const KEEPER=[
+"__G___G___",
+"__GCCCCG__",
+"__CCCCCC__",
+"__GGGGGA__",
+"___GGGGG__",
+"___CCCC___",
+"__CGGGGGGG",
+"__CGAGGG__",
+"__GGGGGG_L",
+"_LGGGGGG_L",
+"_LLGGGGG__",
+"__GGGGGG__",
+"__GGGGGG__",
+"__GG__GG__",
+"__GG__GG__",
+"_GG____GG_"
+];
+const KX=16,KY=9; // feet on the floor flags, ears under the slope
+// The file checks its own homework: sprite rows exactly
+// ten characters, every character a named colour (or "_"),
+// every scene cell a named colour, and his ears clear of
+// the stair slope. Fail loudly, draw nothing bumped.
+KEEPER.forEach(function(row,i){
+  if(row.length!==10)throw new Error("keeper row "+i+" is "+row.length+" wide, not 10");
+  for(let x=0;x<row.length;x++){
+    if(row[x]!=="_"&&!(row[x] in PALETTE))
+      throw new Error("keeper row "+i+" has unnamed colour "+row[x]);
+  }
+});
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!(GRID[y][x] in PALETTE))
+    throw new Error("scene cell "+x+","+y+" has unnamed colour "+GRID[y][x]);
+}
+if(KY<=ceilY(KX+2)+1||KY<=ceilY(KX+6)+1)
+  throw new Error("keeper ears hit the stair slope");
+if(KY+16!==25)throw new Error("keeper feet not on the floor flags");
+// Three states: 0 shut, 1 checking, 2 ready for the night.
+const STATES=[
+ {name:"shut",dim:0.45,lit:false,
+  status:"Shut up shop. Lantern out, shelves just shapes, duck-door latched on the morning.",
+  where:"Stores: shut (1 of 3)."},
+ {name:"checking",dim:0.15,lit:true,
+  status:"Checking. Lantern lit, labels readable, oil can in paw — counting what the night will need.",
+  where:"Stores: being checked (2 of 3)."},
+ {name:"ready",dim:0,lit:true,
+  status:"Ready for the night. Can filled, wick trimmed and ticked off, drum gauge full. Christmas can proceed.",
+  where:"Stores: ready for the night (3 of 3)."}
+];
+let state=1;
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const btn=document.getElementById("toggle");
+const status=document.getElementById("status");
+const where=document.getElementById("where");
+function glow(x,y,r,alpha){
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+  grad.addColorStop(0,"rgba(232,161,58,"+alpha+")");
+  grad.addColorStop(1,"rgba(232,161,58,0)");
+  ctx.fillStyle=grad;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function px(x,y,ch){ctx.fillStyle=PALETTE[ch];ctx.fillRect(x,y,1,1);}
+function draw(el){
+  const st=STATES[state];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)px(x,y,GRID[y][x]);
+  // Duck-door spill, then the lantern glow when lit.
+  glow(5,19,7,0.12);
+  if(st.lit)glow(LX+1,LY+2,8,0.17+Math.sin(el/900)*0.03);
+  // The keeper, in front of the shelves he is counting.
+  for(let y=0;y<16;y++)for(let x=0;x<10;x++){
+    const ch=KEEPER[y][x];
+    if(ch==="_")continue;
+    px(KX+x,KY+y,ch);
+  }
+  // Ready: the can in his paw is filled and capped amber,
+  // the trimmed wick gets its tick, the drum gauge full.
+  if(state===2){
+    px(KX+9,KY+8,"A");px(KX+9,KY+9,"A");
+    px(11,18,"A");px(12,17,"A"); // tick over the wick
+    rectGauge();
+  }
+  function rectGauge(){
+    px(42,21,"A");px(42,23,"A"); // gauge marks, full
+  }
+  // Lantern glass: breathing when lit, grey when shut.
+  if(st.lit){
+    const flick=Math.floor(el/380)%2;
+    px(LX+1,LY+1,flick?"L":"A");
+    px(LX+1,LY+2,flick?"A":"L");
+  }else{
+    px(LX+1,LY+1,"G");px(LX+1,LY+2,"G");
+  }
+  // Dust turning in the light, fixed motes on fixed clocks.
+  if(st.lit){
+    for(let k=0;k<4;k++){
+      const dx=7+((Math.floor(el/1400)+k*2)%8);
+      const dy=12+((k*2+Math.floor(el/2100))%7);
+      px(dx,dy,"C");
+    }
+  }
+  // Garland berries twinkle between lamp and amber.
+  BERRIES.forEach(function(b,i){
+    px(b[0],b[1],(Math.floor(el/900)+i)%2?"A":"L");
+  });
+  // The dimming, last: dusk over the whole room.
+  if(st.dim>0){
+    ctx.fillStyle="rgba(16,24,49,"+st.dim+")";
+    ctx.fillRect(0,0,W,H);
+  }
+}
+// One still frame (el=0) so pause and reduced motion always
+// land on the same composed room: lantern lit, dust held.
+let currentEl=0;
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let userPaused=false,reducedOverride=false;
+let elapsed=0,startedAt=null,raf=null;
+function playing(){return !userPaused&&(!motion.matches||reducedOverride);}
+function frame(now){
+  if(startedAt===null)startedAt=now;
+  currentEl=elapsed+(now-startedAt);
+  draw(currentEl);
+  raf=requestAnimationFrame(frame);
+}
+function sync(message){
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+  if(startedAt!==null){elapsed+=performance.now()-startedAt;startedAt=null;}
+  if(playing()){
+    raf=requestAnimationFrame(frame);
+    btn.textContent="Pause store room";
+    btn.setAttribute("aria-pressed","true");
+  }else{
+    draw(currentEl); // hold the current frame
+    btn.textContent="Play store room";
+    btn.setAttribute("aria-pressed","false");
+  }
+  if(message)status.textContent=message;
+}
+function togglePlay(){
+  if(playing()){
+    userPaused=true;reducedOverride=false;
+    sync("Store room paused. Lantern held, dust held mid-turn; the checking still works if you ask.");
+  }else{
+    userPaused=false;
+    if(motion.matches)reducedOverride=true;
+    sync("Store room breathing again: lantern lit, berries twinkling, dust in the light.");
+  }
+}
+btn.addEventListener("click",togglePlay);
+// Checking: one deliberate state at a time, buttons or
+// keys. Works paused and under reduced motion alike —
+// the movement is the visitor's own. At either end he
+// simply stops: shut is shut, ready is ready.
+function move(dir){
+  const next=Math.min(STATES.length-1,Math.max(0,state+dir));
+  if(next!==state){
+    state=next;
+    status.textContent=STATES[state].status;
+  }else{
+    status.textContent=dir>0?
+      "Already ready for the night. Any readier and he is lighting it, and that is another room.":
+      "Already shut. Any shuttier and he is in the kitchen, pouring — also another room.";
+  }
+  where.textContent=STATES[state].where;
+  if(!playing())draw(currentEl);
+}
+document.getElementById("check").addEventListener("click",function(){move(1);});
+document.getElementById("shut").addEventListener("click",function(){move(-1);});
+document.addEventListener("keydown",function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="+"||ev.key==="="||ev.key==="]"){
+    ev.preventDefault();move(1);
+  }else if(ev.key==="-"||ev.key==="_"||ev.key==="["){
+    ev.preventDefault();move(-1);
+  }else if(ev.key==="p"||ev.key==="P"){
+    ev.preventDefault();togglePlay();
+  }
+});
+// Reduced motion: open on the still frame, and honour the
+// setting changing mid-visit (legacy addListener fallback).
+if(motion.matches){
+  draw(0);
+  btn.textContent="Play store room";
+  btn.setAttribute("aria-pressed","false");
+  status.textContent="Reduced motion: still frame, lantern and dust held. Checking still works; press Play if you want the room to breathe.";
+}else{
+  sync();
+}
+function onMotionChange(){
+  if(motion.matches){
+    reducedOverride=false;currentEl=0;elapsed=0;
+    sync("Reduced motion: store room stopped on a still frame. Checking still works; press Play if you want it back.");
+  }else if(!userPaused){
+    sync("Store room breathing again: lantern lit, berries twinkling, dust in the light.");
+  }
+}
+if(motion.addEventListener)motion.addEventListener("change",onMotionChange);
+else if(motion.addListener)motion.addListener(onMotionChange);
+</script></body></html>

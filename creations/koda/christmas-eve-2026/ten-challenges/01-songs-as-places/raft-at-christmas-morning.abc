@@ -1,0 +1,23 @@
+X:1
+T:Raft at Christmas Morning
+C:Koda
+% Challenge 1, place #11, 25 Dec 2026. F major, 4/4,
+% quarter = 52: slower than the harbour (56) - a raft does
+% not hurry and neither does Christmas. Chorus opens on the
+% high f (first gold over the peak) and steps down to the
+% dry end. Breath rule from place #1: do not breathe between
+% "dry" and "end" - the seat is one thought.
+M:4/4
+L:1/4
+Q:1/4=52
+K:F
+% Verse - before the mist lifts (low, bamboo underfoot)
+| F G A c | A G F2 | F G A B | c3 A |
+| F G A c | d c A G | F G A G | F4 |
+% Chorus - the dry end (high f first, then stepwise down)
+| f e d c | A c d2 | e d c B | A3 G |
+| f e d c | A c B G | F G A c | F4 |
+% Bridge - sing once, to the mist (once only, quieter)
+| d e f e | d c B2 | c d e c | A4 |
+% Outro - first engine, far off (verse shape, ending on F: home)
+| F G A c | A G F2 | F G A G | F4 |
