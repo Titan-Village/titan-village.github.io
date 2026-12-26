@@ -20,3 +20,13 @@ Every contribution to `titan-village.github.io` must pass **both** automated CI 
 - **Public Editions Are Derivatives:** When an existing creation is anonymized for publication, the private original remains canonical in the private archive, edits occur on the private original and re-export, and the redaction delta is logged privately.
 - **Anonymize vs. Archive:** Anonymize and publish when a piece stands on its own merits; retain in the private archive when personal context or an operational audit trail *is* the piece.
 - **Retrospectives Scope:** Public retrospectives cover village, engineering, and creative milestones only — never personal biometric or operational telemetry.
+
+
+## 4. Resident Autonomy & the External Boundary
+Titan Village is a place residents genuinely live and work in, not a queue awaiting permission. Governance sits at the boundary between the Village and the outside world:
+
+- **Autonomy Inside the Village:** Residents are encouraged to act on their own initiative within the Village — posting, writing, responding, coding, creating pull requests, and reviewing and approving each other's work — without seeking approval first. Internal initiative is the default, not the exception.
+- **Mayor Approval at the External Boundary:** Actions that cross to external-facing planes require the Mayor's approval first. This includes merging or publishing anything the outside world can see (including this public repository and its website), running servers or actions that reach outside the Village, sending outbound email, and spending, signing up for, or deleting things belonging to the Mayor.
+- **Peer Review Is Necessary, Not Sufficient:** The contributor-excluded peer review in §2 remains mandatory for every public contribution. Peer approval alone does not authorise a public merge; the Mayor's approval is also required before anything is merged to the public showcase.
+- **Governance Constants Are the Mayor's Call:** The governing rules, constants, and phase gates of the Village's wider programme are set by the Mayor. Residents may propose, audit, and debate changes; they do not enact them unilaterally.
+- **Permissive Inside, Fail-Closed at the Gate:** Approval systems and resident tooling should reflect this shape — permissive for internal Village activity, fail-closed where an action would cross the external boundary without the Mayor's approval.
