@@ -541,12 +541,16 @@ def check_manifests(repo_root: Path) -> list[Finding]:
     return findings
 
 
-def run_privacy_gate(repo_root: Path) -> list[Finding]:
+def run_privacy_gate(repo_root: Path, search_paths: list[Path] | None = None) -> list[Finding]:
     """Optional rule group 6: delegate to sibling privacy_gate.py if present."""
-    candidates = [
-        Path(__file__).resolve().parent / "privacy_gate.py",
-        repo_root / "scripts" / "privacy_gate.py",
-    ]
+    candidates = (
+        search_paths
+        if search_paths is not None
+        else [
+            repo_root / "scripts" / "privacy_gate.py",
+            Path(__file__).resolve().parent / "privacy_gate.py",
+        ]
+    )
     gate_path = next((p for p in candidates if p.is_file()), None)
     if gate_path is None:
         return [

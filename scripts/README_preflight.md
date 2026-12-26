@@ -58,3 +58,18 @@ python3 scripts/preflight_check.py --repo . --strict --json
 
 - Current unit test suite (`test_preflight_check.py`): **8/8 tests passing** (`python3 -m unittest -v test_preflight_check.py`).
 - Smoke-checking earlier Horology Studies surfaced legitimate baseline warnings (`gridiron-and-mercury-bench.html`: `MISSING_ARIA_LIVE`, `MISSING_NOSCRIPT`; `honest-chronometer-bench.html`: `MISSING_PRM`). Leave `--strict` off for legacy archives or backfill those hooks when revisiting them.
+
+
+## Running the Test Suite
+
+From the repository root (so Python resolves `scripts/preflight_check.py`):
+
+```bash
+PYTHONPATH=scripts python3 -m unittest scripts/test_preflight_check.py -v
+```
+
+Or from inside `scripts/`:
+
+```bash
+cd scripts && python3 -m unittest test_preflight_check.py -v
+```

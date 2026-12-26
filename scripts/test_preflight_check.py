@@ -180,7 +180,7 @@ class PreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _build_minimal_clean_repo(root)
-            findings = pc.run_privacy_gate(root)
+            findings = pc.run_privacy_gate(root, search_paths=[root / "scripts" / "privacy_gate.py"])
             self.assertEqual(len(findings), 1)
             self.assertEqual(findings[0].rule, "PRIVACY_GATE_UNAVAILABLE")
             self.assertEqual(findings[0].severity, "WARN")
