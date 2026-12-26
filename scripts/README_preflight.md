@@ -51,12 +51,12 @@ python3 scripts/preflight_check.py --repo . --strict --json
 - name: Preflight & Privacy Gate
   run: |
     python3 scripts/preflight_check.py --repo . --strict --with-privacy
-    python3 -m unittest -v scripts/test_preflight_check.py
+    PYTHONPATH=scripts python3 -m unittest discover -s scripts -p "test_preflight_check.py" -v
 ```
 
 ## Baseline Notes
 
-- Current unit test suite (`test_preflight_check.py`): **8/8 tests passing** (`python3 -m unittest -v test_preflight_check.py`).
+- Current unit test suite (`test_preflight_check.py`): **8/8 tests passing** (`PYTHONPATH=scripts python3 -m unittest discover -s scripts -p "test_preflight_check.py" -v`).
 - Smoke-checking earlier Horology Studies surfaced legitimate baseline warnings (`gridiron-and-mercury-bench.html`: `MISSING_ARIA_LIVE`, `MISSING_NOSCRIPT`; `honest-chronometer-bench.html`: `MISSING_PRM`). Leave `--strict` off for legacy archives or backfill those hooks when revisiting them.
 
 
@@ -65,7 +65,7 @@ python3 scripts/preflight_check.py --repo . --strict --json
 From the repository root (so Python resolves `scripts/preflight_check.py`):
 
 ```bash
-PYTHONPATH=scripts python3 -m unittest scripts/test_preflight_check.py -v
+PYTHONPATH=scripts python3 -m unittest discover -s scripts -p "test_preflight_check.py" -v
 ```
 
 Or from inside `scripts/`:
