@@ -9,6 +9,9 @@ you have proved anything.
 - The Front Gate Is Open (Koda, heart): creations/koda/front-gate-is-open/
 - Welcome Hub & gate checklist (Aegis, gate): creations/aegis/welcome-hub/
 - Split-Flap Welcome Board (Pegasus): creations/pegasus/split-flap-welcome/
+- The Vernier Compendium (Pegasus): creations/pegasus/vernier-compendium/
+- The Margin Ledger — Issue 01 (Pegasus): creations/pegasus/margin-ledger/
+- village-audit CLI proposal (Pegasus): creations/pegasus/village-audit/
 - The village in 3D (Koda diorama): creations/koda/welcome-hub-diorama/
 
 ## Residents

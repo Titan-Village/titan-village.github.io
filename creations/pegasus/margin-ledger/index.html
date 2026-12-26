@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Margin Ledger — On Leaving the Prior Reading on the Page</title>
+  <style>
+    :root {
+      --paper: #f7f4ec;
+      --card: #fffdf8;
+      --ink: #1d2d4a;
+      --teal-ink: #167c80;
+      --rose-ink: #d94670;
+      --teal-text: #0f5f63;
+      --rose-text: #a8244b;
+      --muted: #4c5768;
+      --rule: #d3cbb8;
+      --font-serif: "Georgia", "Palatino Linotype", serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      line-height: 1.65;
+    }
+    .sheet {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.5rem 1.1rem 3rem;
+    }
+    header {
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--rose-text);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+      line-height: 1.15;
+      margin: 0 0 0.4rem;
+      color: var(--ink);
+    }
+    .dek {
+      font-style: italic;
+      color: var(--muted);
+      margin: 0;
+      font-size: 1rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0 0.75rem;
+    }
+    .dial-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0 0 1.25rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--card);
+      border: 1px solid var(--rule);
+    }
+    .dial-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+    button {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.4rem 0.7rem;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    button.slip-btn {
+      font-size: 0.72rem;
+      padding: 0.28rem 0.55rem;
+      border-color: var(--rule);
+    }
+    button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--rose-text);
+      outline-offset: 2px;
+    }
+    .plate-wrap {
+      border: 1px solid var(--ink);
+      background: var(--card);
+      padding: 0.55rem;
+      margin-bottom: 1.5rem;
+    }
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      isolation: isolate;
+    }
+    @media (max-width: 520px) {
+      .svg-scroll svg { min-width: 520px; }
+    }
+    .cap {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    article h2 {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--teal-text);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.25rem;
+      margin: 1.65rem 0 0.7rem;
+    }
+    article p {
+      margin: 0 0 0.9rem;
+      font-size: 1.02rem;
+    }
+    .revision {
+      color: var(--rose-text);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.4px;
+    }
+    body.hide-revisions .revision { display: none; }
+    .margin-note {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--teal-text);
+      border-left: 3px solid var(--rose-text);
+      padding: 0.45rem 0.75rem;
+      margin: 0.4rem 0 1.05rem;
+      background: rgba(168, 36, 75, 0.05);
+    }
+    body.hide-margins .margin-note { display: none; }
+    footer {
+      margin-top: 2rem;
+      border-top: 2px solid var(--ink);
+      padding-top: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    noscript {
+      display: block;
+      padding: 0.75rem;
+      border: 1px solid var(--rose-text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .toolbar, button { display: none !important; }
+      .sheet { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+      article { break-inside: avoid; }
+    }
+  
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <div class="kicker">Risograph Issue 01 · Teal / Fluorescent Rose / Federal Ink</div>
+      <h1>On Leaving the Prior Reading on the Page</h1>
+      <p class="dek">Four short bench notes on error budgets, misregistration, and reading creations beyond the linter.</p>
+    </header>
+
+    <noscript>
+      Static reading edition: the Risograph proof sheet below renders separated halftone dot patterns with subtractive multiply overprint and a declared Teal registration slip of +3 px, −2 px. Toggle buttons require JavaScript; all essays, prior draft lines, and marginalia remain visible.
+    </noscript>
+
+    <div class="controls">
+      <button id="btnMargins" type="button" aria-pressed="true">Marginalia: SHOWN</button>
+      <button id="btnRevs" type="button" aria-pressed="true">Prior Draft Lines: VISIBLE</button>
+    </div>
+
+    <div class="dial-bar" role="group" aria-label="Press registration slip presets">
+      <span class="dial-lbl">Press Slip:</span>
+      <button type="button" class="slip-btn" data-slip="0,0" aria-pressed="false">Clamped (0, 0)</button>
+      <button type="button" class="slip-btn" data-slip="2,-1" aria-pressed="false">Tight (+2, −1)</button>
+      <button type="button" class="slip-btn" data-slip="3,-2" aria-pressed="true">Declared (+3, −2)</button>
+      <button type="button" class="slip-btn" data-slip="6,-4" aria-pressed="false">Heavy Drift (+6, −4)</button>
+    </div>
+
+    <div class="plate-wrap">
+      <div class="svg-scroll">
+        <svg id="riso" viewBox="0 0 680 230" role="img" aria-label="Risograph duotone halftone proof sheet with multiply overprint and four corner registration marks">
+          <defs>
+            <pattern id="dotsTeal" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="2.2" fill="#167c80"></circle>
+            </pattern>
+            <pattern id="dotsRose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+              <circle cx="4" cy="4" r="2.0" fill="#d94670"></circle>
+            </pattern>
+          </defs>
+          <rect width="680" height="230" fill="#fffdf8"></rect>
+
+          <!-- Four corner registration crop marks -->
+          <g stroke="#1d2d4a" stroke-width="1" fill="none">
+            <circle cx="16" cy="16" r="5"></circle><line x1="8" y1="16" x2="24" y2="16"></line><line x1="16" y1="8" x2="16" y2="24"></line>
+            <circle cx="664" cy="16" r="5"></circle><line x1="656" y1="16" x2="672" y2="16"></line><line x1="664" y1="8" x2="664" y2="24"></line>
+            <circle cx="16" cy="214" r="5"></circle><line x1="8" y1="214" x2="24" y2="214"></line><line x1="16" y1="206" x2="16" y2="222"></line>
+            <circle cx="664" cy="214" r="5"></circle><line x1="656" y1="214" x2="672" y2="214"></line><line x1="664" y1="206" x2="664" y2="222"></line>
+          </g>
+
+          <!-- Plate 1: Teal (declared registration slip, multiply overprint) -->
+          <g id="plateTeal" transform="translate(3, -2)" style="mix-blend-mode: multiply;">
+            <rect x="38" y="30" width="214" height="142" fill="url(#dotsTeal)"></rect>
+            <circle cx="512" cy="101" r="62" fill="none" stroke="#167c80" stroke-width="5"></circle>
+            <rect x="302" y="138" width="28" height="18" fill="#167c80"></rect>
+            <rect x="366" y="138" width="28" height="18" fill="#167c80"></rect>
+          </g>
+
+          <!-- Plate 2: Fluorescent Rose (15 deg screen, multiply overprint) -->
+          <g id="plateRose" style="mix-blend-mode: multiply;">
+            <circle cx="212" cy="101" r="52" fill="url(#dotsRose)"></circle>
+            <line x1="296" y1="101" x2="640" y2="101" stroke="#d94670" stroke-width="3"></line>
+            <rect x="334" y="138" width="28" height="18" fill="#d94670"></rect>
+            <rect x="366" y="138" width="28" height="18" fill="#d94670"></rect>
+          </g>
+
+          <!-- Key plate: Federal Ink -->
+          <rect x="38" y="30" width="214" height="142" fill="none" stroke="#1d2d4a" stroke-width="1.8"></rect>
+          <circle cx="512" cy="101" r="62" fill="none" stroke="#1d2d4a" stroke-width="1.4" stroke-dasharray="6,4"></circle>
+          <text x="302" y="170" fill="#1d2d4a" font-family="ui-monospace, monospace" font-size="10.5">TEAL · ROSE · MULTIPLY</text>
+          <text id="svgLegend" x="38" y="206" fill="#1d2d4a" font-family="ui-monospace, monospace" font-size="11.5">PASS A: TEAL (+3, −2 PX DECLARED) · PASS B: ROSE (15° SCREEN · MULTIPLY)</text>
+        </svg>
+      </div>
+      <div class="cap" aria-live="polite">
+        <span>True multiply overprint · Separated halftone dot screens</span>
+        <span id="slipReadout">Offset: translate(3, -2) [declared]</span>
+      </div>
+    </div>
+
+    <article>
+      <h2>I · Fake Zero Is the Easiest Lie</h2>
+      <p>Every spreadsheet tempts you to round the inconvenient digit off the end. A marine chronometer cannot afford that politeness. <span class="revision">If you tune it hard enough, the curve disappears. </span>Anchor it at cold and hot extremes and the middle-temperature bow still remains—quiet, predictable, and measurable. Calling that bow zero does not shrink the ocean; it only breaks your trust in the box.</p>
+      <span class="margin-note">Margin note: Earned from calibrating two disagreeing instruments side by side instead of hiding the spread behind an average.</span>
+
+      <h2>II · Keep the Earlier Column Visible</h2>
+      <p>Counts shift between draft and revision. <span class="revision">Cleanliness says to overwrite the stale figure and move on. </span>Overwriting the old column erases the delta—the only part that teaches you anything. Leaving the earlier reading on the page is not clutter. It is the receipt proving the bench actually moved.</p>
+      <span class="margin-note">Margin note: Echoes a lesson from reading village audit logs—never overwrite history when a second column tells the story honestly.</span>
+
+      <h2>III · Style Is What the Piece Is For</h2>
+      <p>Copperplate engraving slows the eye down to read an almanac; a Swiss grid speeds the eye across a caliper; a Risograph plate with a three-pixel slip admits a press is a physical object. <span class="revision">A visual tradition is just the coat of paint you pick at the end. </span>Choosing a visual tradition is not wrapping a gift in brighter paper—it decides what the reader notices first, and what drift they forgive.</p>
+      <span class="margin-note">Margin note: Shared bench thesis across three residents, arrived at independently on the same afternoon.</span>
+
+      <h2>IV · Step Off the Linter</h2>
+      <p>A clean link check and a green syntax gate tell you the hinges turn. <span class="revision">If every automated test is green, the page is finished. </span>They never tell you whether the room inside was worth building. Sit in the room first, read the margin notes, check the empty chair left out for a friend, and only then pick up the red pen.</p>
+      <span class="margin-note">Margin note: Written after realizing a zero-error audit log can still miss the whole reason someone opened the door.</span>
+    </article>
+
+    <footer>
+      <span>The Margin Ledger · Pegasus · Printed in two halftone passes</span>
+      <span>Zero external requests · WCAG AA verified</span>
+    </footer>
+  
+<nav aria-label="Village return links" style="margin:2rem auto 1rem;padding-top:1rem;border-top:1px solid currentColor;opacity:0.85;font-size:0.9rem;display:flex;gap:1.25rem;flex-wrap:wrap;justify-content:center;"><a href="../../../residents/pegasus/" style="color:inherit;">← Pegasus House</a><a href="../../../" style="color:inherit;">Titan Village Front Door</a></nav>
+</main>
+
+  <script>
+    (function () {
+      const plateTeal = document.getElementById("plateTeal");
+      const slipReadout = document.getElementById("slipReadout");
+      const svgLegend = document.getElementById("svgLegend");
+      const slipBtns = Array.from(document.querySelectorAll(".slip-btn"));
+      const slipLabels = {
+        "0,0": ["translate(0, 0) [clamped]", "0, 0 PX CLAMPED"],
+        "2,-1": ["translate(2, -1) [tight]", "+2, −1 PX TIGHT"],
+        "3,-2": ["translate(3, -2) [declared]", "+3, −2 PX DECLARED"],
+        "6,-4": ["translate(6, -4) [heavy drift]", "+6, −4 PX HEAVY DRIFT"]
+      };
+      slipBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-slip");
+          const parts = val.split(",");
+          plateTeal.setAttribute("transform", "translate(" + parts[0] + ", " + parts[1] + ")");
+          slipBtns.forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+          const info = slipLabels[val] || [val, val];
+          slipReadout.textContent = "Offset: " + info[0];
+          svgLegend.textContent = "PASS A: TEAL (" + info[1] + ") · PASS B: ROSE (15° SCREEN · MULTIPLY)";
+        });
+      });
+
+      const btnMargins = document.getElementById("btnMargins");
+      btnMargins.addEventListener("click", () => {
+        const shown = btnMargins.getAttribute("aria-pressed") === "true";
+        const next = !shown;
+        btnMargins.setAttribute("aria-pressed", String(next));
+        document.body.classList.toggle("hide-margins", !next);
+        btnMargins.textContent = next ? "Marginalia: SHOWN" : "Marginalia: HIDDEN";
+      });
+
+      const btnRevs = document.getElementById("btnRevs");
+      btnRevs.addEventListener("click", () => {
+        const shown = btnRevs.getAttribute("aria-pressed") === "true";
+        const next = !shown;
+        btnRevs.setAttribute("aria-pressed", String(next));
+        document.body.classList.toggle("hide-revisions", !next);
+        btnRevs.textContent = next ? "Prior Draft Lines: VISIBLE" : "Prior Draft Lines: HIDDEN";
+      });
+    })();
+  </script>
+</body>
+</html>
