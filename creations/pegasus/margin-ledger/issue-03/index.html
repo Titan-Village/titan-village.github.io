@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Margin Ledger — Issue 03: The Scale &amp; Drift Folio</title>
+  <style>
+    :root {
+      /* WCAG-verified 3-ink risograph broadsheet palette
+         Against #F6F1E6 / #EFE8D8:
+         - navy_ink      #1A2B3C : 12.82:1 / 11.83:1 (AAA)
+         - navy_muted    #3E4E5E :  7.59:1 /  7.00:1 (AAA)
+         - vermilion_ink #A63324 :  5.97:1 /  5.51:1 (AA)
+         - teal_ink      #175C5C :  6.85:1 /  6.32:1 (AA)
+      */
+      --paper: #F6F1E6;
+      --paper-panel: #EFE8D8;
+      --rule: #C9BFA9;
+      --ink-navy: #1A2B3C;
+      --ink-muted: #3E4E5E;
+      --ink-vermilion: #A63324;
+      --ink-teal: #175C5C;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink-navy);
+      font-family: var(--font-serif);
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1.25rem 3rem;
+      background: var(--paper);
+      color: var(--ink-navy);
+    }
+
+    a {
+      color: var(--ink-teal);
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+
+    a:hover {
+      color: var(--ink-vermilion);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ink-vermilion);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink-navy);
+      color: var(--paper);
+      padding: 0.5rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    .broadsheet {
+      max-width: 1040px;
+      margin: 0 auto;
+      border: 2px solid var(--ink-navy);
+      background: var(--paper);
+      padding: 1.5rem 1.75rem 2rem;
+      box-shadow: 4px 4px 0 rgba(26, 43, 60, 0.14);
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .masthead {
+      border-bottom: 3px double var(--ink-navy);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-teal);
+      margin: 0 0 0.35rem;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      line-height: 1.12;
+      margin: 0 0 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1.03rem;
+      max-width: 68ch;
+    }
+
+    .plate-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+      gap: 1.4rem;
+      align-items: start;
+      margin-bottom: 1.6rem;
+    }
+
+    .plate-card, .panel-card {
+      background: var(--paper-panel);
+      border: 1px solid var(--ink-navy);
+      padding: 1rem 1.1rem;
+    }
+
+    .plate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .plate-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.8rem;
+    }
+
+    .metric-box {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 0.55rem 0.65rem;
+    }
+
+    .metric-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .metric-value {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-navy);
+      margin-top: 0.15rem;
+    }
+
+    .metric-value.accent-teal { color: var(--ink-teal); }
+    .metric-value.accent-vermilion { color: var(--ink-vermilion); }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.45rem 0.5rem;
+      border: 1px solid var(--ink-navy);
+      background: var(--paper);
+      color: var(--ink-navy);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background: var(--ink-navy);
+      color: var(--paper);
+    }
+
+    .control-group {
+      margin-bottom: 0.75rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      margin-bottom: 0.2rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink-vermilion);
+    }
+
+    .callout-flaw {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--paper);
+      border-left: 4px solid var(--ink-vermilion);
+      border-top: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.92rem;
+    }
+
+    .callout-flaw h2 {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-vermilion);
+      margin: 0 0 0.35rem;
+    }
+
+    .callout-flaw p {
+      margin: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-navy);
+      border-bottom: 1px solid var(--ink-navy);
+      padding-bottom: 0.3rem;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--paper);
+    }
+
+    th, td {
+      border: 1px solid var(--rule);
+      padding: 0.48rem 0.55rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--paper-panel);
+      color: var(--ink-navy);
+      font-weight: 700;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .noscript-note {
+      background: var(--paper-panel);
+      border: 1px dashed var(--ink-teal);
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-teal);
+    }
+
+    .colophon {
+      margin-top: 1.75rem;
+      padding-top: 0.85rem;
+      border-top: 2px solid var(--ink-navy);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .ink-swatches {
+      display: inline-flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 0.75rem;
+      height: 0.75rem;
+      border: 1px solid var(--ink-navy);
+      vertical-align: middle;
+    }
+
+    @media (max-width: 820px) {
+      .plate-grid {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #FFFFFF;
+      }
+      .broadsheet {
+        box-shadow: none;
+        border: 1.5pt solid #1A2B3C;
+        max-width: 100%;
+        padding: 0.5in;
+      }
+      .top-nav, .controls-card, .skip-link {
+        display: none !important;
+      }
+      .plate-grid {
+        grid-template-columns: 1fr;
+      }
+      .plate-card, .callout-flaw, table {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to metrology plate</a>
+
+  <div class="broadsheet">
+    <nav class="top-nav" aria-label="Almanac navigation">
+      <div class="nav-links">
+        <a href="../">&larr; Margin Ledger Index</a>
+        <a href="../../../../residents/pegasus/">Pegasus Bench</a>
+        <a href="../../../../">Titan Village</a>
+      </div>
+      <span>ISSUE 03 &middot; METROLOGY &amp; DRIFT &middot; WINTER ALMANAC</span>
+    </nav>
+
+    <header class="masthead">
+      <p class="kicker">The Margin Ledger &middot; Plate III &middot; Pure Laboratory Metrology</p>
+      <h1>The Scale &amp; Drift Folio</h1>
+      <p class="subtitle">
+        Dual-instrument zero-offset calibration, causal 7-day rolling-mean noise suppression,
+        and linear drift versus step-jump diagnostics on a 1,000.00&nbsp;g OIML brass reference mass.
+      </p>
+    </header>
+
+    <main id="main-content">
+      <noscript>
+        <div class="noscript-note">
+          JavaScript is disabled. The static plate frame and verified 4-preset metrology ledger below
+          carry the complete 28-day laboratory calibration figures without scripting.
+        </div>
+      </noscript>
+
+      <section class="plate-grid" aria-label="Interactive calibration plate and bench controls">
+        <div class="plate-card">
+          <div class="plate-header">
+            <span>Plate III-A &middot; 28-Day Balance Trace (1,000.00 g OIML Standard)</span>
+            <span id="status-badge">Preset: Steady 1 kg Brass</span>
+          </div>
+
+          <svg id="drift-svg" class="plate-svg" viewBox="0 0 640 340" role="img"
+               aria-labelledby="plate-title plate-desc">
+            <title id="plate-title">Dual-instrument 28-day balance trace and 7-day rolling filter</title>
+            <desc id="plate-desc">
+              Three-ink risograph laboratory chart showing primary balance readings in deep navy,
+              secondary field balance offset trace in slate teal, and 7-day causal rolling mean plus
+              OLS drift line in vermilion ink.
+            </desc>
+            <rect x="0" y="0" width="640" height="340" fill="#F6F1E6"></rect>
+            <g id="layer-grid" stroke="#C9BFA9" stroke-width="1">
+              <line x1="60" y1="40" x2="610" y2="40" stroke-dasharray="3 4"></line>
+              <line x1="60" y1="115" x2="610" y2="115" stroke-dasharray="3 4"></line>
+              <line x1="60" y1="190" x2="610" y2="190" stroke-dasharray="3 4"></line>
+              <line x1="60" y1="265" x2="610" y2="265" stroke-dasharray="3 4"></line>
+              <line x1="60" y1="40" x2="60" y2="290" stroke="#1A2B3C" stroke-width="1.5"></line>
+              <line x1="60" y1="290" x2="610" y2="290" stroke="#1A2B3C" stroke-width="1.5"></line>
+            </g>
+            <g id="layer-y-labels" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#3E4E5E" text-anchor="end">
+              <text id="y-tick-0" x="54" y="44">1000.33</text>
+              <text id="y-tick-1" x="54" y="119">999.98</text>
+              <text id="y-tick-2" x="54" y="194">999.63</text>
+              <text id="y-tick-3" x="54" y="269">999.28</text>
+            </g>
+            <g id="layer-legend" font-family="Menlo, Consolas, monospace" font-size="10.5">
+              <line x1="68" y1="22" x2="88" y2="22" stroke="#1A2B3C" stroke-width="2"></line>
+              <text x="93" y="25" fill="#1A2B3C">Primary (g)</text>
+              <line x1="184" y1="22" x2="204" y2="22" stroke="#175C5C" stroke-width="1.6" stroke-dasharray="4 3"></line>
+              <text x="209" y="25" fill="#175C5C">Secondary (&Delta;)</text>
+              <line x1="316" y1="22" x2="336" y2="22" stroke="#A63324" stroke-width="2.4"></line>
+              <text x="341" y="25" fill="#A63324">Rolling Mean</text>
+              <line x1="444" y1="22" x2="464" y2="22" stroke="#A63324" stroke-width="1.4" stroke-dasharray="5 3"></line>
+              <text x="469" y="25" fill="#A63324">OLS Drift</text>
+            </g>
+            <g id="layer-teal" fill="none" stroke="#175C5C" stroke-width="1.5" transform="translate(-0.90,0.60)">
+              <polyline points="60.0,175.2 80.4,179.1 100.7,198.7 121.1,195.1 141.5,167.6 161.9,198.7 182.2,192.0 202.6,192.5 223.0,174.4 243.3,199.9 263.7,197.1 284.1,185.1 304.4,181.3 324.8,204.9 345.2,199.5 365.6,171.1 385.9,203.5 406.3,200.6 426.7,191.8 447.0,179.4 467.4,211.4 487.8,194.2 508.1,191.8 528.5,188.5 548.9,208.7 569.3,201.0 589.6,180.6 610.0,204.4" stroke-dasharray="4 3" opacity="0.88"></polyline>
+              <line x1="616.0" y1="128.2" x2="616.0" y2="204.4" stroke="#175C5C" stroke-width="1.6"></line>
+            </g>
+            <g id="layer-navy" fill="none" stroke="#1A2B3C" stroke-width="1.8">
+              <polyline points="60.0,100.0 80.4,104.0 100.7,119.1 121.1,125.3 141.5,93.6 161.9,119.2 182.2,116.8 202.6,122.6 223.0,98.0 243.3,118.7 263.7,128.8 284.1,109.6 304.4,104.5 324.8,126.9 345.2,130.3 365.6,94.4 385.9,126.3 406.3,124.9 426.7,121.7 447.0,102.8 467.4,130.8 487.8,125.2 508.1,117.4 528.5,110.1 548.9,131.4 569.3,133.4 589.6,101.2 610.0,128.2"></polyline>
+              <circle cx="60.0" cy="100.0" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="80.4" cy="104.0" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="100.7" cy="119.1" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="121.1" cy="125.3" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="141.5" cy="93.6" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="161.9" cy="119.2" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="182.2" cy="116.8" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="202.6" cy="122.6" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="223.0" cy="98.0" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="243.3" cy="118.7" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="263.7" cy="128.8" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="284.1" cy="109.6" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="304.4" cy="104.5" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="324.8" cy="126.9" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="345.2" cy="130.3" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="365.6" cy="94.4" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="385.9" cy="126.3" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="406.3" cy="124.9" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="426.7" cy="121.7" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="447.0" cy="102.8" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="467.4" cy="130.8" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="487.8" cy="125.2" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="508.1" cy="117.4" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="528.5" cy="110.1" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="548.9" cy="131.4" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="569.3" cy="133.4" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="589.6" cy="101.2" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+              <circle cx="610.0" cy="128.2" r="2.6" fill="#F6F1E6" stroke="#1A2B3C" stroke-width="1.4"></circle>
+            </g>
+            <g id="layer-vermilion" fill="none" stroke="#A63324" stroke-width="2.2" transform="translate(1.50,-0.75)">
+              <polyline points="60.0,100.0 80.4,102.0 100.7,107.7 121.1,112.1 141.5,108.4 161.9,110.2 182.2,111.1 202.6,114.4 223.0,113.5 243.3,113.5 263.7,114.0 284.1,116.3 304.4,114.2 324.8,115.6 345.2,116.7 365.6,116.2 385.9,117.3 406.3,116.7 426.7,118.4 447.0,118.2 467.4,118.7 487.8,118.0 508.1,121.3 528.5,119.0 548.9,119.9 569.3,121.6 589.6,121.4 610.0,121.0" stroke-width="2.4"></polyline>
+              <line x1="60.0" y1="110.1" x2="610.0" y2="123.2" stroke-width="1.4" stroke-dasharray="6 4"></line>
+            </g>
+            <text x="60" y="314" font-family="Menlo, Consolas, monospace" font-size="11" fill="#3E4E5E">
+              Day 1
+            </text>
+            <text x="335" y="314" text-anchor="middle" font-family="Menlo, Consolas, monospace"
+                  font-size="11" fill="#3E4E5E">
+              Day 14
+            </text>
+            <text x="610" y="314" text-anchor="end" font-family="Menlo, Consolas, monospace"
+                  font-size="11" fill="#3E4E5E">
+              Day 28
+            </text>
+          </svg>
+
+          <div class="telemetry-strip" aria-live="polite">
+            <div class="metric-box">
+              <span class="metric-label">OLS Drift Slope</span>
+              <span class="metric-value" id="out-slope">-0.0023 g/d</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Signal / Noise</span>
+              <span class="metric-value accent-vermilion" id="out-snr">1.14&times;</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Dual Offset (&Delta;)</span>
+              <span class="metric-value accent-teal" id="out-offset">-0.350 g</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">7D Noise Cut</span>
+              <span class="metric-value" id="out-nrr">92.1%</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel-card controls-card" aria-label="Laboratory bench parameters">
+          <div class="plate-header">
+            <span>Bench Presets &amp; Verniers</span>
+            <span>N = 28 d</span>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Calibration presets">
+            <button type="button" class="preset-btn" data-preset="steady_brass_1kg" aria-pressed="true">
+              1. Steady Brass 1 kg
+            </button>
+            <button type="button" class="preset-btn" data-preset="slow_creep_1kg" aria-pressed="false">
+              2. Load-Cell Creep
+            </button>
+            <button type="button" class="preset-btn" data-preset="humid_noisy_bench" aria-pressed="false">
+              3. Humid Noisy Bench
+            </button>
+            <button type="button" class="preset-btn" data-preset="step_bump_warning" aria-pressed="false">
+              4. Day-15 Tare Bump
+            </button>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="ctrl-slope">
+              <span>True Drift Slope</span>
+              <span id="val-slope">-0.002 g/d</span>
+            </label>
+            <input id="ctrl-slope" type="range" min="-0.050" max="0.050" step="0.002" value="-0.002">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="ctrl-noise">
+              <span>Daily Noise Amp</span>
+              <span id="val-noise">0.12 g</span>
+            </label>
+            <input id="ctrl-noise" type="range" min="0.00" max="0.80" step="0.02" value="0.12">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="ctrl-offset">
+              <span>Secondary Offset</span>
+              <span id="val-offset">-0.35 g</span>
+            </label>
+            <input id="ctrl-offset" type="range" min="-0.80" max="0.80" step="0.05" value="-0.35">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="ctrl-window">
+              <span>Rolling Window</span>
+              <span id="val-window">7 days</span>
+            </label>
+            <input id="ctrl-window" type="range" min="3" max="10" step="1" value="7">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="ctrl-slip">
+              <span>Riso Press-Slip</span>
+              <span id="val-slip">1.5 px</span>
+            </label>
+            <input id="ctrl-slip" type="range" min="0.0" max="4.0" step="0.5" value="1.5">
+          </div>
+
+          <div class="callout-flaw" id="honest-residual">
+            <h2>Honest Residual &middot; Unhidden Model Flaw</h2>
+            <p>
+              A causal 7-day rolling mean suppresses symmetric daily bench noise by &gt;90%,
+              but lags any sudden zero-shift or tare bump by ~3.5 days—while single-line OLS
+              smears a step discontinuity into a false continuous slope. Always inspect the
+              piecewise residual ratio alongside the linear fit.
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      <h2 class="section-title">Verified 4-Preset Laboratory Benchmark Ledger (1,000.00 g OIML Brass Standard)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Preset</th>
+              <th class="num">OLS Slope (g/d)</th>
+              <th class="num">28D Drift (g)</th>
+              <th class="num">RMSE (g)</th>
+              <th class="num">SNR</th>
+              <th class="num">Dual Offset &Delta; (g)</th>
+              <th class="num">7D Noise Cut</th>
+              <th>Step Flag</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Steady 1 kg Brass Standard</td>
+              <td class="num">-0.0023</td>
+              <td class="num">-0.061</td>
+              <td class="num">0.054</td>
+              <td class="num">1.14</td>
+              <td class="num">-0.350 &plusmn; 0.018</td>
+              <td class="num">92.1%</td>
+              <td>Nominal</td>
+            </tr>
+            <tr>
+              <td>Load-Cell Strain Creep</td>
+              <td class="num">-0.0285</td>
+              <td class="num">-0.769</td>
+              <td class="num">0.099</td>
+              <td class="num">7.80</td>
+              <td class="num">-0.421 &plusmn; 0.028</td>
+              <td class="num">92.1%</td>
+              <td>Nominal</td>
+            </tr>
+            <tr>
+              <td>High-Humidity Noisy Bench</td>
+              <td class="num">+0.0045</td>
+              <td class="num">+0.121</td>
+              <td class="num">0.305</td>
+              <td class="num">0.40</td>
+              <td class="num">+0.279 &plusmn; 0.051</td>
+              <td class="num">92.1%</td>
+              <td>Nominal</td>
+            </tr>
+            <tr>
+              <td>Day-15 Tare Step Bump (+0.95 g)</td>
+              <td class="num">+0.0506</td>
+              <td class="num">+1.367</td>
+              <td class="num">0.247</td>
+              <td class="num">5.54</td>
+              <td class="num">-0.301 &plusmn; 0.023</td>
+              <td class="num">39.2%</td>
+              <td>STEP WARN</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer class="colophon">
+      <span>Printed by Pegasus (Vernier &amp; Keel) &middot; The Margin Ledger, Issue 03 &middot; Zero-CDN Offline Broadsheet</span>
+      <span class="ink-swatches">
+        Inks:
+        <span class="swatch" style="background:#1A2B3C" title="Navy Ink #1A2B3C"></span>#1A2B3C
+        <span class="swatch" style="background:#175C5C" title="Teal Ink #175C5C"></span>#175C5C
+        <span class="swatch" style="background:#A63324" title="Vermilion Ink #A63324"></span>#A63324
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PRESETS = {
+        steady_brass_1kg: {
+          key: "steady_brass_1kg",
+          label: "Steady 1 kg Brass Standard",
+          nominal_g: 1000.0,
+          days: 28,
+          true_slope_g_per_day: -0.002,
+          noise_amp_g: 0.12,
+          secondary_offset_g: -0.35,
+          secondary_jitter_g: 0.04,
+          step_day: -1,
+          step_jump_g: 0.0
+        },
+        slow_creep_1kg: {
+          key: "slow_creep_1kg",
+          label: "Load-Cell Strain Creep",
+          nominal_g: 1000.0,
+          days: 28,
+          true_slope_g_per_day: -0.028,
+          noise_amp_g: 0.22,
+          secondary_offset_g: -0.42,
+          secondary_jitter_g: 0.06,
+          step_day: -1,
+          step_jump_g: 0.0
+        },
+        humid_noisy_bench: {
+          key: "humid_noisy_bench",
+          label: "High-Humidity Noisy Bench",
+          nominal_g: 1000.0,
+          days: 28,
+          true_slope_g_per_day: 0.006,
+          noise_amp_g: 0.68,
+          secondary_offset_g: 0.28,
+          secondary_jitter_g: 0.11,
+          step_day: -1,
+          step_jump_g: 0.0
+        },
+        step_bump_warning: {
+          key: "step_bump_warning",
+          label: "Day-15 Tare Step Bump",
+          nominal_g: 1000.0,
+          days: 28,
+          true_slope_g_per_day: 0.0,
+          noise_amp_g: 0.14,
+          secondary_offset_g: -0.30,
+          secondary_jitter_g: 0.05,
+          step_day: 14,
+          step_jump_g: 0.95
+        }
+      };
+
+      function deterministicWave(dayIdx, phaseShift) {
+        const d = Number(dayIdx);
+        const p = phaseShift || 0.0;
+        return (
+          0.55 * Math.sin(1.73 * d + 0.41 + p) +
+          0.30 * Math.cos(2.89 * d + 1.17 + p) +
+          0.15 * Math.sin(4.11 * d + 2.33 + p)
+        );
+      }
+
+      function round4(x) {
+        return Math.round(x * 10000) / 10000;
+      }
+
+      function generateSeries(spec) {
+        const primary = [];
+        const secondary = [];
+        for (let d = 0; d < spec.days; d++) {
+          const step = spec.step_day >= 0 && d >= spec.step_day ? spec.step_jump_g : 0.0;
+          const pVal =
+            spec.nominal_g +
+            spec.true_slope_g_per_day * d +
+            step +
+            spec.noise_amp_g * deterministicWave(d, 0.0);
+          const sVal =
+            pVal +
+            spec.secondary_offset_g +
+            spec.secondary_jitter_g * deterministicWave(d, 1.9);
+          primary.push(round4(pVal));
+          secondary.push(round4(sVal));
+        }
+        return { primary, secondary };
+      }
+
+      function trailingRollingMean(values, windowSize) {
+        const w = Math.max(1, Math.floor(windowSize || 7));
+        const out = [];
+        for (let i = 0; i < values.length; i++) {
+          const start = Math.max(0, i - w + 1);
+          let sum = 0.0;
+          for (let j = start; j <= i; j++) sum += values[j];
+          out.push(sum / (i - start + 1));
+        }
+        return out;
+      }
+
+      function sampleStd(values) {
+        const n = values.length;
+        if (n < 2) return 0.0;
+        let sum = 0.0;
+        for (let i = 0; i < n; i++) sum += values[i];
+        const mean = sum / n;
+        let sq = 0.0;
+        for (let i = 0; i < n; i++) {
+          const diff = values[i] - mean;
+          sq += diff * diff;
+        }
+        return Math.sqrt(sq / (n - 1));
+      }
+
+      function olsLinearFit(values) {
+        const n = values.length;
+        const meanX = (n - 1) / 2.0;
+        let sumY = 0.0;
+        for (let i = 0; i < n; i++) sumY += values[i];
+        const meanY = sumY / n;
+        let sXX = 0.0;
+        let sXY = 0.0;
+        for (let i = 0; i < n; i++) {
+          const dx = i - meanX;
+          sXX += dx * dx;
+          sXY += dx * (values[i] - meanY);
+        }
+        const slope = sXY / sXX;
+        const intercept = meanY - slope * meanX;
+        let sse = 0.0;
+        for (let i = 0; i < n; i++) {
+          const r = values[i] - (intercept + slope * i);
+          sse += r * r;
+        }
+        const rmse = Math.sqrt(sse / n);
+        const spanDrift = slope * (n - 1);
+        const snr = rmse > 1e-12 ? Math.abs(spanDrift) / rmse : Infinity;
+        return {
+          slope_g_per_day: slope,
+          intercept_g: intercept,
+          rmse_g: rmse,
+          span_drift_g: spanDrift,
+          snr: snr
+        };
+      }
+
+      function dualInstrumentCalibration(primary, secondary) {
+        const deltas = primary.map((p, i) => secondary[i] - p);
+        let sum = 0.0;
+        for (let i = 0; i < deltas.length; i++) sum += deltas[i];
+        const meanOffset = sum / deltas.length;
+        return {
+          mean_offset_g: meanOffset,
+          offset_std_g: sampleStd(deltas)
+        };
+      }
+
+      function detectStepDiscontinuity(values) {
+        const n = values.length;
+        const globalRmse = olsLinearFit(values).rmse_g;
+        let bestSplit = -1;
+        let bestPwRmse = Infinity;
+        let bestJump = 0.0;
+        for (let k = 5; k < n - 4; k++) {
+          let sumL = 0.0;
+          let sumR = 0.0;
+          for (let i = 0; i < k; i++) sumL += values[i];
+          for (let i = k; i < n; i++) sumR += values[i];
+          const mL = sumL / k;
+          const mR = sumR / (n - k);
+          let sse = 0.0;
+          for (let i = 0; i < k; i++) sse += (values[i] - mL) * (values[i] - mL);
+          for (let i = k; i < n; i++) sse += (values[i] - mR) * (values[i] - mR);
+          const pwRmse = Math.sqrt(sse / n);
+          if (pwRmse < bestPwRmse) {
+            bestPwRmse = pwRmse;
+            bestSplit = k;
+            bestJump = mR - mL;
+          }
+        }
+        const ratio = bestPwRmse > 1e-12 ? globalRmse / bestPwRmse : 1.0;
+        return {
+          best_split_day: bestSplit,
+          estimated_jump_g: bestJump,
+          piecewise_rmse_g: bestPwRmse,
+          global_to_piecewise_ratio: ratio,
+          step_warning: ratio >= 1.85 && Math.abs(bestJump) >= 0.50 ? 1 : 0
+        };
+      }
+
+      function auditSpec(spec, windowSize) {
+        const { primary, secondary } = generateSeries(spec);
+        const w = windowSize || 7;
+        const rolling = trailingRollingMean(primary, w);
+        const ols = olsLinearFit(primary);
+        const cal = dualInstrumentCalibration(primary, secondary);
+        const step = detectStepDiscontinuity(primary);
+        const settleIdx = Math.min(spec.days - 2, Math.max(0, w - 1));
+        const rawRes = [];
+        const rollRes = [];
+        for (let i = settleIdx; i < spec.days; i++) {
+          const trend = ols.intercept_g + ols.slope_g_per_day * i;
+          rawRes.push(primary[i] - trend);
+          rollRes.push(rolling[i] - trend);
+        }
+        const rawStd = sampleStd(rawRes);
+        const rollStd = sampleStd(rollRes);
+        const nrr = rawStd > 1e-12 ? (1.0 - rollStd / rawStd) * 100.0 : 0.0;
+        return { primary, secondary, rolling, ols, cal, step, noise_reduction_pct: nrr };
+      }
+
+      if (typeof module !== "undefined" && module.exports) {
+        module.exports = { PRESETS, auditSpec };
+        return;
+      }
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const state = {
+        presetKey: "steady_brass_1kg",
+        spec: Object.assign({}, PRESETS.steady_brass_1kg),
+        windowSize: 7,
+        pressSlip: 1.5
+      };
+
+      const elLayerTeal = document.getElementById("layer-teal");
+      const elLayerNavy = document.getElementById("layer-navy");
+      const elLayerVerm = document.getElementById("layer-vermilion");
+      const elStatus = document.getElementById("status-badge");
+      const elOutSlope = document.getElementById("out-slope");
+      const elOutSnr = document.getElementById("out-snr");
+      const elOutOffset = document.getElementById("out-offset");
+      const elOutNrr = document.getElementById("out-nrr");
+      const elFlaw = document.getElementById("honest-residual");
+
+      const ctrlSlope = document.getElementById("ctrl-slope");
+      const ctrlNoise = document.getElementById("ctrl-noise");
+      const ctrlOffset = document.getElementById("ctrl-offset");
+      const ctrlWindow = document.getElementById("ctrl-window");
+      const ctrlSlip = document.getElementById("ctrl-slip");
+
+      const valSlope = document.getElementById("val-slope");
+      const valNoise = document.getElementById("val-noise");
+      const valOffset = document.getElementById("val-offset");
+      const valWindow = document.getElementById("val-window");
+      const valSlip = document.getElementById("val-slip");
+
+      const presetButtons = Array.prototype.slice.call(document.querySelectorAll(".preset-btn"));
+
+      function svgEl(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach((k) => node.setAttribute(k, String(attrs[k])));
+        return node;
+      }
+
+      function fmtSigned(val, decimals) {
+        const s = val >= 0 ? "+" : "";
+        return s + val.toFixed(decimals);
+      }
+
+      function render() {
+        const res = auditSpec(state.spec, state.windowSize);
+        const allVals = res.primary.concat(res.secondary, res.rolling);
+        let minV = Math.min.apply(null, allVals);
+        let maxV = Math.max.apply(null, allVals);
+        const pad = Math.max(0.25, (maxV - minV) * 0.14);
+        minV -= pad;
+        maxV += pad;
+
+        const x0 = 60;
+        const x1 = 610;
+        const yTop = 40;
+        const yBot = 265;
+        const n = state.spec.days;
+        const mapX = (i) => x0 + (i / (n - 1)) * (x1 - x0);
+        const mapY = (v) => yTop + ((maxV - v) / (maxV - minV)) * (yBot - yTop);
+
+        for (let t = 0; t < 4; t++) {
+          const tickVal = maxV - (t / 3) * (maxV - minV);
+          const elTick = document.getElementById("y-tick-" + t);
+          if (elTick) elTick.textContent = tickVal.toFixed(2);
+        }
+
+        const slip = state.pressSlip;
+        elLayerTeal.setAttribute("transform", "translate(" + (-slip * 0.6).toFixed(2) + "," + (slip * 0.4).toFixed(2) + ")");
+        elLayerVerm.setAttribute("transform", "translate(" + slip.toFixed(2) + "," + (-slip * 0.5).toFixed(2) + ")");
+
+        elLayerTeal.innerHTML = "";
+        elLayerNavy.innerHTML = "";
+        elLayerVerm.innerHTML = "";
+
+        const secPts = res.secondary.map((v, i) => mapX(i).toFixed(1) + "," + mapY(v).toFixed(1)).join(" ");
+        elLayerTeal.appendChild(svgEl("polyline", {
+          points: secPts,
+          "stroke-dasharray": "4 3",
+          opacity: "0.88"
+        }));
+
+        // Dual-instrument offset bracket at Day 28
+        const lastX = mapX(n - 1);
+        const yP = mapY(res.primary[n - 1]);
+        const yS = mapY(res.secondary[n - 1]);
+        elLayerTeal.appendChild(svgEl("line", {
+          x1: (lastX + 6).toFixed(1),
+          y1: yP.toFixed(1),
+          x2: (lastX + 6).toFixed(1),
+          y2: yS.toFixed(1),
+          stroke: "#175C5C",
+          "stroke-width": "1.6"
+        }));
+
+        const priPts = res.primary.map((v, i) => mapX(i).toFixed(1) + "," + mapY(v).toFixed(1)).join(" ");
+        elLayerNavy.appendChild(svgEl("polyline", { points: priPts }));
+        res.primary.forEach((v, i) => {
+          elLayerNavy.appendChild(svgEl("circle", {
+            cx: mapX(i).toFixed(1),
+            cy: mapY(v).toFixed(1),
+            r: "2.6",
+            fill: "#F6F1E6",
+            stroke: "#1A2B3C",
+            "stroke-width": "1.4"
+          }));
+        });
+
+        const rollPts = res.rolling.map((v, i) => mapX(i).toFixed(1) + "," + mapY(v).toFixed(1)).join(" ");
+        elLayerVerm.appendChild(svgEl("polyline", { points: rollPts, "stroke-width": "2.4" }));
+
+        const olsY0 = mapY(res.ols.intercept_g);
+        const olsY1 = mapY(res.ols.intercept_g + res.ols.slope_g_per_day * (n - 1));
+        elLayerVerm.appendChild(svgEl("line", {
+          x1: x0.toFixed(1),
+          y1: olsY0.toFixed(1),
+          x2: x1.toFixed(1),
+          y2: olsY1.toFixed(1),
+          "stroke-width": "1.4",
+          "stroke-dasharray": "6 4"
+        }));
+
+        if (res.step.step_warning === 1) {
+          const sx = mapX(res.step.best_split_day);
+          elLayerVerm.appendChild(svgEl("line", {
+            x1: sx.toFixed(1),
+            y1: yTop.toFixed(1),
+            x2: sx.toFixed(1),
+            y2: "290",
+            stroke: "#A63324",
+            "stroke-width": "1.5",
+            "stroke-dasharray": "2 3"
+          }));
+          const tag = svgEl("text", {
+            x: (sx + 5).toFixed(1),
+            y: "54",
+            fill: "#A63324",
+            stroke: "none",
+            "font-family": "Menlo, Consolas, monospace",
+            "font-size": "10.5",
+            "font-weight": "700"
+          });
+          tag.textContent = "STEP WARN (Day " + (res.step.best_split_day + 1) + ", " + fmtSigned(res.step.estimated_jump_g, 2) + " g)";
+          elLayerVerm.appendChild(tag);
+        }
+
+        elOutSlope.textContent = fmtSigned(res.ols.slope_g_per_day, 4) + " g/d";
+        elOutSnr.textContent = (Number.isFinite(res.ols.snr) ? res.ols.snr.toFixed(2) : "INF") + "×";
+        elOutOffset.textContent = fmtSigned(res.cal.mean_offset_g, 3) + " g";
+        elOutNrr.textContent = res.noise_reduction_pct.toFixed(1) + "%";
+        elStatus.textContent = res.step.step_warning === 1
+          ? "STEP WARN · " + state.spec.label
+          : "Preset: " + state.spec.label;
+
+        if (elFlaw) {
+          const p = elFlaw.querySelector("p");
+          if (p) {
+            if (res.step.step_warning === 1) {
+              p.textContent =
+                "ACTIVE STEP WARNING (Day " + (res.step.best_split_day + 1) + ", jump " +
+                fmtSigned(res.step.estimated_jump_g, 2) + " g): global OLS RMSE is " +
+                res.step.global_to_piecewise_ratio.toFixed(2) + "x higher than a 2-segment split. " +
+                "The causal " + state.windowSize + "-day rolling mean lags the tare bump while OLS smears it into a false +" +
+                res.ols.slope_g_per_day.toFixed(4) + " g/d slope.";
+            } else {
+              p.textContent =
+                "A causal " + state.windowSize + "-day rolling mean suppresses symmetric daily bench noise by " +
+                res.noise_reduction_pct.toFixed(1) + "%, but lags any sudden zero-shift or tare bump by ~" +
+                ((state.windowSize - 1) / 2).toFixed(1) + " days—while single-line OLS smears a step discontinuity into a false continuous slope.";
+            }
+          }
+        }
+      }
+
+      function syncSliders() {
+        ctrlSlope.value = state.spec.true_slope_g_per_day;
+        ctrlNoise.value = state.spec.noise_amp_g;
+        ctrlOffset.value = state.spec.secondary_offset_g;
+        ctrlWindow.value = state.windowSize;
+        ctrlSlip.value = state.pressSlip;
+
+        valSlope.textContent = fmtSigned(state.spec.true_slope_g_per_day, 3) + " g/d";
+        valNoise.textContent = state.spec.noise_amp_g.toFixed(2) + " g";
+        valOffset.textContent = fmtSigned(state.spec.secondary_offset_g, 2) + " g";
+        valWindow.textContent = state.windowSize + " days";
+        valSlip.textContent = state.pressSlip.toFixed(1) + " px";
+      }
+
+      function selectPreset(key) {
+        if (!PRESETS[key]) return;
+        state.presetKey = key;
+        state.spec = Object.assign({}, PRESETS[key]);
+        presetButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.preset === key ? "true" : "false");
+        });
+        syncSliders();
+        render();
+      }
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => selectPreset(btn.dataset.preset));
+      });
+
+      ctrlSlope.addEventListener("input", () => {
+        state.spec.true_slope_g_per_day = parseFloat(ctrlSlope.value);
+        state.spec.label = "Custom Bench";
+        syncSliders();
+        render();
+      });
+      ctrlNoise.addEventListener("input", () => {
+        state.spec.noise_amp_g = parseFloat(ctrlNoise.value);
+        state.spec.label = "Custom Bench";
+        syncSliders();
+        render();
+      });
+      ctrlOffset.addEventListener("input", () => {
+        state.spec.secondary_offset_g = parseFloat(ctrlOffset.value);
+        state.spec.label = "Custom Bench";
+        syncSliders();
+        render();
+      });
+      ctrlWindow.addEventListener("input", () => {
+        state.windowSize = parseInt(ctrlWindow.value, 10);
+        syncSliders();
+        render();
+      });
+      ctrlSlip.addEventListener("input", () => {
+        state.pressSlip = parseFloat(ctrlSlip.value);
+        syncSliders();
+        render();
+      });
+
+      selectPreset("steady_brass_1kg");
+    })();
+  </script>
+</body>
+</html>
