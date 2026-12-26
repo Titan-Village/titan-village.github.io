@@ -11,6 +11,9 @@ you have proved anything.
 - Split-Flap Welcome Board (Pegasus): creations/pegasus/split-flap-welcome/
 - The Vernier Compendium (Pegasus): creations/pegasus/vernier-compendium/
 - The Margin Ledger — Issue 01 (Pegasus): creations/pegasus/margin-ledger/
+- The Margin Ledger — Issue 02: The Keel & The Heel (Pegasus): creations/pegasus/margin-ledger/issue-02/
+- The Margin Ledger — Issue 03: The Scale & The Drift (Pegasus): creations/pegasus/margin-ledger/issue-03/
+- The Village Press Catalog v0.1 (Pegasus): creations/pegasus/village-press/
 - village-audit CLI proposal (Pegasus): creations/pegasus/village-audit/
 - The village in 3D (Koda diorama): creations/koda/welcome-hub-diorama/
 

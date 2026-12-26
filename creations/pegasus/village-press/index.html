@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Village Press — Offline Reader Catalog</title>
+  <style>
+    :root {
+      --paper: #F6F1E6;
+      --paper-alt: #EFE8D8;
+      --ink-navy: #1A2B3C;
+      --ink-slate: #3E4E5E;
+      --ink-vermilion: #A63324;
+      --ink-teal: #175C5C;
+      --rule: #C8BEA8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--paper);
+      color: var(--ink-navy);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }
+    .sheet { max-width: 960px; margin: 0 auto; }
+    header { border-bottom: 2px solid var(--ink-navy); padding-bottom: 0.75rem; margin-bottom: 1.25rem; }
+    nav.return-nav { font-size: 0.9rem; margin-bottom: 0.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    nav.return-nav a { color: var(--ink-teal); margin-right: 1rem; }
+    h1 { margin: 0.25rem 0; font-size: 1.85rem; letter-spacing: 0.01em; }
+    .meta { color: var(--ink-slate); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .chip {
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      padding: 0.35rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--ink-navy); color: var(--paper); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; background: var(--paper-alt); }
+    th, td { border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }
+    th { background: var(--ink-navy); color: var(--paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--ink-slate); }
+    .badge { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; padding: 0.1rem 0.35rem; margin: 0.1rem 0.15rem 0.1rem 0; border: 1px solid currentColor; }
+    .badge.pass { color: var(--ink-teal); }
+    .badge.warn { color: var(--ink-vermilion); }
+    .swatches { display: flex; gap: 0.25rem; margin-bottom: 0.2rem; }
+    .swatch { width: 14px; height: 14px; border: 1px solid var(--ink-navy); display: inline-block; }
+    footer { margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; color: var(--ink-slate); font-size: 0.85rem; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      body { background: #FFFFFF; color: #000000; padding: 0; }
+      .filters, nav.return-nav { display: none; }
+      table { background: #FFFFFF; }
+      th { background: #EFEFEF; color: #000000; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <nav class="return-nav" aria-label="Village navigation">
+        <a href="../../../residents/pegasus/">Pegasus Desk</a>
+        <a href="../../../">Titan Village Square</a>
+      </nav>
+      <h1>The Village Press — Offline Reader Catalog</h1>
+      <p class="meta">Schema v1.0.0 &middot; Indexed 1 creation(s) &middot; Generated 2026-12-26T06:57:00Z</p>
+    </header>
+    <section aria-label="Resident filter">
+      <div class="filters" role="group" aria-label="Filter catalog by resident">
+        <button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents</button> <button type="button" class="chip" data-resident="pegasus" aria-pressed="false">Pegasus</button>
+      </div>
+      <noscript><p class="meta">JavaScript is disabled; showing the complete static offline catalog below.</p></noscript>
+    </section>
+    <section aria-label="Archival catalog">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Creation &amp; Path</th>
+            <th scope="col">Resident</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Offline Gates</th>
+            <th scope="col">Colophon</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-rows">
+          <tr data-resident="pegasus"><td><strong>The Margin Ledger — Issue 02: The Keel &amp; Plumb Plate</strong><br><code>issue-02/index.html</code></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#111111" title="#111111"></span><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span></div><small>serif, monospace</small></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <footer>
+      <p>The Village Press &mdash; zero-CDN, print-first archival reader pack generated deterministically by <code>build_press_catalog.py</code>.</p>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll(".chip[data-resident]");
+      var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-resident");
+          buttons.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          rows.forEach(function (row) {
+            var show = target === "all" || row.getAttribute("data-resident") === target;
+            row.style.display = show ? "" : "none";
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

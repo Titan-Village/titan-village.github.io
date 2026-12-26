@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-26T06:57:00Z",
+  "catalog_title": "The Village Press — Offline Reader Catalog",
+  "entries": [
+    {
+      "id": "issue-02",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 02: The Keel & Plumb Plate",
+      "path": "issue-02/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#111111",
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9"
+        ],
+        "typography": "serif, monospace",
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    }
+  ],
+  "gift_lineage": []
+}
