@@ -3848,3 +3848,157 @@ test('price-weighted cycle premium head-to-head: smart villages', () => {
   'delayed behind all-gate once cycles collect price-weighted premium');
   assert.equal(delayedCeil.weekly.filter((w) => !w.fundTargetId).length, 0);
 });
+
+test('replacement-price cycle premium head-to-head: honest villages', () => {
+  // Christmas Day loops iteration 11 (closing iteration 44's last
+  // caveat): each standing cycle collects w * (latest cycle price
+  // paid so far / 2,400) per week, so early ramp cycles appreciate
+  // as the ramp climbs and reach full w once a 2,400 cycle stands.
+  // Seed 7 steady head-to-head (first-ceilinged - delayed-
+  // ceilinged) area deltas built/era3/finite-lm/replacement-cycle
+  // are 602/655/+29/-146.21875 at 312 weeks, so H*dP_u =
+  // 602 + (u-1)*655 - 117.21875w: ahead at (u=0.5, w=1) and
+  // (u=1, w=3), between price-weighted (185.375 / 334.625) and
+  // full premium (56.5 / -52) — replacement drifts toward full
+  // but does not arrive in honest villages. Means agree (steady
+  // replacement w* = 1.91/4.29/9.04 at u = 0.5/1/2, 312 weeks;
+  // effective differential discount 0.65, below iteration 44's
+  // ~0.80 flip threshold). Borderline seed 7 at 416:
+  // 781/943/+21/-153.65625, ahead at both corners. Against
+  // all-gate, delayed seed 7 steady 416 stays behind at
+  // (u=0.5, w=1) (-24.78 replacement vs -61.09 price-weighted,
+  // +76 full) but moves ahead at (u=0.5, w=3) (+201.66): the
+  // (0.5, 3) corner is replacement's one real move, delayed
+  // maximal there on the mean everywhere.
+  const areas = (run, H) => {
+    const log = run.catalogue.log.filter((x) => x.week <= H);
+    const finite = log.filter((x) => x.tier !== 'seasonal'
+      && !x.repeatableLandmark);
+    const finLm = finite.filter((x) => x.tier === 'landmark');
+    const cycles = log.filter((x) => x.repeatableLandmark)
+      .sort((a, b) => a.week - b.week);
+    const era3 = finite.filter((x) => x.era === 3);
+    const area = (xs) => xs.reduce((s, x) => s + (H - x.week + 1), 0);
+    let areaLrp = 0, ci = 0, latest = 0;
+    for (let t = 1; t <= H; t++) {
+      while (ci < cycles.length && cycles[ci].week === t) {
+        latest = cycles[ci].cost; ci++;
+      }
+      if (ci > 0) areaLrp += ci * (latest / 2400);
+    }
+    return { areaB: area(finite), areaE: area(era3),
+      areaLF: area(finLm), areaLrp };
+  };
+  const base = { seed: 7, catalogueDepth: true, landmarkFund: true,
+    landmarkFundReleaseValve: true, era2Catalogue: true,
+    era3Catalogue: true, repeatableLandmark: true, weeks: 416 };
+  const ceilOpts = { repeatableLandmarkCost: 900,
+    repeatableLandmarkEscalation: 0.25,
+    repeatableLandmarkEscalationCeiling: 2400 };
+  const hDPuRp = (a, b, u, w) => (a.areaB - b.areaB)
+    + (u - 1) * (a.areaE - b.areaE) + w * (a.areaLF - b.areaLF)
+    + w * (a.areaLrp - b.areaLrp);
+  const steadyAll = B.runYear({ ...base, mode: 'steady',
+    era3Unlock: 'all-era2-landmarks', ...ceilOpts });
+  const steadyFirst = B.runYear({ ...base, mode: 'steady',
+    era3Unlock: 'first-era2-landmark', ...ceilOpts });
+  const steadyDelayed = B.runYear({ ...base, mode: 'steady',
+    era3Unlock: 'era2-exhausted-delayed-26', ...ceilOpts });
+  assert.deepEqual(areas(steadyFirst, 312),
+    { areaB: 10137, areaE: 1517, areaLF: 1253, areaLrp: 57.78125 });
+  assert.deepEqual(areas(steadyDelayed, 312),
+    { areaB: 9535, areaE: 862, areaLF: 1224, areaLrp: 204 });
+  assert.equal(hDPuRp(areas(steadyFirst, 312),
+    areas(steadyDelayed, 312), 0.5, 1), 157.28125);
+  assert.equal(hDPuRp(areas(steadyFirst, 312),
+    areas(steadyDelayed, 312), 1, 3), 250.34375,
+  'replacement cycles keep (u=1, w=3) with first-gate (full: -52)');
+  assert.equal(hDPuRp(areas(steadyFirst, 416),
+    areas(steadyDelayed, 416), 1, 3), 298.8125);
+  assert.equal(hDPuRp(areas(steadyDelayed, 416),
+    areas(steadyAll, 416), 0.5, 1), -24.78125,
+  'delayed behind all-gate at (u=0.5, w=1) replacement too');
+  assert.equal(hDPuRp(areas(steadyDelayed, 416),
+    areas(steadyAll, 416), 0.5, 3), 201.65625,
+  'but ahead at (u=0.5, w=3): replacement moves that corner');
+  const bordFirst = B.runYear({ ...base, mode: 'steady',
+    civicBoost: -0.10, era3Unlock: 'first-era2-landmark', ...ceilOpts });
+  const bordDelayed = B.runYear({ ...base, mode: 'steady',
+    civicBoost: -0.10, era3Unlock: 'era2-exhausted-delayed-26',
+    ...ceilOpts });
+  assert.deepEqual(areas(bordFirst, 416),
+    { areaB: 14051, areaE: 2569, areaLF: 1890, areaLrp: 301.84375 });
+  assert.deepEqual(areas(bordDelayed, 416),
+    { areaB: 13270, areaE: 1626, areaLF: 1869, areaLrp: 455.5 });
+  assert.equal(hDPuRp(areas(bordFirst, 416),
+    areas(bordDelayed, 416), 0.5, 1), 176.84375);
+  assert.equal(hDPuRp(areas(bordFirst, 416),
+    areas(bordDelayed, 416), 1, 3), 383.03125);
+});
+
+test('replacement-price cycle premium head-to-head: smart villages', () => {
+  // Christmas Day loops iteration 11: smart seed 7 head-to-head
+  // within ceilinged pricing at 416 weeks: area deltas
+  // built/era3/finite-lm/replacement-cycle
+  // 667/707/+53/-214.375, so H*dP_u = 667 + (u-1)*707 - 161.375w.
+  // Smart villages sit on iteration 44's ~0.80 flip threshold
+  // (effective differential discount 0.81; mean replacement
+  // w* = 0.90/2.93/6.99 at u = 0.5/1/2, 312 weeks, 95% CI for
+  // w*(1) straddling 3), so (u=1, w=3) is a coin flip on the mean
+  // (-0.021..-0.030, first ahead in ~48-52% of seeds) even though
+  // this seed stays ahead (+182.875), and (u=0.5, w=3) flips to
+  // delayed on this seed (-170.625, vs +56.25 price-weighted,
+  // -274.5 full). All-gate remains maximal at the named corners
+  // on the mean; delayed seed 7 is behind all-gate at (u=1, w=3),
+  // -149.75.
+  const areas = (run, H) => {
+    const log = run.catalogue.log.filter((x) => x.week <= H);
+    const finite = log.filter((x) => x.tier !== 'seasonal'
+      && !x.repeatableLandmark);
+    const finLm = finite.filter((x) => x.tier === 'landmark');
+    const cycles = log.filter((x) => x.repeatableLandmark)
+      .sort((a, b) => a.week - b.week);
+    const era3 = finite.filter((x) => x.era === 3);
+    const area = (xs) => xs.reduce((s, x) => s + (H - x.week + 1), 0);
+    let areaLrp = 0, ci = 0, latest = 0;
+    for (let t = 1; t <= H; t++) {
+      while (ci < cycles.length && cycles[ci].week === t) {
+        latest = cycles[ci].cost; ci++;
+      }
+      if (ci > 0) areaLrp += ci * (latest / 2400);
+    }
+    return { areaB: area(finite), areaE: area(era3),
+      areaLF: area(finLm), areaLrp };
+  };
+  const base = { seed: 7, mode: 'farming', smartFarming: true,
+    catalogueDepth: true, landmarkFund: true,
+    landmarkFundReleaseValve: true, era2Catalogue: true,
+    era3Catalogue: true, repeatableLandmark: true, weeks: 416 };
+  const ceilOpts = { repeatableLandmarkCost: 900,
+    repeatableLandmarkEscalation: 0.25,
+    repeatableLandmarkEscalationCeiling: 2400 };
+  const hDPuRp = (a, b, u, w) => (a.areaB - b.areaB)
+    + (u - 1) * (a.areaE - b.areaE) + w * (a.areaLF - b.areaLF)
+    + w * (a.areaLrp - b.areaLrp);
+  const allCeil = B.runYear({ ...base,
+    era3Unlock: 'all-era2-landmarks', ...ceilOpts });
+  const firstCeil = B.runYear({ ...base,
+    era3Unlock: 'first-era2-landmark', ...ceilOpts });
+  const delayedCeil = B.runYear({ ...base,
+    era3Unlock: 'era2-exhausted-delayed-26', ...ceilOpts });
+  assert.deepEqual(areas(firstCeil, 416),
+    { areaB: 15622, areaE: 3438, areaLF: 2703, areaLrp: 2644.8125 });
+  assert.deepEqual(areas(delayedCeil, 416),
+    { areaB: 14955, areaE: 2731, areaLF: 2650, areaLrp: 2859.1875 });
+  assert.equal(hDPuRp(areas(firstCeil, 416),
+    areas(delayedCeil, 416), 0.5, 1), 152.125);
+  assert.equal(hDPuRp(areas(firstCeil, 416),
+    areas(delayedCeil, 416), 0.5, 3), -170.625,
+  'replacement cycles flip (u=0.5, w=3) back to delayed here');
+  assert.equal(hDPuRp(areas(firstCeil, 416),
+    areas(delayedCeil, 416), 1, 3), 182.875);
+  assert.equal(hDPuRp(areas(delayedCeil, 416),
+    areas(allCeil, 416), 1, 3), -149.75,
+  'delayed behind all-gate once cycles collect replacement premium');
+  assert.equal(delayedCeil.weekly.filter((w) => !w.fundTargetId).length, 0);
+});

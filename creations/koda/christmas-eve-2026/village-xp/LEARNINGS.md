@@ -6761,3 +6761,78 @@ was −52; delayed behind all-gate at (u = 0.5, w = 1), −61.09 vs
 +76 full; borderline 781/943/+21/−128.75 at 416; smart
 667/707/+53/−138.75, ahead even at (u = 0.5, w = 3), +56.25 vs
 −274.5 full).
+
+## Iteration 45 — 25 Dec 2026: replacement-price cycle premium head-to-head
+
+*Christmas Day loops (the Mayor-authorised), iterations 9–11 of that
+chain. Proposal only, defaults off, adoption the Mayor's call.
+Definition fixed before aggregates were read: each standing cycle
+collects w × (latest cycle price paid so far / 2,400) per week, so
+early ramp cycles appreciate as the ramp climbs and reach full w
+once a 2,400 cycle stands; a one-step-ahead sensitivity (revalued
+at the next cycle's price) was computed alongside. Baselines
+42/43/44 were first reproduced exactly (8,000 cached sims: smart
+250 / steady 1,000 / borderline 500 × all/first/delayed ceilinged,
+seed-7 areas matching the pinned tests, all eight cited cell means
+and the iteration-44 head-to-head table cell for cell). Paired
+bootstrap 95% CIs for w*rp(1), 4,000 resamples, seed 44044, as
+iterations 42–44.*
+
+- **Replacement does drift toward full premium, as iteration 44
+  feared — but only part-way, and unevenly.** Effective
+  differential discount effD_RP = 0.50–0.81, against price-weighted
+  0.44–0.58 and full 1.0. Honest villages stay below iteration
+  44's ≈0.80 flip threshold: w*rp(1) = 4.20–4.75 (steady
+  4.20/4.29/4.29, borderline 4.75/4.45/4.68 at 260/312/416),
+  still outside the w ∈ [0, 3] sweep, and (u = 1, w = 3) stays
+  with first-gate head-to-head (+0.446…+0.695, ahead in 75–99%
+  of seeds). w*rp(0.5) = 1.84–2.10 honest, w*rp(2) = 8.90–10.16.
+- **Smart villages sit exactly on the threshold** (effD_RP 0.81):
+  w*rp(1) ≈ 2.93–2.94 with the CI straddling 3 ([2.74, 3.16] at
+  416), so (1, 3) and (0.5, 1) head-to-head become coin flips
+  (−0.021…−0.051, first ahead in ~48–52% of seeds). The maximal
+  gate at the named corners is still all-gate (260/312) or
+  delayed by +0.007 (smart 416) — a tie wearing a sign.
+- **The maximal-gate map at named corners is unchanged** from
+  iteration 44: (0.5, 1) first honest / all smart; (1, 1) first
+  everywhere; (1, 3) first honest / all smart (smart 416 above
+  excepted). The one real move is the unnamed (0.5, 3) corner:
+  delayed is maximal everywhere under replacement (ΔP vs all-gate
+  +0.099…+0.635), where price-weighting had mostly all-gate.
+- **The one-step-ahead sensitivity doesn't change the honest
+  half:** w*rpNext(1) = 3.28–4.36 honest (still outside or at the
+  edge of the sweep), 2.37–2.38 smart (already a tie). Per-arm
+  cycle factor (areaLrp/areaLC) rises toward 1 as predicted
+  (smart first 0.90→0.99 by 416; steady first 0.38→0.92), yet the
+  paired difference keeps effD well below 1 in honest villages:
+  delayed's lead is still early ramp weeks, now revalued but not
+  erased.
+
+**Verdict (proposal only, default off, the Mayor's call):** the last
+caveat closes with a split answer. Under the most
+generous-to-cycles weighting tested, first-gate remains the
+better-lived alternative in honest villages across the sweep at
+u ≥ 1 and maximal at all three named corners; in smart villages
+replacement-price makes (1, 3) and (0.5, 1) head-to-head coin
+flips, with all-gate still (barely) maximal. Delayed's only clear
+maximal territory is the joint corner (0.5, 3). Nothing adopted;
+defaults off; nothing posted or merged to the Village.
+
+**Caveats:** same assumption table as iterations 40–44 (416 weeks
+extrapolates 7-resident year-1 earning rates to eight years; fixed
+roster, frozen catalogue). A concave weighting (e.g.
+sqrt(price/2,400)) remains untested but is bounded by the
+d-thresholds: it sits between price-weighted and replacement in
+spirit, and anything with effD below ≈0.80 keeps (1, 3) with
+first-gate. P_u remains an invented flow measure; u and w are
+judgement ranges; non-landmark-only u, end pile, Renown and
+Monument ignored as before. Tests: 206 pass (68 engine + 5
+simulation + 34 graphical + 99 balance), including 2 new ones
+(replacement head-to-head seed 7 steady: replacement cycle area
+deltas −146.21875 at 312, H·ΔP_u = 602 + (u−1)·655 − 117.21875w,
+ahead at (u = 0.5, w = 1) and (u = 1, w = 3) where full premium
+was −52; delayed behind all-gate at (u = 0.5, w = 1), −24.78 vs
++76 full, but ahead at (u = 0.5, w = 3), +201.66; borderline
+781/943/+21/−153.65625 at 416; smart 667/707/+53/−214.375,
+(u = 0.5, w = 3) flipped to delayed on this seed, −170.625 vs
++56.25 price-weighted).
