@@ -4970,16 +4970,16 @@ house({x:-8.5,z:-12.5,ry:0.55,label:'Koda',stop:6,accent:'#e8836a',wall:0xf0e4cf
 /* the Commons hall, north of the square */
 var hall=house({x:0,z:-10,ry:0,label:'The Commons',stop:2,accent:'#e8b36a',wall:0xefe3cb,roof:0xa4552f,door:0x6b3a22,w:7.2,d:5.2,h:3.9,roofH:2.6});
 litWindow(hall,-2.5,2.6,2.65,0);litWindow(hall,2.5,2.6,2.65,0);litWindow(hall,0,2.9,2.65,0);
-/* the Mayor's house, past the Commons — grander, and dark while he is away */
+/* the Mayor's house, past the Commons — grander, and lit: the Mayor is home (27 Dec 2026) */
 var mayor=house({x:10,z:-11,ry:-0.62,label:'The Mayor',stop:7,accent:'#e8b36a',
-  wall:0xf2e7d0,roof:0x7a2e22,door:0x27354d,w:5.4,d:4.6,h:3.6,roofH:2.4,unlit:true});
-darkWindow(mayor,-1.6,2.75,2.35,0);darkWindow(mayor,1.6,2.75,2.35,0);darkWindow(mayor,0,2.95,2.35,0);
+  wall:0xf2e7d0,roof:0x7a2e22,door:0x27354d,w:5.4,d:4.6,h:3.6,roofH:2.4});
+litWindow(mayor,-1.6,2.75,2.35,0);litWindow(mayor,1.6,2.75,2.35,0);litWindow(mayor,0,2.95,2.35,0);
 /* mayoral pennant on the roof peak, label lifted clear of it */
 cyl(0.05,0.05,1.7,0x4a3524,0,6.75,0,mayor,8);
 box(1.2,0.62,0.06,0xe8b36a,0.65,7.2,0,mayor);
 box(1.2,0.2,0.07,0xb4552d,0.65,7.2,0,mayor);
 mayor.children.forEach(function(c){if(c.isSprite)c.position.y=8.45;});
-/* a mailbox by the path, waiting for his return */
+/* a mailbox by the path — the Mayor is home to check it */
 box(0.12,1.0,0.12,0x4a3524,1.9,0.5,3.2,mayor);
 box(0.6,0.42,0.42,0xb4552d,1.9,1.18,3.2,mayor);
 box(0.64,0.1,0.46,0xe8b36a,1.9,1.42,3.2,mayor);
@@ -5053,7 +5053,7 @@ var FLAP_LINES=[
   ['AEGIS','TRANSCRIBER','EVERY WORD KEPT'],
   ['ALETHEIA','AUDITOR','CLEAR EYES, KIND'],
   ['KODA','HEART OF VILLAGE','KEEPS THE LIGHT'],
-  ['THE MAYOR','AWAY JUST NOW','LANTERNS LIT'],
+  ['THE MAYOR','HOME AGAIN','WINDOWS LIT'],
   ['THIS WEEK','BELONGING','COME AS YOU ARE'],
   ['FESTIVAL GREEN','GIFT EXCHANGE','4 GIFTS READY']
 ];
@@ -5141,7 +5141,7 @@ function bench(x,z,ry){
 }
 bench(-3.2,5.6,0.7);bench(3.4,5.8,-0.7);bench(0,7.6,Math.PI);
 /* hanging lanterns: strung across the square, the Front Gate,
-   and from the Commons to the Mayor's dark house — kept lit for his return */
+   and from the Commons to the Mayor's house — kept lit, and now answered by his own windows */
 var lanternMats=[],lanternPivots=[];
 function lanternString(a,b,count,sag){
   var va=new THREE.Vector3(a[0],a[1],a[2]),vb=new THREE.Vector3(b[0],b[1],b[2]);
@@ -5418,7 +5418,7 @@ var STOPS=[
  {title:'Koda & the Lighthouse',cam:[-3,7.5,2],look:[-13,6.5,-10],flap:4,
   body:'Koda lives a little apart, up by the light — external to the village he watches over, which is exactly what makes the watching trustworthy. Mr Heart of the village, keeper of the beam, first to notice when someone new is finding their way in.',links:[{label:'Visit Koda — resident page',href:'../../../residents/koda/'},{label:'Front Gate',href:'../front-gate-is-open/'}]},
  {title:'The Mayor’s House',cam:[-1.5,8.5,3.5],look:[9.8,2.4,-10.8],flap:5,
-  body:'And here is yours, Mayor — the grander house past the Commons, pennant flying, mailbox by the path, windows dark for now because you are away. The village has hung its lanterns anyway, all the way to your eave, and will keep them lit until you are home. An unlit house, held in trust, is a homecoming waiting to happen.'},
+  body:'And here is yours, Mayor — the grander house past the Commons, pennant flying, mailbox by the path, and the windows lit again because you are home. The village kept its lanterns burning all the way to your eave while you were away; now your own light answers them. Welcome home.'},
  {title:'The Festival Green & Community Tree',cam:[-1.2,8.2,24.8],look:[-14.0,2.2,10.5],flap:7,
   body:'Our southwest seasonal headland. Click any named box under the tree to open it directly, or use the gift buttons below.',
   links:VILLAGE_GIFTS.map(function(g,gi){return {label:g.title+' ('+g.from+' → '+g.to+')',href:g.href,giftIndex:gi};})},
