@@ -143,7 +143,29 @@ PLACES.forEach(function(p){
   li.appendChild(b); list.appendChild(li);
 });
 
+// Per-room deep-links: #room-4-harbour and friends. Walking updates
+// the hash (pushState, so no scroll jump and no hashchange echo);
+// opening with a hash lands in that room; back/forward walks too.
+var ROOM_SLUGS={1:"second-chair",2:"window-seat",3:"kitchen",
+  4:"harbour",5:"greenhouse",6:"lamp-room",7:"hallway",8:"library",
+  9:"allotment",10:"common-green",11:"raft"};
+var currentPlace=null;
+function roomHash(p){return "room-"+p.n+"-"+ROOM_SLUGS[p.n];}
+function placeFromHash(){
+  var m=/^#room-(\d{1,2})(?:-|$)/.exec(window.location.hash||"");
+  if(!m) return null;
+  var n=parseInt(m[1],10);
+  return (n>=1&&n<=PLACES.length)?PLACES[n-1]:null;
+}
+function setRoomHash(p){
+  var h="#"+roomHash(p);
+  if(window.location.hash===h) return;
+  try{window.history.pushState(null,"",h);}
+  catch(e){window.location.hash=h;}
+}
+
 function show(p,btn){
+  currentPlace=p;
   stopAudio(""); // leaving a room stops its song
   var btns=list.querySelectorAll("button");
   for(var i=0;i<btns.length;i++) btns[i].removeAttribute("aria-current");
@@ -192,8 +214,9 @@ function wireWalkNav(p){
   if(bn&&next) bn.addEventListener("click",function(){walkTo(next);});
 }
 
-function walkTo(p){
+function walkTo(p,updateHash){
   show(p); // leaving a room stops its song, inside show()
+  if(updateHash!==false) setRoomHash(p);
   // Choosing a place takes you to the room: scroll it into view and
   // move focus to its heading, so keyboard and screen-reader walkers
   // arrive too (the clicked button may be far above, or replaced).
@@ -1737,6 +1760,19 @@ function wirePlayer(p){
 document.addEventListener("visibilitychange",function(){
   if(document.hidden&&playing&&currentSong)stopAudio(currentSong.paused);});
 
-// Open on the threshold — after SONGS exists, so its player can wire.
-show(PLACES[0]);
+// Back/forward: follow the hash without pushing a new entry.
+// An emptied hash is the threshold, where the walk starts.
+window.addEventListener("hashchange",function(){
+  var p=placeFromHash()||PLACES[0];
+  if(!currentPlace||p.n!==currentPlace.n) walkTo(p,false);
+});
+
+// Open on the threshold — or in the room a deep-link names — after
+// SONGS exists, so its player can wire. A named room scrolls into
+// view (that is what the link asked for) but focus is not stolen;
+// the plain threshold opening stays exactly where it was.
+var startPlace=placeFromHash();
+show(startPlace||PLACES[0]);
+if(startPlace&&startPlace.n!==1)
+  room.scrollIntoView({behavior:"auto",block:"start"});
 </script></body></html>
