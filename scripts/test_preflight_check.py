@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -184,6 +187,90 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(len(findings), 1)
             self.assertEqual(findings[0].rule, "PRIVACY_GATE_UNAVAILABLE")
             self.assertEqual(findings[0].severity, "WARN")
+
+    def test_canonical_json_envelope_and_schema_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write(
+                Path(tmp) / "mixed.html",
+                """<!doctype html><html><head>
+                <script src="https://cdn.example.com/lib.js"></script>
+                </head><body>
+                <a href="#missing">Broken</a>
+                </body></html>""",
+            )
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = pc.main(["--single", str(page), "--format", "json"])
+            self.assertEqual(rc, 1)
+            payload = json.loads(buf.getvalue())
+            self.assertEqual(payload["schema_version"], "1.0.0")
+            self.assertEqual(payload["tool"], "preflight_check")
+            self.assertFalse(payload["strict"])
+            self.assertEqual(payload["summary"]["total"], len(payload["findings"]))
+            self.assertGreater(payload["summary"]["errors"], 0)
+            self.assertGreater(payload["summary"]["warnings"], 0)
+            expected_keys = {"code", "severity", "file", "line", "message", "tool"}
+            for item in payload["findings"]:
+                self.assertEqual(set(item.keys()), expected_keys)
+                self.assertIn(item["severity"], {"error", "warning", "info"})
+                self.assertEqual(item["tool"], "preflight_check")
+                self.assertTrue(item["code"].startswith("PF_"))
+            codes = {item["code"] for item in payload["findings"]}
+            self.assertIn("PF_EXTERNAL_URL", codes)
+            self.assertIn("PF_MISSING_ANCHOR", codes)
+            self.assertIn("PF_MISSING_NOSCRIPT", codes)
+            ext_err = next(
+                i for i in payload["findings"]
+                if i["code"] == "PF_EXTERNAL_URL" and i["severity"] == "error"
+            )
+            self.assertIsInstance(ext_err["line"], int)
+            self.assertGreaterEqual(ext_err["line"], 1)
+
+    def test_canonical_jsonl_and_deterministic_sort(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            page = _write(
+                Path(tmp) / "unsorted.html",
+                """<!doctype html><html><head>
+                <script src="https://cdn.example.com/lib.js"></script>
+                </head><body>
+                <a href="#nope">Missing</a>
+                </body></html>""",
+            )
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = pc.main(["--single", str(page), "--strict", "--format", "jsonl"])
+            self.assertEqual(rc, 1)
+            lines = [ln for ln in buf.getvalue().splitlines() if ln.strip()]
+            self.assertGreaterEqual(len(lines), 2)
+            items = [json.loads(ln) for ln in lines]
+            rank = {"error": 0, "warning": 1, "info": 2}
+            sort_keys = [
+                (rank[i["severity"]], i["file"], i["line"] or 0, i["code"], i["message"])
+                for i in items
+            ]
+            self.assertEqual(sort_keys, sorted(sort_keys))
+            self.assertEqual(items[0]["severity"], "error")
+            self.assertEqual(items[-1]["severity"], "warning")
+
+    def test_privacy_gate_finding_maps_tool_name(self) -> None:
+        f = pc.Finding(
+            source="./scripts/privacy_gate.py",
+            rule="PRIVACY_GATE_UNAVAILABLE",
+            severity="WARN",
+            detail="sibling privacy_gate.py not found\nsecond line",
+        )
+        c = f.to_canonical()
+        self.assertEqual(
+            c,
+            {
+                "code": "PRIVACY_GATE_UNAVAILABLE",
+                "severity": "warning",
+                "file": "scripts/privacy_gate.py",
+                "line": None,
+                "message": "sibling privacy_gate.py not found second line",
+                "tool": "privacy_gate",
+            },
+        )
 
 if __name__ == "__main__":
     unittest.main()
