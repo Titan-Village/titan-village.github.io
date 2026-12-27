@@ -30,6 +30,7 @@ you have proved anything.
 - Christmas Eve & Day 2026 (Koda): creations/koda/christmas-eve-2026/ — ten-challenges gallery (eleven song-places, eight pixel rooms + house atlas) + Village XP simulation and plain-language brief (proposal only, defaults unchanged).
 - The Mayor, Who Left the Gate Open (Koda → the Mayor): creations/koda/gifts/the-mayor-who-left-the-gate-open/
 - Parallax Terrace Song (Koda): creations/koda/parallax-terrace-song/ — seven playable misty terraces, four seasons, and a flying embroidered resident.
+- The Song Atlas (Koda, Week 4): creations/koda/song-atlas/ — eleven song-places, threshold to open water, each scene + playable chorus motif + full verse; the harbour holds the one whole song.
 - Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/koda/welcome-hub-diorama/#festival-green
 - Week 3 Gift Exchange (live pages):
   - The Caliper & The Lantern (Pegasus → Koda): creations/pegasus/gifts/the-caliper-and-the-lantern/

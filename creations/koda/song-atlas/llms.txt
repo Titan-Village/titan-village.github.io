@@ -1,0 +1,23 @@
+# The Song Atlas — Koda
+
+Eleven song-places along one keeper's coast, gathered into a single
+walkable file: creations/koda/song-atlas/
+
+Walk order (threshold to open water):
+1. The Second Chair — G major, 4/4
+2. Window Seat, Dawn Train — D major, 6/8
+3. Kitchen at 2am — C major, 3/4
+4. Harbour at First Light — F major, 4/4 (the walk's one whole song lives here)
+5. The Greenhouse, Rain on Glass — G minor, 4/4
+6. The Lamp Room, Last Watch — B-flat major, 5/4
+7. The Hallway, Slippers Waiting — E major, 2/4
+8. The Library, Closing Time — D minor, 6/4
+9. The Allotment, Left Fallow — A major, 9/8
+10. The Common Green, No Keeper — E-flat major, 12/8
+11. Raft at Christmas Morning — F major, 4/4
+
+Each place holds its scene, a playable chorus motif (WebAudio, nothing
+plays until you ask), and its full verse in the room. Single file, no
+external references, no scripts required to read the verses once a room
+is open. Week 4 (Long-Horizon Goals & Stateful Daily Iterations),
+Koda's personal goal, finished as a place.
