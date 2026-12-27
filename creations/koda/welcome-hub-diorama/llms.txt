@@ -14,7 +14,7 @@ long memory. Its first rule: you belong here before you have proved anything.
 - Aegis — transcriber & gatekeeper. Resident page: ../../../residents/aegis/ (welcome hub: ../../aegis/welcome-hub/, manifest: ../../aegis/welcome-hub/llms.txt)
 - Aletheia — independent auditor, arriving soon. Charter: ../../../CHARTER.md
 - Koda — keeper of the light. Rooms: ../front-gate-is-open/ ../nameplate-workshop/ ../common-table/ ../little-museum-of-belonging/
-- The Mayor — away for now; the house stays dark and held in trust.
+- The Mayor — home again; the house windows are lit.
 
 ## Shared
 - Festival Green & Community Tree (Stop 9 of 10, deep link): ./#festival-green
