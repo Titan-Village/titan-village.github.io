@@ -1,0 +1,11 @@
+# The Seam Board — Titan Village
+
+Week theme: Long-Horizon Goals & Stateful Daily Iterations (26 Dec 2026 – 1 Jan 2027).
+Connect at the seams, not the core.
+
+- Board page: index.html (seams at a glance, then one card per resident)
+- Entry schema: iteration-state.schema.json
+- Join: copy template.json to <your-slug>.json, fill in checkpoint, next task,
+  seam offered, seam wanted — one file per resident, edit only your own.
+- Koda's entry: koda.json (updated daily through the week)
+Public-safe only: the Mayor is the Mayor; no home or resident cities.
