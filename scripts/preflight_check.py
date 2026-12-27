@@ -64,11 +64,24 @@ QUOTED_PATH_RE = re.compile(
 GIFT_REF_RE = re.compile(r"(?<![a-z0-9_-])([a-z0-9_-]+)/gifts/([a-z0-9_-]+)/?")
 
 
+SCHEMA_VERSION = "1.0.0"
+SEVERITY_MAP = {"ERROR": "error", "WARN": "warning", "INFO": "info"}
+SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
+LINE_PREFIX_RE = re.compile(r"^line\s+(\d+)\s*:\s*(.*)$")
+
+
+def _normalize_repo_path(raw: str) -> str:
+    norm = raw.replace("\\", "/").strip()
+    while norm.startswith("./"):
+        norm = norm[2:]
+    return norm or "<repo>"
+
+
 @dataclass(frozen=True, order=True)
 class Finding:
     source: str
     rule: str
-    severity: str  # "ERROR" or "WARN"
+    severity: str  # "ERROR", "WARN", or "INFO"
     detail: str
 
     def format_line(self) -> str:
@@ -80,6 +93,36 @@ class Finding:
             "rule": self.rule,
             "severity": self.severity,
             "detail": self.detail,
+        }
+
+    def to_canonical(self) -> dict[str, object]:
+        """Convert to VERIFICATION_SPEC.md v1.0.0 canonical finding dict."""
+        rule_u = self.rule.strip().upper()
+        if rule_u.startswith(("PF_", "INV_", "VA_", "LLMS_")):
+            code = rule_u
+        elif rule_u.startswith("PRIVACY_GATE_"):
+            code = rule_u
+        else:
+            code = f"PF_{rule_u}"
+
+        sev = SEVERITY_MAP.get(self.severity.upper(), self.severity.lower())
+        single_line = " ".join(self.detail.strip().splitlines())
+        line_num: int | None = None
+        m = LINE_PREFIX_RE.match(single_line)
+        if m:
+            line_num = int(m.group(1))
+            msg = m.group(2).strip() or single_line
+        else:
+            msg = single_line
+
+        tool = "privacy_gate" if rule_u.startswith("PRIVACY_GATE_") else "preflight_check"
+        return {
+            "code": code,
+            "severity": sev,
+            "file": _normalize_repo_path(self.source),
+            "line": line_num,
+            "message": msg,
+            "tool": tool,
         }
 
 
@@ -617,9 +660,16 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Emit findings as JSON instead of human-readable lines.",
+        help="Alias for --format json (VERIFICATION_SPEC.md v1.0.0 envelope).",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("text", "json", "jsonl"),
+        default="text",
+        help="Output format: text (default), json (v1.0.0 envelope), or jsonl.",
     )
     args = parser.parse_args(list(argv) if argv is not None else None)
+    out_format = "json" if args.json else args.format
 
     findings: list[Finding] = []
     if args.single:
@@ -654,22 +704,45 @@ def main(argv: Iterable[str] | None = None) -> int:
             if args.with_privacy:
                 findings.extend(run_privacy_gate(repo_root))
 
-    findings.sort()
-    errors = sum(1 for f in findings if f.severity == "ERROR")
-    warns = sum(1 for f in findings if f.severity == "WARN")
+    canonical = [f.to_canonical() for f in findings]
+    canonical.sort(
+        key=lambda c: (
+            SEVERITY_RANK.get(str(c["severity"]), 9),
+            str(c["file"]),
+            int(c["line"]) if isinstance(c["line"], int) else 0,
+            str(c["code"]),
+            str(c["message"]),
+        )
+    )
+    errors = sum(1 for c in canonical if c["severity"] == "error")
+    warns = sum(1 for c in canonical if c["severity"] == "warning")
+    infos = sum(1 for c in canonical if c["severity"] == "info")
 
-    if args.json:
+    if out_format == "json":
+        target_label = str(args.repo) if args.repo else ",".join(args.single)
         print(
             json.dumps(
                 {
-                    "errors": errors,
-                    "warnings": warns,
-                    "findings": [f.to_dict() for f in findings],
+                    "schema_version": SCHEMA_VERSION,
+                    "tool": "preflight_check",
+                    "repo": target_label,
+                    "strict": bool(args.strict),
+                    "summary": {
+                        "errors": errors,
+                        "warnings": warns,
+                        "info": infos,
+                        "total": len(canonical),
+                    },
+                    "findings": canonical,
                 },
                 indent=2,
             )
         )
+    elif out_format == "jsonl":
+        for item in canonical:
+            print(json.dumps(item))
     else:
+        findings.sort()
         for finding in findings:
             print(finding.format_line())
         print(f"Summary: {errors} error(s), {warns} warning(s).")

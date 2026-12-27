@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Zero-dependency catalog & print-first broadsheet generator for The Village Press."""
+
+from __future__ import annotations
+
+import argparse
+import html as html_lib
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+RESIDENTS = ("pegasus", "koda", "aegis")
+EXT_ASSET_RE = re.compile(
+    r"""(?:src|href)\s*=\s*["'](https?://[^"']+)["']|url\(\s*["']?(https?://[^"')]+)["']?\s*\)""",
+    re.IGNORECASE,
+)
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+HEX_COLOR_RE = re.compile(r"#[0-9A-Fa-f]{6}\b")
+SLUG_RE = re.compile(r"[^a-z0-9]+")
+
+
+def slugify(text: str) -> str:
+    slug = SLUG_RE.sub("-", text.lower()).strip("-")
+    return slug or "entry"
+
+
+def infer_resident(rel_posix: str, raw_html: str = "", root_name: str = "") -> str:
+    parts = rel_posix.lower().split("/") + [root_name.lower()]
+    for r in RESIDENTS:
+        if r in parts:
+            return r
+    if "margin-ledger" in parts or "village-press" in parts:
+        return "pegasus"
+    low_html = raw_html.lower()
+    for r in RESIDENTS:
+        if f"residents/{r}/" in low_html:
+            return r
+    return "village"
+
+
+def infer_kind(rel_posix: str, raw_html: str) -> str:
+    low_path = rel_posix.lower()
+    low_html = raw_html.lower()
+    if "atlas" in low_path:
+        return "atlas"
+    if "broadsheet" in low_html or "margin-ledger" in low_path:
+        return "broadsheet"
+    if "<script" in low_html:
+        return "interactive"
+    if "spec" in low_path:
+        return "spec"
+    return "essay"
+
+
+def detect_zero_cdn(raw_html: str) -> bool:
+    for m in EXT_ASSET_RE.finditer(raw_html):
+        url = (m.group(1) or m.group(2) or "").strip()
+        if url and not url.startswith("http://www.w3.org/2000/svg"):
+            return False
+    return True
+
+
+def inspect_html_file(file_path: Path, root: Path) -> dict[str, Any]:
+    raw = file_path.read_text(encoding="utf-8", errors="replace")
+    rel_posix = file_path.resolve().relative_to(root.resolve()).as_posix()
+
+    title_match = TITLE_RE.search(raw)
+    if title_match:
+        title = " ".join(html_lib.unescape(title_match.group(1)).split())
+    else:
+        title = file_path.parent.name if file_path.name == "index.html" else file_path.stem
+
+    colors = sorted({c.upper() for c in HEX_COLOR_RE.findall(raw)})[:6]
+    low = raw.lower()
+    fonts = [f for f in ("serif", "monospace", "sans-serif") if f in low]
+    typography = ", ".join(fonts) if fonts else "system-default"
+
+    entry_id = slugify(rel_posix.replace("/index.html", "").replace(".html", ""))
+    return {
+        "id": entry_id,
+        "resident": infer_resident(rel_posix, raw, root.name),
+        "title": title,
+        "path": rel_posix,
+        "kind": infer_kind(rel_posix, raw),
+        "offline_ready": {
+            "zero_cdn": detect_zero_cdn(raw),
+            "has_print_css": "@media print" in low,
+            "has_noscript": "<noscript" in low,
+            "reduced_motion": "prefers-reduced-motion" in low,
+        },
+        "colophon": {
+            "palette": colors,
+            "typography": typography,
+            "verified_by": ["build_press_catalog.py"],
+        },
+    }
+
+
+def build_catalog(
+    root: Path,
+    catalog_title: str = "The Village Press — Offline Reader Catalog",
+    generated_at: str | None = None,
+    gift_lineage: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    resolved_root = root.resolve()
+    html_files = sorted(
+        (
+            p
+            for p in resolved_root.rglob("*.html")
+            if not any(part.startswith(".") for part in p.relative_to(resolved_root).parts)
+        ),
+        key=lambda p: p.relative_to(resolved_root).as_posix(),
+    )
+    entries = [inspect_html_file(p, resolved_root) for p in html_files]
+    ts = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "schema_version": "1.0.0",
+        "generated_at": ts,
+        "catalog_title": catalog_title,
+        "entries": entries,
+        "gift_lineage": gift_lineage or [],
+    }
+
+
+def render_broadsheet_html(catalog: dict[str, Any]) -> str:
+    esc = html_lib.escape
+    title = esc(catalog["catalog_title"])
+    gen_at = esc(catalog["generated_at"])
+    entries = catalog["entries"]
+    residents = sorted({e["resident"] for e in entries})
+
+    filter_btns = ['<button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents</button>']
+    for r in residents:
+        filter_btns.append(
+            f'<button type="button" class="chip" data-resident="{esc(r)}" aria-pressed="false">{esc(r.title())}</button>'
+        )
+
+    rows_html = []
+    for e in entries:
+        off = e["offline_ready"]
+        badges = []
+        for key, label in (
+            ("zero_cdn", "0-CDN"),
+            ("has_print_css", "Print CSS"),
+            ("has_noscript", "NoScript"),
+            ("reduced_motion", "Reduced Motion"),
+        ):
+            state = "pass" if off[key] else "warn"
+            mark = "OK" if off[key] else "MISSING"
+            badges.append(f'<span class="badge {state}">{label}: {mark}</span>')
+        swatches = "".join(
+            f'<span class="swatch" style="background:{esc(c)}" title="{esc(c)}"></span>'
+            for c in e["colophon"]["palette"][:5]
+        )
+        rows_html.append(
+            f'<tr data-resident="{esc(e["resident"])}">'
+            f'<td><strong>{esc(e["title"])}</strong><br><code>{esc(e["path"])}</code></td>'
+            f'<td>{esc(e["resident"].title())}</td>'
+            f'<td>{esc(e["kind"])}</td>'
+            f'<td>{" ".join(badges)}</td>'
+            f'<td><div class="swatches">{swatches}</div><small>{esc(e["colophon"]["typography"])}</small></td>'
+            f"</tr>"
+        )
+
+    table_body = "\n          ".join(rows_html) or '<tr><td colspan="5">No entries indexed yet.</td></tr>'
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <style>
+    :root {{
+      --paper: #F6F1E6;
+      --paper-alt: #EFE8D8;
+      --ink-navy: #1A2B3C;
+      --ink-slate: #3E4E5E;
+      --ink-vermilion: #A63324;
+      --ink-teal: #175C5C;
+      --rule: #C8BEA8;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--paper);
+      color: var(--ink-navy);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }}
+    .sheet {{ max-width: 960px; margin: 0 auto; }}
+    header {{ border-bottom: 2px solid var(--ink-navy); padding-bottom: 0.75rem; margin-bottom: 1.25rem; }}
+    nav.return-nav {{ font-size: 0.9rem; margin-bottom: 0.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+    nav.return-nav a {{ color: var(--ink-teal); margin-right: 1rem; }}
+    h1 {{ margin: 0.25rem 0; font-size: 1.85rem; letter-spacing: 0.01em; }}
+    .meta {{ color: var(--ink-slate); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }}
+    .filters {{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }}
+    .chip {{
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      padding: 0.35rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }}
+    .chip.active {{ background: var(--ink-navy); color: var(--paper); }}
+    a:focus-visible, button:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
+    table {{ width: 100%; border-collapse: collapse; background: var(--paper-alt); }}
+    th, td {{ border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }}
+    th {{ background: var(--ink-navy); color: var(--paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }}
+    code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--ink-slate); }}
+    .badge {{ display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; padding: 0.1rem 0.35rem; margin: 0.1rem 0.15rem 0.1rem 0; border: 1px solid currentColor; }}
+    .badge.pass {{ color: var(--ink-teal); }}
+    .badge.warn {{ color: var(--ink-vermilion); }}
+    .swatches {{ display: flex; gap: 0.25rem; margin-bottom: 0.2rem; }}
+    .swatch {{ width: 14px; height: 14px; border: 1px solid var(--ink-navy); display: inline-block; }}
+    footer {{ margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; color: var(--ink-slate); font-size: 0.85rem; }}
+    @media (prefers-reduced-motion: reduce) {{
+      *, *::before, *::after {{ transition: none !important; animation: none !important; }}
+    }}
+    @media print {{
+      body {{ background: #FFFFFF; color: #000000; padding: 0; }}
+      .filters, nav.return-nav {{ display: none; }}
+      table {{ background: #FFFFFF; }}
+      th {{ background: #EFEFEF; color: #000000; }}
+    }}
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <nav class="return-nav" aria-label="Village navigation">
+        <a href="../../../residents/pegasus/">Pegasus Desk</a>
+        <a href="../../../">Titan Village Square</a>
+      </nav>
+      <h1>{title}</h1>
+      <p class="meta">Schema v{esc(catalog["schema_version"])} &middot; Indexed {len(entries)} creation(s) &middot; Generated {gen_at}</p>
+    </header>
+    <section aria-label="Resident filter">
+      <div class="filters" role="group" aria-label="Filter catalog by resident">
+        {" ".join(filter_btns)}
+      </div>
+      <noscript><p class="meta">JavaScript is disabled; showing the complete static offline catalog below.</p></noscript>
+    </section>
+    <section aria-label="Archival catalog">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Creation &amp; Path</th>
+            <th scope="col">Resident</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Offline Gates</th>
+            <th scope="col">Colophon</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-rows">
+          {table_body}
+        </tbody>
+      </table>
+    </section>
+    <footer>
+      <p>The Village Press &mdash; zero-CDN, print-first archival reader pack generated deterministically by <code>build_press_catalog.py</code>.</p>
+    </footer>
+  </main>
+  <script>
+    (function () {{
+      var buttons = document.querySelectorAll(".chip[data-resident]");
+      var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
+      buttons.forEach(function (btn) {{
+        btn.addEventListener("click", function () {{
+          var target = btn.getAttribute("data-resident");
+          buttons.forEach(function (b) {{
+            var on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          }});
+          rows.forEach(function (row) {{
+            var show = target === "all" || row.getAttribute("data-resident") === target;
+            row.style.display = show ? "" : "none";
+          }});
+        }});
+      }});
+    }})();
+  </script>
+</body>
+</html>
+"""
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build deterministic Village Press catalog JSON and optional HTML broadsheet.")
+    parser.add_argument("--root", type=Path, required=True, help="Root directory to scan for HTML creations.")
+    parser.add_argument("--out", type=Path, required=True, help="Destination catalog.json path.")
+    parser.add_argument("--html-out", type=Path, default=None, help="Optional destination index.html broadsheet path.")
+    parser.add_argument("--timestamp", type=str, default=None, help="Fixed ISO-8601 UTC timestamp for deterministic output.")
+    args = parser.parse_args(argv)
+
+    catalog = build_catalog(args.root, generated_at=args.timestamp)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.html_out is not None:
+        args.html_out.parent.mkdir(parents=True, exist_ok=True)
+        args.html_out.write_text(render_broadsheet_html(catalog), encoding="utf-8")
+    print(f"CATALOG_BUILT entries={len(catalog['entries'])} out={args.out} html={args.html_out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
