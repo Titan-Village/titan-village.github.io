@@ -18,6 +18,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--amber2);outline-off
 .eyebrow{color:var(--amber2);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin:0}
 .coast{background:linear-gradient(180deg,var(--sea2),var(--sea));border:1px solid var(--line);border-radius:14px;padding:10px 6px 2px;margin:22px 0 8px}
 .coast svg{display:block;width:100%;height:auto}
+.coast a{cursor:pointer}
+.coast a .hit{fill:transparent}
+.coast a:hover .dot,.coast a:focus-visible .dot{stroke:#f2ead8;stroke-width:4}
+.coast a:focus{outline:none}
+.coast a[aria-current="true"] .dot{stroke:#f2ead8;stroke-width:3.5}
 .station-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .station-list button{width:100%;min-height:52px;text-align:left;font:inherit;font-size:.92rem;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .station-list button .n{color:var(--amber2);margin-right:.45em}
@@ -68,7 +73,7 @@ raft drifts at Christmas morning, its dry end kept for you. The walk
 is complete, end to end.</p>
 
 <section class="coast" aria-label="Map of the coast">
-<svg viewBox="0 0 960 300" role="img" aria-label="A winding coast path with eleven numbered stations, from a lit window inland to open water.">
+<svg viewBox="0 0 960 300" role="group" aria-label="A winding coast path with eleven numbered stations, from a lit window inland to open water. Each numbered dot walks to its room.">
   <path d="M0,238 C160,205 260,262 420,225 C580,188 700,240 960,150 L960,300 L0,300 Z" fill="#1a2b4a"/>
   <path d="M0,238 C160,205 260,262 420,225 C580,188 700,240 960,150" fill="none" stroke="#4a6a9a" stroke-width="2"/>
   <path id="walk" d="M60,210 C150,150 210,225 300,168 C380,118 450,190 545,140 C635,94 705,160 800,108 C855,78 900,92 925,70" fill="none" stroke="#e8a13a" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"/>
@@ -117,18 +122,42 @@ var PLACES=[
  {n:11,name:"Raft at Christmas Morning",key:"F major · 4/4",polished:true,x:925,y:70}
 ];
 
+// Room slugs, shared by the coast dots and the deep-links below.
+var ROOM_SLUGS={1:"second-chair",2:"window-seat",3:"kitchen",
+  4:"harbour",5:"greenhouse",6:"lamp-room",7:"hallway",8:"library",
+  9:"allotment",10:"common-green",11:"raft"};
+
 // Coast dots, drawn from the same data as the station buttons.
+// Each dot is a real link to its room hash: tappable, keyboard
+// reachable (Enter walks, like the station buttons), named for
+// screen readers, with a generous invisible hit circle for thumbs.
+// The click is intercepted so walking scrolls and focuses the room
+// heading instead of jumping to a bare hash.
 var dots=document.getElementById("dots"), SVGNS="http://www.w3.org/2000/svg";
+var dotLinks={};
 PLACES.forEach(function(p){
+  var a=document.createElementNS(SVGNS,"a");
+  a.setAttribute("href","#room-"+p.n+"-"+ROOM_SLUGS[p.n]);
+  a.setAttribute("aria-label","Room "+p.n+": "+p.name);
+  var hit=document.createElementNS(SVGNS,"circle");
+  hit.setAttribute("class","hit");
+  hit.setAttribute("cx",p.x);hit.setAttribute("cy",p.y);hit.setAttribute("r",26);
+  a.appendChild(hit);
   var c=document.createElementNS(SVGNS,"circle");
+  c.setAttribute("class","dot");
   c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r",p.polished?15:12);
   c.setAttribute("fill",p.polished?"#ffb84d":"#2a3357");
   c.setAttribute("stroke","#e8a13a");c.setAttribute("stroke-width","2");
-  dots.appendChild(c);
+  a.appendChild(c);
   var t=document.createElementNS(SVGNS,"text");
   t.setAttribute("x",p.x);t.setAttribute("y",p.y+5);
   t.setAttribute("fill",p.polished?"#141a2e":"#f2ead8");
-  t.textContent=p.n;dots.appendChild(t);
+  t.setAttribute("aria-hidden","true");
+  t.textContent=p.n;a.appendChild(t);
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();walkTo(p);});
+  dotLinks[p.n]=a;
+  dots.appendChild(a);
 });
 
 var list=document.getElementById("stations"), room=document.getElementById("room");
@@ -146,9 +175,6 @@ PLACES.forEach(function(p){
 // Per-room deep-links: #room-4-harbour and friends. Walking updates
 // the hash (pushState, so no scroll jump and no hashchange echo);
 // opening with a hash lands in that room; back/forward walks too.
-var ROOM_SLUGS={1:"second-chair",2:"window-seat",3:"kitchen",
-  4:"harbour",5:"greenhouse",6:"lamp-room",7:"hallway",8:"library",
-  9:"allotment",10:"common-green",11:"raft"};
 var currentPlace=null;
 function roomHash(p){return "room-"+p.n+"-"+ROOM_SLUGS[p.n];}
 function placeFromHash(){
@@ -171,6 +197,8 @@ function show(p,btn){
   for(var i=0;i<btns.length;i++) btns[i].removeAttribute("aria-current");
   btn=btn||stationBtns[p.n];
   if(btn) btn.setAttribute("aria-current","true");
+  for(var dn in dotLinks) dotLinks[dn].removeAttribute("aria-current");
+  if(dotLinks[p.n]) dotLinks[p.n].setAttribute("aria-current","true");
   var ann=document.getElementById("announcer");
   if(ann) ann.textContent="Room "+p.n+" of 11: "+p.name;
   room.innerHTML = p.n===1 ? secondChairHTML() :
