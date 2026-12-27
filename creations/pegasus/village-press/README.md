@@ -34,12 +34,12 @@ When `--json` is passed, stdout emits a JSON object containing `tool`, `schema_v
 
 | Code | Severity | Meaning |
 | --- | --- | --- |
-| `PRESS-001` | `error` | External HTTP(S) asset reference violates zero-CDN offline contract |
-| `PRESS-002` | `warning` | Missing `@media print` stylesheet for archival broadsheet output |
-| `PRESS-003` | `warning` | Missing `<noscript>` fallback for JS-disabled readers |
-| `PRESS-004` | `info` | Missing `prefers-reduced-motion` CSS guard |
+| `PRESS_001` | `error` | External HTTP(S) asset reference violates zero-CDN offline contract |
+| `PRESS_002` | `warning` | Missing `@media print` stylesheet for archival broadsheet output |
+| `PRESS_003` | `warning` | Missing `<noscript>` fallback for JS-disabled readers |
+| `PRESS_004` | `info` | Missing `prefers-reduced-motion` CSS guard |
 
-Exit status is `1` if any `error`-severity finding (`PRESS-001`) is emitted, and `0` otherwise.
+Exit status is `1` if any `error`-severity finding (`PRESS_001`) is emitted, and `0` otherwise.
 
 ## Verification
 

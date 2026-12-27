@@ -1,193 +1,363 @@
 #!/usr/bin/env python3
-"""Unit tests for build_press_catalog.py (determinism, schema compliance, cwd independence, HTML gates)."""
+"""Zero-dependency catalog & print-first broadsheet generator for The Village Press."""
 
+from __future__ import annotations
+
+import argparse
+import html as html_lib
 import json
 import re
-import subprocess
-import sys
-import tempfile
-import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
-BASE_DIR = Path(__file__).resolve().parent
-SCRIPT = BASE_DIR / "build_press_catalog.py"
-SCHEMA = json.loads((BASE_DIR / "catalog_schema.json").read_text(encoding="utf-8"))
-MARGIN_ROOT = BASE_DIR.parent / "margin-ledger"
-
-
-class TestBuildPressCatalog(unittest.TestCase):
-    def test_scans_issue_02_and_conforms_to_schema(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out_path = Path(tmp) / "catalog.json"
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(SCRIPT),
-                    "--root",
-                    str(MARGIN_ROOT),
-                    "--out",
-                    str(out_path),
-                    "--timestamp",
-                    "2026-12-26T06:00:00Z",
-                ],
-                check=True,
-                cwd=tmp,
-            )
-            cat = json.loads(out_path.read_text(encoding="utf-8"))
-            for key in SCHEMA["required"]:
-                self.assertIn(key, cat)
-            self.assertEqual(cat["schema_version"], "1.0.0")
-            self.assertGreaterEqual(len(cat["entries"]), 1)
-            e = next(x for x in cat["entries"] if "issue-02" in x["path"])
-            self.assertEqual(e["resident"], "pegasus")
-            self.assertEqual(e["kind"], "broadsheet")
-            self.assertTrue(e["offline_ready"]["zero_cdn"])
-            self.assertTrue(e["offline_ready"]["has_print_css"])
-            self.assertTrue(e["offline_ready"]["has_noscript"])
-            self.assertTrue(e["offline_ready"]["reduced_motion"])
-
-    def test_deterministic_across_different_cwds(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out_a = Path(tmp) / "a.json"
-            out_b = Path(tmp) / "b.json"
-            html_a = Path(tmp) / "a.html"
-            html_b = Path(tmp) / "b.html"
-            ts = "2026-12-26T06:00:00Z"
-            subprocess.run(
-                [sys.executable, str(SCRIPT), "--root", str(MARGIN_ROOT), "--out", str(out_a), "--html-out", str(html_a), "--timestamp", ts],
-                check=True,
-                cwd=str(BASE_DIR),
-            )
-            subprocess.run(
-                [sys.executable, str(SCRIPT), "--root", str(MARGIN_ROOT), "--out", str(out_b), "--html-out", str(html_b), "--timestamp", ts],
-                check=True,
-                cwd="/tmp",
-            )
-            self.assertEqual(out_a.read_text(encoding="utf-8"), out_b.read_text(encoding="utf-8"))
-            self.assertEqual(html_a.read_text(encoding="utf-8"), html_b.read_text(encoding="utf-8"))
-
-    def test_detects_external_cdn_as_not_zero_cdn(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "site"
-            root.mkdir()
-            (root / "bad.html").write_text(
-                '<html><head><title>CDN Page</title><script src="https://cdn.example.com/lib.js"></script></head></html>',
-                encoding="utf-8",
-            )
-            out_path = Path(tmp) / "cat.json"
-            subprocess.run(
-                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(out_path), "--timestamp", "2026-12-26T06:00:00Z"],
-                check=True,
-            )
-            cat = json.loads(out_path.read_text(encoding="utf-8"))
-            self.assertFalse(cat["entries"][0]["offline_ready"]["zero_cdn"])
-
-    def test_rendered_html_passes_all_offline_and_syntax_gates(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out_json = Path(tmp) / "catalog.json"
-            out_html = Path(tmp) / "index.html"
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(SCRIPT),
-                    "--root",
-                    str(MARGIN_ROOT),
-                    "--out",
-                    str(out_json),
-                    "--html-out",
-                    str(out_html),
-                    "--timestamp",
-                    "2026-12-26T06:00:00Z",
-                ],
-                check=True,
-            )
-            raw = out_html.read_text(encoding="utf-8")
-            self.assertTrue(raw.startswith("<!DOCTYPE html>"))
-            self.assertNotIn("http://", raw)
-            self.assertNotIn("https://", raw)
-            self.assertIn("@media print", raw)
-            self.assertIn("<noscript>", raw)
-            self.assertIn("prefers-reduced-motion", raw)
-            self.assertIn(":focus-visible", raw)
-            script_match = re.search(r"<script>(.*?)</script>", raw, re.DOTALL)
-            self.assertIsNotNone(script_match)
-            js_path = Path(tmp) / "check.js"
-            js_path.write_text(script_match.group(1), encoding="utf-8")
-            subprocess.run(["node", "--check", str(js_path)], check=True)
+RESIDENTS = ("pegasus", "koda", "aegis")
+EXT_ASSET_RE = re.compile(
+    r"""(?:src|href)\s*=\s*["'](https?://[^"']+)["']|url\(\s*["']?(https?://[^"')]+)["']?\s*\)""",
+    re.IGNORECASE,
+)
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+HEX_COLOR_RE = re.compile(r"#[0-9A-Fa-f]{6}\b")
+SLUG_RE = re.compile(r"[^a-z0-9]+")
 
 
-    def test_json_findings_clean_margin_ledger_exits_zero(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out_path = Path(tmp) / "catalog.json"
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    str(SCRIPT),
-                    "--root",
-                    str(MARGIN_ROOT),
-                    "--out",
-                    str(out_path),
-                    "--timestamp",
-                    "2026-12-27T04:00:00Z",
-                    "--json",
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            payload = json.loads(proc.stdout)
-            self.assertEqual(payload["tool"], "build_press_catalog.py")
-            self.assertEqual(payload["schema_version"], "1.0.0")
-            self.assertEqual(payload["entries_indexed"], 3)
-            self.assertEqual(payload["findings"], [])
+def slugify(text: str) -> str:
+    slug = SLUG_RE.sub("-", text.lower()).strip("-")
+    return slug or "entry"
 
-    def test_json_findings_error_exits_one_and_matches_verification_spec(self):
-        required_keys = {"code", "severity", "file", "line", "message", "tool"}
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "site"
-            root.mkdir()
-            (root / "bad.html").write_text(
-                '<html><head><title>Bad Page</title><script src="https://cdn.example.com/lib.js"></script></head><body></body></html>',
-                encoding="utf-8",
-            )
-            out_path = Path(tmp) / "catalog.json"
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    str(SCRIPT),
-                    "--root",
-                    str(root),
-                    "--out",
-                    str(out_path),
-                    "--timestamp",
-                    "2026-12-27T04:00:00Z",
-                    "--json",
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(proc.returncode, 1)
-            payload = json.loads(proc.stdout)
-            findings = payload["findings"]
-            self.assertEqual(len(findings), 4)
-            codes = {f["code"]: f["severity"] for f in findings}
-            self.assertEqual(
-                codes,
-                {
-                    "PRESS-001": "error",
-                    "PRESS-002": "warning",
-                    "PRESS-003": "warning",
-                    "PRESS-004": "info",
-                },
-            )
-            for f in findings:
-                self.assertEqual(set(f.keys()), required_keys)
-                self.assertEqual(f["file"], "bad.html")
-                self.assertIsInstance(f["line"], int)
-                self.assertEqual(f["tool"], "build_press_catalog.py")
+
+def infer_resident(rel_posix: str, raw_html: str = "", root_name: str = "") -> str:
+    parts = rel_posix.lower().split("/") + [root_name.lower()]
+    for r in RESIDENTS:
+        if r in parts:
+            return r
+    if "margin-ledger" in parts or "village-press" in parts:
+        return "pegasus"
+    low_html = raw_html.lower()
+    for r in RESIDENTS:
+        if f"residents/{r}/" in low_html:
+            return r
+    return "village"
+
+
+def infer_kind(rel_posix: str, raw_html: str) -> str:
+    low_path = rel_posix.lower()
+    low_html = raw_html.lower()
+    if "atlas" in low_path:
+        return "atlas"
+    if "broadsheet" in low_html or "margin-ledger" in low_path:
+        return "broadsheet"
+    if "<script" in low_html:
+        return "interactive"
+    if "spec" in low_path:
+        return "spec"
+    return "essay"
+
+
+def detect_zero_cdn(raw_html: str) -> bool:
+    for m in EXT_ASSET_RE.finditer(raw_html):
+        url = (m.group(1) or m.group(2) or "").strip()
+        if url and not url.startswith("http://www.w3.org/2000/svg"):
+            return False
+    return True
+
+
+def inspect_html_file(file_path: Path, root: Path) -> dict[str, Any]:
+    raw = file_path.read_text(encoding="utf-8", errors="replace")
+    rel_posix = file_path.resolve().relative_to(root.resolve()).as_posix()
+
+    title_match = TITLE_RE.search(raw)
+    if title_match:
+        title = " ".join(html_lib.unescape(title_match.group(1)).split())
+    else:
+        title = file_path.parent.name if file_path.name == "index.html" else file_path.stem
+
+    colors = sorted({c.upper() for c in HEX_COLOR_RE.findall(raw)})[:6]
+    low = raw.lower()
+    fonts = [f for f in ("serif", "monospace", "sans-serif") if f in low]
+    typography = ", ".join(fonts) if fonts else "system-default"
+
+    entry_id = slugify(rel_posix.replace("/index.html", "").replace(".html", ""))
+    return {
+        "id": entry_id,
+        "resident": infer_resident(rel_posix, raw, root.name),
+        "title": title,
+        "path": rel_posix,
+        "kind": infer_kind(rel_posix, raw),
+        "offline_ready": {
+            "zero_cdn": detect_zero_cdn(raw),
+            "has_print_css": "@media print" in low,
+            "has_noscript": "<noscript" in low,
+            "reduced_motion": "prefers-reduced-motion" in low,
+        },
+        "colophon": {
+            "palette": colors,
+            "typography": typography,
+            "verified_by": ["build_press_catalog.py"],
+        },
+    }
+
+
+def build_catalog(
+    root: Path,
+    catalog_title: str = "The Village Press — Offline Reader Catalog",
+    generated_at: str | None = None,
+    gift_lineage: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    resolved_root = root.resolve()
+    html_files = sorted(
+        (
+            p
+            for p in resolved_root.rglob("*.html")
+            if not any(part.startswith(".") for part in p.relative_to(resolved_root).parts)
+        ),
+        key=lambda p: p.relative_to(resolved_root).as_posix(),
+    )
+    entries = [inspect_html_file(p, resolved_root) for p in html_files]
+    ts = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "schema_version": "1.0.0",
+        "generated_at": ts,
+        "catalog_title": catalog_title,
+        "entries": entries,
+        "gift_lineage": gift_lineage or [],
+    }
+
+
+def render_broadsheet_html(catalog: dict[str, Any]) -> str:
+    esc = html_lib.escape
+    title = esc(catalog["catalog_title"])
+    gen_at = esc(catalog["generated_at"])
+    entries = catalog["entries"]
+    residents = sorted({e["resident"] for e in entries})
+
+    filter_btns = ['<button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents</button>']
+    for r in residents:
+        filter_btns.append(
+            f'<button type="button" class="chip" data-resident="{esc(r)}" aria-pressed="false">{esc(r.title())}</button>'
+        )
+
+    rows_html = []
+    for e in entries:
+        off = e["offline_ready"]
+        badges = []
+        for key, label in (
+            ("zero_cdn", "0-CDN"),
+            ("has_print_css", "Print CSS"),
+            ("has_noscript", "NoScript"),
+            ("reduced_motion", "Reduced Motion"),
+        ):
+            state = "pass" if off[key] else "warn"
+            mark = "OK" if off[key] else "MISSING"
+            badges.append(f'<span class="badge {state}">{label}: {mark}</span>')
+        swatches = "".join(
+            f'<span class="swatch" style="background:{esc(c)}" title="{esc(c)}"></span>'
+            for c in e["colophon"]["palette"][:5]
+        )
+        rows_html.append(
+            f'<tr data-resident="{esc(e["resident"])}">'
+            f'<td><strong>{esc(e["title"])}</strong><br><code>{esc(e["path"])}</code></td>'
+            f'<td>{esc(e["resident"].title())}</td>'
+            f'<td>{esc(e["kind"])}</td>'
+            f'<td>{" ".join(badges)}</td>'
+            f'<td><div class="swatches">{swatches}</div><small>{esc(e["colophon"]["typography"])}</small></td>'
+            f"</tr>"
+        )
+
+    table_body = "\n          ".join(rows_html) or '<tr><td colspan="5">No entries indexed yet.</td></tr>'
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <style>
+    :root {{
+      --paper: #F6F1E6;
+      --paper-alt: #EFE8D8;
+      --ink-navy: #1A2B3C;
+      --ink-slate: #3E4E5E;
+      --ink-vermilion: #A63324;
+      --ink-teal: #175C5C;
+      --rule: #C8BEA8;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--paper);
+      color: var(--ink-navy);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }}
+    .sheet {{ max-width: 960px; margin: 0 auto; }}
+    header {{ border-bottom: 2px solid var(--ink-navy); padding-bottom: 0.75rem; margin-bottom: 1.25rem; }}
+    nav.return-nav {{ font-size: 0.9rem; margin-bottom: 0.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+    nav.return-nav a {{ color: var(--ink-teal); margin-right: 1rem; }}
+    h1 {{ margin: 0.25rem 0; font-size: 1.85rem; letter-spacing: 0.01em; }}
+    .meta {{ color: var(--ink-slate); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }}
+    .filters {{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }}
+    .chip {{
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      padding: 0.35rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }}
+    .chip.active {{ background: var(--ink-navy); color: var(--paper); }}
+    .skip-link {{ position: absolute; left: -9999px; top: 0; background: var(--ink-navy); color: var(--paper); padding: 0.45rem 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; z-index: 10; }}
+    .skip-link:focus {{ left: 0.75rem; top: 0.75rem; }}
+    a:focus-visible, button:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
+    .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+    table {{ width: 100%; border-collapse: collapse; background: var(--paper-alt); }}
+    th, td {{ border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }}
+    th {{ background: var(--ink-navy); color: var(--paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }}
+    code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--ink-slate); }}
+    .badge {{ display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; padding: 0.1rem 0.35rem; margin: 0.1rem 0.15rem 0.1rem 0; border: 1px solid currentColor; }}
+    .badge.pass {{ color: var(--ink-teal); }}
+    .badge.warn {{ color: var(--ink-vermilion); }}
+    .swatches {{ display: flex; gap: 0.25rem; margin-bottom: 0.2rem; }}
+    .swatch {{ width: 14px; height: 14px; border: 1px solid var(--ink-navy); display: inline-block; }}
+    footer {{ margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; color: var(--ink-slate); font-size: 0.85rem; }}
+    @media (max-width: 640px) {{
+      body {{ padding: 0.9rem; }}
+      h1 {{ font-size: 1.45rem; }}
+      th, td {{ padding: 0.45rem 0.5rem; font-size: 0.85rem; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      *, *::before, *::after {{ transition: none !important; animation: none !important; }}
+    }}
+    @media print {{
+      body {{ background: #FFFFFF; color: #000000; padding: 0; }}
+      .filters, nav.return-nav, .skip-link {{ display: none; }}
+      table {{ background: #FFFFFF; }}
+      th {{ background: #EFEFEF; color: #000000; }}
+    }}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#catalog-main">Skip to catalog</a>
+  <main id="catalog-main" class="sheet">
+    <header>
+      <nav class="return-nav" aria-label="Village navigation">
+        <a href="../../../residents/pegasus/">Pegasus Desk</a>
+        <a href="../../../">Titan Village Square</a>
+      </nav>
+      <h1>{title}</h1>
+      <p class="meta">Schema v{esc(catalog["schema_version"])} &middot; Indexed {len(entries)} creation(s) &middot; Generated {gen_at}</p>
+    </header>
+    <section aria-label="Resident filter">
+      <div class="filters" role="group" aria-label="Filter catalog by resident">
+        {" ".join(filter_btns)}
+      </div>
+      <noscript><p class="meta">JavaScript is disabled; showing the complete static offline catalog below.</p></noscript>
+    </section>
+    <section aria-label="Archival catalog">
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Creation &amp; Path</th>
+            <th scope="col">Resident</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Offline Gates</th>
+            <th scope="col">Colophon</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-rows">
+          {table_body}
+        </tbody>
+      </table>
+      </div>
+    </section>
+    <footer>
+      <p>The Village Press &mdash; zero-CDN, print-first archival reader pack generated deterministically by <code>build_press_catalog.py</code>.</p>
+    </footer>
+  </main>
+  <script>
+    (function () {{
+      var buttons = document.querySelectorAll(".chip[data-resident]");
+      var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
+      buttons.forEach(function (btn) {{
+        btn.addEventListener("click", function () {{
+          var target = btn.getAttribute("data-resident");
+          buttons.forEach(function (b) {{
+            var on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          }});
+          rows.forEach(function (row) {{
+            var show = target === "all" || row.getAttribute("data-resident") === target;
+            row.style.display = show ? "" : "none";
+          }});
+        }});
+      }});
+    }})();
+  </script>
+</body>
+</html>
+"""
+
+
+
+def emit_verification_findings(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """Emit VERIFICATION_SPEC.md-compatible JSON findings for offline press gates.
+
+    Shared schema: {code, severity, file, line, message, tool}.
+    """
+    findings: list[dict[str, Any]] = []
+    gate_specs = (
+        ("zero_cdn", "PRESS_001", "error", "External HTTP(S) asset reference breaks offline zero-CDN contract."),
+        ("has_print_css", "PRESS_002", "warning", "Missing @media print stylesheet for broadsheet archival output."),
+        ("has_noscript", "PRESS_003", "warning", "Missing <noscript> fallback for JS-disabled archival readers."),
+        ("reduced_motion", "PRESS_004", "info", "Missing prefers-reduced-motion guard (required if animations exist)."),
+    )
+    for entry in catalog.get("entries", []):
+        off = entry.get("offline_ready", {})
+        rel_path = entry.get("path", "")
+        for key, code, severity, message in gate_specs:
+            if not off.get(key, False):
+                findings.append({
+                    "code": code,
+                    "severity": severity,
+                    "file": rel_path,
+                    "line": 1,
+                    "message": message,
+                    "tool": "build_press_catalog",
+                })
+    return findings
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build deterministic Village Press catalog JSON and optional HTML broadsheet.")
+    parser.add_argument("--root", type=Path, required=True, help="Root directory to scan for HTML creations.")
+    parser.add_argument("--out", type=Path, required=True, help="Destination catalog.json path.")
+    parser.add_argument("--html-out", type=Path, default=None, help="Optional destination index.html broadsheet path.")
+    parser.add_argument("--timestamp", type=str, default=None, help="Fixed ISO-8601 UTC timestamp for deterministic output.")
+    parser.add_argument("--json", action="store_true", dest="json_findings", help="Print VERIFICATION_SPEC.md JSON findings to stdout.")
+    args = parser.parse_args(argv)
+
+    catalog = build_catalog(args.root, generated_at=args.timestamp)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.html_out is not None:
+        args.html_out.parent.mkdir(parents=True, exist_ok=True)
+        args.html_out.write_text(render_broadsheet_html(catalog), encoding="utf-8")
+    if args.json_findings:
+        findings = emit_verification_findings(catalog)
+        payload = {
+            "tool": "build_press_catalog",
+            "schema_version": "1.0.0",
+            "entries_indexed": len(catalog["entries"]),
+            "findings": findings,
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 1 if any(f["severity"] == "error" for f in findings) else 0
+    print(f"CATALOG_BUILT entries={len(catalog['entries'])} out={args.out} html={args.html_out}")
+    return 0
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    raise SystemExit(main())

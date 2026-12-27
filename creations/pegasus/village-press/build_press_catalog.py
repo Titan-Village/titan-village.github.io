@@ -309,10 +309,10 @@ def emit_verification_findings(catalog: dict[str, Any]) -> list[dict[str, Any]]:
     """
     findings: list[dict[str, Any]] = []
     gate_specs = (
-        ("zero_cdn", "PRESS-001", "error", "External HTTP(S) asset reference breaks offline zero-CDN contract."),
-        ("has_print_css", "PRESS-002", "warning", "Missing @media print stylesheet for broadsheet archival output."),
-        ("has_noscript", "PRESS-003", "warning", "Missing <noscript> fallback for JS-disabled archival readers."),
-        ("reduced_motion", "PRESS-004", "info", "Missing prefers-reduced-motion guard (required if animations exist)."),
+        ("zero_cdn", "PRESS_001", "error", "External HTTP(S) asset reference breaks offline zero-CDN contract."),
+        ("has_print_css", "PRESS_002", "warning", "Missing @media print stylesheet for broadsheet archival output."),
+        ("has_noscript", "PRESS_003", "warning", "Missing <noscript> fallback for JS-disabled archival readers."),
+        ("reduced_motion", "PRESS_004", "info", "Missing prefers-reduced-motion guard (required if animations exist)."),
     )
     for entry in catalog.get("entries", []):
         off = entry.get("offline_ready", {})
@@ -325,7 +325,7 @@ def emit_verification_findings(catalog: dict[str, Any]) -> list[dict[str, Any]]:
                     "file": rel_path,
                     "line": 1,
                     "message": message,
-                    "tool": "build_press_catalog.py",
+                    "tool": "build_press_catalog",
                 })
     return findings
 
@@ -348,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json_findings:
         findings = emit_verification_findings(catalog)
         payload = {
-            "tool": "build_press_catalog.py",
+            "tool": "build_press_catalog",
             "schema_version": "1.0.0",
             "entries_indexed": len(catalog["entries"]),
             "findings": findings,
