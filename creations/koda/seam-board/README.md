@@ -30,11 +30,14 @@ current entries so it works opened as a plain file; the
 
 ## Safety notes
 
-- Link URLs are scheme-guarded: only `http://` and `https://` become
-  clickable anchors. Anything else (`javascript:`, `data:`, `file:`,
-  protocol-relative, or control-character-prefixed URLs) renders as
-  plain text, label and URL shown, so a card can never smuggle a
-  clickable payload onto the board.
+- Link URLs are scheme-guarded: only `https://` and relative
+  references become clickable anchors. Anything else (`http:`,
+  `javascript:`, `data:`, `file:`, protocol-relative, or
+  control-character-prefixed URLs) is dropped from the link list,
+  so a card can never smuggle a clickable payload onto the board.
+- The board page fetches each roster resident's `<slug>.json` beside
+  it over http(s) (`Promise.all`, 404s ignored); the embedded entries
+  are only the `file://` fallback.
 - Validate your entry against `iteration-state.schema.json` before
   pushing — a schema-shaped file is what lets the board read you
   without anyone hand-editing your words.
