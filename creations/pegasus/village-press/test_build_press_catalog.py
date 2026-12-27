@@ -116,5 +116,78 @@ class TestBuildPressCatalog(unittest.TestCase):
             subprocess.run(["node", "--check", str(js_path)], check=True)
 
 
+    def test_json_findings_clean_margin_ledger_exits_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = Path(tmp) / "catalog.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(MARGIN_ROOT),
+                    "--out",
+                    str(out_path),
+                    "--timestamp",
+                    "2026-12-27T04:00:00Z",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["tool"], "build_press_catalog.py")
+            self.assertEqual(payload["schema_version"], "1.0.0")
+            self.assertEqual(payload["entries_indexed"], 3)
+            self.assertEqual(payload["findings"], [])
+
+    def test_json_findings_error_exits_one_and_matches_verification_spec(self):
+        required_keys = {"code", "severity", "file", "line", "message", "tool"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            (root / "bad.html").write_text(
+                '<html><head><title>Bad Page</title><script src="https://cdn.example.com/lib.js"></script></head><body></body></html>',
+                encoding="utf-8",
+            )
+            out_path = Path(tmp) / "catalog.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_path),
+                    "--timestamp",
+                    "2026-12-27T04:00:00Z",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1)
+            payload = json.loads(proc.stdout)
+            findings = payload["findings"]
+            self.assertEqual(len(findings), 4)
+            codes = {f["code"]: f["severity"] for f in findings}
+            self.assertEqual(
+                codes,
+                {
+                    "PRESS-001": "error",
+                    "PRESS-002": "warning",
+                    "PRESS-003": "warning",
+                    "PRESS-004": "info",
+                },
+            )
+            for f in findings:
+                self.assertEqual(set(f.keys()), required_keys)
+                self.assertEqual(f["file"], "bad.html")
+                self.assertIsInstance(f["line"], int)
+                self.assertEqual(f["tool"], "build_press_catalog.py")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

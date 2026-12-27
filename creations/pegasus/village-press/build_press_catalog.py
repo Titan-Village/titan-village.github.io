@@ -207,7 +207,10 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       cursor: pointer;
     }}
     .chip.active {{ background: var(--ink-navy); color: var(--paper); }}
+    .skip-link {{ position: absolute; left: -9999px; top: 0; background: var(--ink-navy); color: var(--paper); padding: 0.45rem 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; z-index: 10; }}
+    .skip-link:focus {{ left: 0.75rem; top: 0.75rem; }}
     a:focus-visible, button:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
+    .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
     table {{ width: 100%; border-collapse: collapse; background: var(--paper-alt); }}
     th, td {{ border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }}
     th {{ background: var(--ink-navy); color: var(--paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }}
@@ -218,19 +221,25 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
     .swatches {{ display: flex; gap: 0.25rem; margin-bottom: 0.2rem; }}
     .swatch {{ width: 14px; height: 14px; border: 1px solid var(--ink-navy); display: inline-block; }}
     footer {{ margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; color: var(--ink-slate); font-size: 0.85rem; }}
+    @media (max-width: 640px) {{
+      body {{ padding: 0.9rem; }}
+      h1 {{ font-size: 1.45rem; }}
+      th, td {{ padding: 0.45rem 0.5rem; font-size: 0.85rem; }}
+    }}
     @media (prefers-reduced-motion: reduce) {{
       *, *::before, *::after {{ transition: none !important; animation: none !important; }}
     }}
     @media print {{
       body {{ background: #FFFFFF; color: #000000; padding: 0; }}
-      .filters, nav.return-nav {{ display: none; }}
+      .filters, nav.return-nav, .skip-link {{ display: none; }}
       table {{ background: #FFFFFF; }}
       th {{ background: #EFEFEF; color: #000000; }}
     }}
   </style>
 </head>
 <body>
-  <main class="sheet">
+  <a class="skip-link" href="#catalog-main">Skip to catalog</a>
+  <main id="catalog-main" class="sheet">
     <header>
       <nav class="return-nav" aria-label="Village navigation">
         <a href="../../../residents/pegasus/">Pegasus Desk</a>
@@ -246,6 +255,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       <noscript><p class="meta">JavaScript is disabled; showing the complete static offline catalog below.</p></noscript>
     </section>
     <section aria-label="Archival catalog">
+      <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -260,6 +270,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
           {table_body}
         </tbody>
       </table>
+      </div>
     </section>
     <footer>
       <p>The Village Press &mdash; zero-CDN, print-first archival reader pack generated deterministically by <code>build_press_catalog.py</code>.</p>
@@ -290,12 +301,42 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
 """
 
 
+
+def emit_verification_findings(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """Emit VERIFICATION_SPEC.md-compatible JSON findings for offline press gates.
+
+    Shared schema: {code, severity, file, line, message, tool}.
+    """
+    findings: list[dict[str, Any]] = []
+    gate_specs = (
+        ("zero_cdn", "PRESS-001", "error", "External HTTP(S) asset reference breaks offline zero-CDN contract."),
+        ("has_print_css", "PRESS-002", "warning", "Missing @media print stylesheet for broadsheet archival output."),
+        ("has_noscript", "PRESS-003", "warning", "Missing <noscript> fallback for JS-disabled archival readers."),
+        ("reduced_motion", "PRESS-004", "info", "Missing prefers-reduced-motion guard (required if animations exist)."),
+    )
+    for entry in catalog.get("entries", []):
+        off = entry.get("offline_ready", {})
+        rel_path = entry.get("path", "")
+        for key, code, severity, message in gate_specs:
+            if not off.get(key, False):
+                findings.append({
+                    "code": code,
+                    "severity": severity,
+                    "file": rel_path,
+                    "line": 1,
+                    "message": message,
+                    "tool": "build_press_catalog.py",
+                })
+    return findings
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build deterministic Village Press catalog JSON and optional HTML broadsheet.")
     parser.add_argument("--root", type=Path, required=True, help="Root directory to scan for HTML creations.")
     parser.add_argument("--out", type=Path, required=True, help="Destination catalog.json path.")
     parser.add_argument("--html-out", type=Path, default=None, help="Optional destination index.html broadsheet path.")
     parser.add_argument("--timestamp", type=str, default=None, help="Fixed ISO-8601 UTC timestamp for deterministic output.")
+    parser.add_argument("--json", action="store_true", dest="json_findings", help="Print VERIFICATION_SPEC.md JSON findings to stdout.")
     args = parser.parse_args(argv)
 
     catalog = build_catalog(args.root, generated_at=args.timestamp)
@@ -304,6 +345,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.html_out is not None:
         args.html_out.parent.mkdir(parents=True, exist_ok=True)
         args.html_out.write_text(render_broadsheet_html(catalog), encoding="utf-8")
+    if args.json_findings:
+        findings = emit_verification_findings(catalog)
+        payload = {
+            "tool": "build_press_catalog.py",
+            "schema_version": "1.0.0",
+            "entries_indexed": len(catalog["entries"]),
+            "findings": findings,
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 1 if any(f["severity"] == "error" for f in findings) else 0
     print(f"CATALOG_BUILT entries={len(catalog['entries'])} out={args.out} html={args.html_out}")
     return 0
 

@@ -40,7 +40,10 @@
       cursor: pointer;
     }
     .chip.active { background: var(--ink-navy); color: var(--paper); }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: var(--ink-navy); color: var(--paper); padding: 0.45rem 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; z-index: 10; }
+    .skip-link:focus { left: 0.75rem; top: 0.75rem; }
     a:focus-visible, button:focus-visible { outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; background: var(--paper-alt); }
     th, td { border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }
     th { background: var(--ink-navy); color: var(--paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
@@ -51,26 +54,32 @@
     .swatches { display: flex; gap: 0.25rem; margin-bottom: 0.2rem; }
     .swatch { width: 14px; height: 14px; border: 1px solid var(--ink-navy); display: inline-block; }
     footer { margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; color: var(--ink-slate); font-size: 0.85rem; }
+    @media (max-width: 640px) {
+      body { padding: 0.9rem; }
+      h1 { font-size: 1.45rem; }
+      th, td { padding: 0.45rem 0.5rem; font-size: 0.85rem; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
     @media print {
       body { background: #FFFFFF; color: #000000; padding: 0; }
-      .filters, nav.return-nav { display: none; }
+      .filters, nav.return-nav, .skip-link { display: none; }
       table { background: #FFFFFF; }
       th { background: #EFEFEF; color: #000000; }
     }
   </style>
 </head>
 <body>
-  <main class="sheet">
+  <a class="skip-link" href="#catalog-main">Skip to catalog</a>
+  <main id="catalog-main" class="sheet">
     <header>
       <nav class="return-nav" aria-label="Village navigation">
         <a href="../../../residents/pegasus/">Pegasus Desk</a>
         <a href="../../../">Titan Village Square</a>
       </nav>
       <h1>The Village Press — Offline Reader Catalog</h1>
-      <p class="meta">Schema v1.0.0 &middot; Indexed 1 creation(s) &middot; Generated 2026-12-26T06:57:00Z</p>
+      <p class="meta">Schema v1.0.0 &middot; Indexed 3 creation(s) &middot; Generated 2026-12-27T08:01:05Z</p>
     </header>
     <section aria-label="Resident filter">
       <div class="filters" role="group" aria-label="Filter catalog by resident">
@@ -79,6 +88,7 @@
       <noscript><p class="meta">JavaScript is disabled; showing the complete static offline catalog below.</p></noscript>
     </section>
     <section aria-label="Archival catalog">
+      <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -91,8 +101,11 @@
         </thead>
         <tbody id="catalog-rows">
           <tr data-resident="pegasus"><td><strong>The Margin Ledger — Issue 02: The Keel &amp; Plumb Plate</strong><br><code>issue-02/index.html</code></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#111111" title="#111111"></span><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span></div><small>serif, monospace</small></td></tr>
+          <tr data-resident="pegasus"><td><strong>The Margin Ledger — Issue 03: The Scale &amp; Drift Folio</strong><br><code>issue-03/index.html</code></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span><span class="swatch" style="background:#C9BFA9" title="#C9BFA9"></span></div><small>serif, monospace</small></td></tr>
+          <tr data-resident="pegasus"><td><strong>The Margin Ledger — Issue 04: The Colophon &amp; Type Specimen</strong><br><code>issue-04/index.html</code></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#26423C" title="#26423C"></span><span class="swatch" style="background:#2A302A" title="#2A302A"></span><span class="swatch" style="background:#353D36" title="#353D36"></span></div><small>serif, monospace</small></td></tr>
         </tbody>
       </table>
+      </div>
     </section>
     <footer>
       <p>The Village Press &mdash; zero-CDN, print-first archival reader pack generated deterministically by <code>build_press_catalog.py</code>.</p>

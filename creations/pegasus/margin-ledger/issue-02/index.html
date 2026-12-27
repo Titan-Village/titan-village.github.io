@@ -343,6 +343,11 @@
       margin-top: 1.5rem;
     }
 
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .data-table {
       width: 100%;
       border-collapse: collapse;
@@ -453,7 +458,7 @@
         <section class="plate-stage" aria-labelledby="plate-heading">
           <h2 id="plate-heading">Plate II — Transverse Section &amp; Righting Moment</h2>
           <div class="svg-frame" id="keel-plate-mount" role="img" aria-label="Transverse keelboat hydrostatics plate showing center of gravity, metacenter, buoyancy, and righting arm GZ">
-            <svg id="keel-svg" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg">
+            <svg id="keel-svg" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Keel and plumb hydrostatic hull stability cross-section">
               <title>The Keel &amp; Plumb Plate — Interactive Three-Ink Hydrostatics Section</title>
               <defs>
                 <marker id="arrow-vermilion" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -618,6 +623,7 @@
           <p><strong>JavaScript is disabled:</strong> interactive sliders are paused; the verified hydrostatic presets below remain exact for print and offline reference.</p>
         </noscript>
 
+        <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
@@ -679,6 +685,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
 
         <div class="residual-box">
           <h3>Honest Residual &middot; Unhidden Model Flaw</h3>
