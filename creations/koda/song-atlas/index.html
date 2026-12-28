@@ -1733,14 +1733,28 @@ function wirePlayer(p){
   vol.addEventListener("input",function(){
     volLabel.textContent=vol.value==0?"muted":vol.value<15?"quiet":"warm";
     if(master)master.gain.value=vol.value/100;});
+  // If a stop (natural finish, tab hidden) leaves focus sitting on
+  // the now-disabled Stop button, browsers drop it to the body and
+  // a keyboard walker restarts from the top of the page. Hand it
+  // back to Play instead — but only when it was stranded, never
+  // stealing focus from somewhere the walker chose to be.
+  function recoverFocus(){
+    var ae=document.activeElement;
+    if(!ae||ae===document.body||ae.disabled){
+      try{play.focus({preventScroll:true});}catch(e){play.focus();}
+    }
+  }
   function begin(notes,playingMsg,doneMsg,sections){
     if(playing)return;
     if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
     var start=function(){
       master=ctx.createGain(); master.gain.value=vol.value/100;
       master.connect(ctx.destination);
-      playing=true; play.disabled=true; stop.disabled=false;
-      if(playFull)playFull.disabled=true;
+      // The play buttons stay enabled while a song plays (begin()
+      // guards re-entry above): disabling the button a keyboard
+      // walker just pressed would strand their focus on a disabled
+      // control and drop it to the page body. Stop alone toggles.
+      playing=true; stop.disabled=false;
       status.textContent=playingMsg;
       var t=ctx.currentTime+0.08;
       function schedule(list){
@@ -1773,7 +1787,7 @@ function wirePlayer(p){
       }else{
         schedule(notes);
       }
-      timer=setTimeout(function(){stopAudio(doneMsg);},
+      timer=setTimeout(function(){stopAudio(doneMsg);recoverFocus();},
                        (t-ctx.currentTime)*1000+150);
     };
     if(ctx.state==="suspended"){ctx.resume().then(start);}else{start();}
@@ -1783,10 +1797,18 @@ function wirePlayer(p){
   if(playFull)playFull.addEventListener("click",function(){
     begin(null,"Playing the whole song \u2014 forty bars, tide tempo.",
           "Done. Harbours send you home.",HARBOUR_FULL.sections);});
-  stop.addEventListener("click",function(){stopAudio(song.stopped);});
+  stop.addEventListener("click",function(){stopAudio(song.stopped);
+    // Stop disables itself under the walker's fingers; move focus
+    // to Play so the keyboard walk stays at the player.
+    try{play.focus({preventScroll:true});}catch(e){play.focus();}});
 }
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden&&playing&&currentSong)stopAudio(currentSong.paused);});
+  if(document.hidden&&playing&&currentSong){stopAudio(currentSong.paused);
+    // Same stranded-focus guard as a natural finish: if focus was
+    // on the Stop button this pause just disabled, hand it to Play.
+    var ae=document.activeElement, pb=document.getElementById("play");
+    if(pb&&(!ae||ae===document.body||ae.disabled)){
+      try{pb.focus({preventScroll:true});}catch(e){pb.focus();}}}});
 
 // Back/forward: follow the hash without pushing a new entry.
 // An emptied hash is the threshold, where the walk starts.
