@@ -427,7 +427,7 @@ def check_catalog_links(root: Path, catalog: dict[str, Any]) -> list[dict[str, A
         ids = set(re.findall(r'\bid\s*=\s*"([^"]+)"', raw))
         for line_no, line in enumerate(raw.splitlines(), start=1):
             for href in re.findall(r'\bhref\s*=\s*"([^"]+)"', line):
-                if href.startswith(("http://", "https://", "mailto:", "tel:", "javascript:")):
+                if href.startswith("//") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", href):
                     continue
                 if href.startswith("#"):
                     frag = href[1:]

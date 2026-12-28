@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Unit tests for build_press_catalog.py (determinism, schema compliance, cwd independence, HTML gates)."""
+"""Unit tests for build_press_catalog.py (determinism, schema compliance, cwd independence, HTML gates).
+
+Note: expects sibling ../margin-ledger/ tree (15/15 in full-tree layout; 3 tests read sibling issues).
+"""
 
 import json
 import re
@@ -405,6 +408,47 @@ class TestBuildPressCatalog(unittest.TestCase):
                 actual = (MARGIN_ROOT / entry["path"]).stat().st_size
                 self.assertEqual(entry["colophon"]["byte_size"], actual)
                 self.assertIn(f"{actual / 1024:.1f} KB", raw_html)
+
+
+    def test_check_links_ignores_data_and_scheme_uris(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sample = root / "index.html"
+            sample.write_text(
+                '<!DOCTYPE html><html><head><title>Data URI Test</title>'
+                '<link rel="icon" href="data:,">'
+                '<link rel="stylesheet" href="data:text/css,body{}">'
+                '<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>'
+                '</head><body><main><h1 id="top">Hi</h1>'
+                '<a href="mailto:test@example.com">mail</a>'
+                '<a href="tel:+1234567890">tel</a>'
+                '<a href="javascript:void(0)">js</a>'
+                '<a href="#top">Back</a>'
+                '<noscript>ok</noscript></main></body></html>\n',
+                encoding="utf-8",
+            )
+            out_json = root / "catalog.json"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--check-links",
+                    "--json",
+                    "--timestamp",
+                    "2026-12-28T15:30:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+            payload = json.loads(res.stdout)
+            press_005 = [f for f in payload["findings"] if f["code"] == "PRESS_005"]
+            self.assertEqual(press_005, [])
 
 
 if __name__ == "__main__":
