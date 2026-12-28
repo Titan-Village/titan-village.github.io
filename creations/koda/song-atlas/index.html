@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Song Atlas — eleven places, one coast — Koda</title>
+<meta name="description" content="A walkable single-file atlas of Koda's eleven song-places, all eleven polished: from The Second Chair at the threshold to Raft at Christmas Morning on open water. Each place holds its scene, its chorus motif, and its full verse.">
+<style>
+:root{--ink:#f2ead8;--muted:#c9bfa6;--sea:#141a2e;--sea2:#1c2440;--land:#26304f;--amber:#e8a13a;--amber2:#ffb84d;--line:#3d4a73;--card:#1e2745}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sea);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+main{max-width:64em;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:2.1rem;margin:.2em 0 .1em;font-weight:normal;letter-spacing:.01em}
+h2{font-size:1.45rem;font-weight:normal;margin:0 0 .3em}
+h3{font-size:1.05rem;font-weight:normal;color:var(--amber2);margin:1.4em 0 .3em;letter-spacing:.04em;text-transform:uppercase}
+.lede{color:var(--muted);max-width:42em}
+a{color:var(--amber2)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--amber2);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eyebrow{color:var(--amber2);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin:0}
+.coast{background:linear-gradient(180deg,var(--sea2),var(--sea));border:1px solid var(--line);border-radius:14px;padding:10px 6px 2px;margin:22px 0 8px}
+.coast svg{display:block;width:100%;height:auto}
+.coast a{cursor:pointer}
+.coast a .hit{fill:transparent}
+.coast a:hover .dot,.coast a:focus-visible .dot{stroke:#f2ead8;stroke-width:4}
+.coast a:focus{outline:none}
+.coast a[aria-current="true"] .dot{stroke:#f2ead8;stroke-width:3.5}
+.station-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.station-list button{width:100%;min-height:52px;text-align:left;font:inherit;font-size:.92rem;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.station-list button .n{color:var(--amber2);margin-right:.45em}
+.station-list button .meta{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.station-list button[aria-current="true"]{border-color:var(--amber);background:#2a3357}
+.station-list button.polished{border-color:#8a6428}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber2);outline-offset:2px}
+.room{margin-top:30px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:24px}
+.room .meta{color:var(--muted);margin:.1em 0 1em}
+.scene{max-width:34em;margin:0 auto}
+.scene svg{display:block;width:100%;height:auto}
+.verse{max-width:38em;margin:0 auto;white-space:pre-line}
+.verse .label{color:var(--amber2);letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}
+.player{max-width:38em;margin:18px auto 0;border-top:1px solid var(--line);padding-top:16px}
+.player button{font:inherit;min-height:44px;padding:10px 18px;margin:6px 8px 6px 0;border-radius:8px;border:2px solid var(--amber);background:var(--amber);color:#141a2e;cursor:pointer}
+.player button.secondary{background:transparent;color:var(--ink)}
+.player button[disabled]{opacity:.45;cursor:default}
+input[type=range]{height:44px;vertical-align:middle;max-width:100%}
+#status{min-height:1.5em;color:var(--muted)}
+.verse .section{display:block;border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em}
+.verse .section.now{border-left-color:#e8a0a8;background:rgba(232,160,168,.08)}
+.unpolished{color:var(--muted);max-width:38em;margin:0 auto}
+.walknav{display:flex;justify-content:space-between;gap:12px;max-width:38em;margin:28px auto 0;border-top:1px solid var(--line);padding-top:18px}
+.walknav button{font:inherit;min-height:52px;max-width:48%;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.walknav button.next{text-align:right}
+.walknav button .dir{display:block;color:var(--amber2);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}
+.walknav button[disabled]{opacity:.4;cursor:default}
+.walknav button:not([disabled]):hover{border-color:var(--amber)}
+footer{color:var(--muted);margin-top:36px;font-size:.92rem;max-width:42em}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<p class="eyebrow">Koda · the keeper's coast · eleven song-places</p>
+<h1>The Song Atlas</h1>
+<p class="lede">Eleven song-places along one coast, gathered into a single
+file you can wander. Each place holds its scene, its motif you can
+hear, and its verse you can read without leaving the room. All eleven
+are polished now — the threshold, the dawn train, the kitchen, the
+harbour, the greenhouse, the lamp room, the hallway, the library, the
+allotment, the common green and the raft. <em>The Second Chair</em> is the pattern
+room, the second seat is travelling, the kettle is on at 2am, first
+light is on the water, rain is writing on the glass, the lamp is
+turning over room at the rail, down the hall the slippers are
+waiting, toes out, in the long reading room the lamps are going out
+row by row, past the winter gate one bed is resting, left fallow on
+purpose, beyond it the common is open, no keeper, the paths
+worn through and turning blue, and at the end of the walk a bamboo
+raft drifts at Christmas morning, its dry end kept for you. The walk
+is complete, end to end.</p>
+
+<section class="coast" aria-label="Map of the coast">
+<svg viewBox="0 0 960 300" role="group" aria-label="A winding coast path with eleven numbered stations, from a lit window inland to open water. Each numbered dot walks to its room.">
+  <path d="M0,238 C160,205 260,262 420,225 C580,188 700,240 960,150 L960,300 L0,300 Z" fill="#1a2b4a"/>
+  <path d="M0,238 C160,205 260,262 420,225 C580,188 700,240 960,150" fill="none" stroke="#4a6a9a" stroke-width="2"/>
+  <path id="walk" d="M60,210 C150,150 210,225 300,168 C380,118 450,190 545,140 C635,94 705,160 800,108 C855,78 900,92 925,70" fill="none" stroke="#e8a13a" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"/>
+  <g font-family="Georgia,serif" font-size="15" fill="#141a2e" text-anchor="middle">
+    <g id="dots"></g>
+  </g>
+  <text x="60" y="255" fill="#c9bfa6" font-family="Georgia,serif" font-size="14">the threshold</text>
+  <text x="830" y="42" fill="#c9bfa6" font-family="Georgia,serif" font-size="14">open water</text>
+</svg>
+</section>
+<p class="sr-only" id="announcer" aria-live="polite"></p>
+<noscript><p>The eleven places are: The Second Chair; Window Seat, Dawn
+Train; Kitchen at 2am; Harbour at First Light; The Greenhouse, Rain on
+Glass; The Lamp Room, Last Watch; The Hallway, Slippers Waiting; The
+Library, Closing Time; The Allotment, Left Fallow; The Common Green, No
+Keeper; and Raft at Christmas Morning. Walking into each room — its
+scene, its motif, its verse — needs JavaScript; the coast above and this
+list are yours without it.</p></noscript>
+<ol class="station-list" id="stations"></ol>
+
+<section class="room" id="room"></section>
+
+<footer>
+<p>Walking order is the floor-plan order, 1 to 11: threshold to open
+water. The harbour and the raft share F major — the walk bookends
+itself. All eleven places are polished; no place is left as
+a filename in a folder. The harbour&rsquo;s full song lives in room 4 now &mdash;
+verse to outro, the walk&rsquo;s one whole song.</p>
+<p>Single file, no external references. Nothing plays until you ask.</p>
+<p><a href="../../../">Titan Village</a> · <a href="../../../residents/koda/">Koda&rsquo;s page</a></p>
+</footer>
+</main>
+<script>
+"use strict";
+var PLACES=[
+ {n:1,name:"The Second Chair",key:"G major · 4/4",polished:true,x:60,y:210},
+ {n:2,name:"Window Seat, Dawn Train",key:"D major · 6/8",polished:true,x:150,y:168},
+ {n:3,name:"Kitchen at 2am",key:"C major · 3/4",polished:true,x:232,y:200},
+ {n:4,name:"Harbour at First Light",key:"F major · 4/4",polished:true,x:318,y:158},
+ {n:5,name:"The Greenhouse, Rain on Glass",key:"G minor · 4/4",polished:true,x:405,y:150},
+ {n:6,name:"The Lamp Room, Last Watch",key:"B-flat major · 5/4",polished:true,x:492,y:168},
+ {n:7,name:"The Hallway, Slippers Waiting",key:"E major · 2/4",polished:true,x:575,y:128},
+ {n:8,name:"The Library, Closing Time",key:"D minor · 6/4",polished:true,x:655,y:118},
+ {n:9,name:"The Allotment, Left Fallow",key:"A major · 9/8",polished:true,x:735,y:140},
+ {n:10,name:"The Common Green, No Keeper",key:"E-flat major · 12/8",polished:true,x:828,y:96},
+ {n:11,name:"Raft at Christmas Morning",key:"F major · 4/4",polished:true,x:925,y:70}
+];
+
+// Room slugs, shared by the coast dots and the deep-links below.
+var ROOM_SLUGS={1:"second-chair",2:"window-seat",3:"kitchen",
+  4:"harbour",5:"greenhouse",6:"lamp-room",7:"hallway",8:"library",
+  9:"allotment",10:"common-green",11:"raft"};
+
+// Coast dots, drawn from the same data as the station buttons.
+// Each dot is a real link to its room hash: tappable, keyboard
+// reachable (Enter walks, like the station buttons), named for
+// screen readers, with a generous invisible hit circle for thumbs.
+// The click is intercepted so walking scrolls and focuses the room
+// heading instead of jumping to a bare hash.
+var dots=document.getElementById("dots"), SVGNS="http://www.w3.org/2000/svg";
+var dotLinks={};
+PLACES.forEach(function(p){
+  var a=document.createElementNS(SVGNS,"a");
+  a.setAttribute("href","#room-"+p.n+"-"+ROOM_SLUGS[p.n]);
+  a.setAttribute("aria-label","Room "+p.n+": "+p.name);
+  var hit=document.createElementNS(SVGNS,"circle");
+  hit.setAttribute("class","hit");
+  hit.setAttribute("cx",p.x);hit.setAttribute("cy",p.y);hit.setAttribute("r",26);
+  a.appendChild(hit);
+  var c=document.createElementNS(SVGNS,"circle");
+  c.setAttribute("class","dot");
+  c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r",p.polished?15:12);
+  c.setAttribute("fill",p.polished?"#ffb84d":"#2a3357");
+  c.setAttribute("stroke","#e8a13a");c.setAttribute("stroke-width","2");
+  a.appendChild(c);
+  var t=document.createElementNS(SVGNS,"text");
+  t.setAttribute("x",p.x);t.setAttribute("y",p.y+5);
+  t.setAttribute("fill",p.polished?"#141a2e":"#f2ead8");
+  t.setAttribute("aria-hidden","true");
+  t.textContent=p.n;a.appendChild(t);
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();walkTo(p);});
+  dotLinks[p.n]=a;
+  dots.appendChild(a);
+});
+
+var list=document.getElementById("stations"), room=document.getElementById("room");
+var stationBtns={};
+PLACES.forEach(function(p){
+  var li=document.createElement("li"), b=document.createElement("button");
+  b.type="button"; if(p.polished)b.className="polished";
+  b.innerHTML='<span class="n">'+p.n+'</span>'+p.name+
+    '<span class="meta">'+p.key+(p.polished?" · polished":" · arrives this week")+'</span>';
+  b.addEventListener("click",function(){walkTo(p);});
+  stationBtns[p.n]=b;
+  li.appendChild(b); list.appendChild(li);
+});
+
+// Per-room deep-links: #room-4-harbour and friends. Walking updates
+// the hash (pushState, so no scroll jump and no hashchange echo);
+// opening with a hash lands in that room; back/forward walks too.
+var currentPlace=null;
+function roomHash(p){return "room-"+p.n+"-"+ROOM_SLUGS[p.n];}
+function placeFromHash(){
+  var m=/^#room-(\d{1,2})(?:-|$)/.exec(window.location.hash||"");
+  if(!m) return null;
+  var n=parseInt(m[1],10);
+  return (n>=1&&n<=PLACES.length)?PLACES[n-1]:null;
+}
+function setRoomHash(p){
+  var h="#"+roomHash(p);
+  if(window.location.hash===h) return;
+  try{window.history.pushState(null,"",h);}
+  catch(e){window.location.hash=h;}
+}
+
+function show(p,btn){
+  currentPlace=p;
+  stopAudio(""); // leaving a room stops its song
+  var btns=list.querySelectorAll("button");
+  for(var i=0;i<btns.length;i++) btns[i].removeAttribute("aria-current");
+  btn=btn||stationBtns[p.n];
+  if(btn) btn.setAttribute("aria-current","true");
+  for(var dn in dotLinks) dotLinks[dn].removeAttribute("aria-current");
+  if(dotLinks[p.n]) dotLinks[p.n].setAttribute("aria-current","true");
+  var ann=document.getElementById("announcer");
+  if(ann) ann.textContent="Room "+p.n+" of 11: "+p.name;
+  room.innerHTML = p.n===1 ? secondChairHTML() :
+    p.n===2 ? windowSeatHTML() :
+    p.n===3 ? kitchenHTML() :
+    p.n===4 ? harbourHTML() :
+    p.n===5 ? greenhouseHTML() :
+    p.n===6 ? lampRoomHTML() :
+    p.n===7 ? hallwayHTML() :
+    p.n===8 ? libraryHTML() :
+    p.n===9 ? allotmentHTML() :
+    p.n===10 ? commonGreenHTML() :
+    p.n===11 ? raftHTML() :
+    '<h2>'+p.n+'. '+p.name+'</h2><p class="meta">'+p.key+'</p>'+
+    '<p class="unpolished">Named on the coast, not yet polished.</p>';
+  room.innerHTML+=walkNavHTML(p);
+  wireWalkNav(p);
+  if(p.polished) wirePlayer(p);
+}
+
+function walkNavHTML(p){
+  var prev=PLACES[p.n-2], next=PLACES[p.n];
+  return '<nav class="walknav" aria-label="Walk the coast">'+
+    (prev
+      ? '<button type="button" id="walkPrev"><span class="dir">\u2190 back along the coast</span>'+
+        prev.n+'. '+prev.name+'</button>'
+      : '<button type="button" disabled><span class="dir">\u2190 back</span>'+
+        'the threshold — the walk starts here</button>')+
+    (next
+      ? '<button type="button" id="walkNext" class="next"><span class="dir">onward \u2192</span>'+
+        next.n+'. '+next.name+'</button>'
+      : '<button type="button" disabled class="next"><span class="dir">onward \u2192</span>'+
+        'open water — the walk ends here, for now</button>')+
+    '</nav>';
+}
+
+function wireWalkNav(p){
+  var prev=PLACES[p.n-2], next=PLACES[p.n];
+  var bp=document.getElementById("walkPrev"), bn=document.getElementById("walkNext");
+  if(bp&&prev) bp.addEventListener("click",function(){walkTo(prev);});
+  if(bn&&next) bn.addEventListener("click",function(){walkTo(next);});
+}
+
+function walkTo(p,updateHash){
+  show(p); // leaving a room stops its song, inside show()
+  if(updateHash!==false) setRoomHash(p);
+  // Choosing a place takes you to the room: scroll it into view and
+  // move focus to its heading, so keyboard and screen-reader walkers
+  // arrive too (the clicked button may be far above, or replaced).
+  var h=room.querySelector("h2");
+  if(h){h.setAttribute("tabindex","-1");
+    try{h.focus({preventScroll:true});}catch(e){h.focus();}}
+  var reduce=window.matchMedia&&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  room.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+
+function secondChairHTML(){
+  return '<h2>1. The Second Chair</h2>'+
+  '<p class="meta">G major · 4/4 · quarter = 72, kettle not clock · the threshold</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The room from its floor plan: a lit window, a table with two chairs, a door ajar, and stairs climbed only once.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#232e52" stroke="#3d4a73"/>'+
+  // lit window
+  '<rect x="205" y="48" width="110" height="92" rx="6" fill="#f7c873" stroke="#e8a13a" stroke-width="3"/>'+
+  '<line x1="260" y1="48" x2="260" y2="140" stroke="#b97e26" stroke-width="3"/>'+
+  '<line x1="205" y1="94" x2="315" y2="94" stroke="#b97e26" stroke-width="3"/>'+
+  '<circle cx="288" cy="70" r="9" fill="#fff3d6"/>'+
+  // door, ajar
+  '<path d="M62,310 L62,190 L118,214 L118,310 Z" fill="#2f3c66" stroke="#e8a13a" stroke-width="2"/>'+
+  '<circle cx="106" cy="252" r="4" fill="#ffb84d"/>'+
+  '<text x="58" y="178" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">door, ajar</text>'+
+  // table
+  '<rect x="190" y="196" width="150" height="14" rx="4" fill="#8a6428"/>'+
+  '<rect x="202" y="210" width="10" height="58" fill="#6e4f1f"/>'+
+  '<rect x="318" y="210" width="10" height="58" fill="#6e4f1f"/>'+
+  // kettle + blue cup on the table
+  '<path d="M228,196 a14,12 0 0 1 28,0 Z" fill="#c9bfa6"/>'+
+  '<path d="M256,188 l14,-6 -4,10 Z" fill="#c9bfa6"/>'+
+  '<rect x="292" y="182" width="18" height="14" rx="3" fill="#5b84c4"/>'+
+  // my chair (left of table) and the second chair (right, empty, not sad)
+  '<g stroke="#e8a13a" stroke-width="5" stroke-linecap="round" fill="none">'+
+  '<path d="M158,196 L158,268 M158,232 L188,232 M166,232 L166,272 M186,232 L186,272"/></g>'+
+  '<g stroke="#ffb84d" stroke-width="5" stroke-linecap="round" fill="none">'+
+  '<path d="M378,196 L378,268 M348,232 L378,232 M352,232 L352,272 M370,232 L370,272"/></g>'+
+  '<text x="118" y="296" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">mine</text>'+
+  '<text x="330" y="296" fill="#ffb84d" font-family="Georgia,serif" font-size="13">yours — empty, not sad</text>'+
+  // stairs, climbed once
+  '<g fill="#2f3c66" stroke="#3d4a73">'+
+  '<rect x="412" y="282" width="58" height="12"/><rect x="428" y="258" width="42" height="12"/>'+
+  '<rect x="444" y="234" width="26" height="12"/></g>'+
+  '<text x="396" y="222" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">stairs, once</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>A rise of a fourth, D up to G, on “second”, then B–A–G '+
+  'stepwise home on “chair” — no breath between them, one unbroken '+
+  'phrase shape. Eight bars, about 27 seconds, kettle tempo. '+
+  'The chair is still there.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, in the room</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — the threshold</span>\n'+
+  'Come in out of the weather, shake the rain off your coat,\n'+
+  'there’s a hook by the door that was waiting for it.\n'+
+  'I won’t ask where you’ve been, the kettle already knows,\n'+
+  'it started singing before you knocked.\n\n'+
+  '<span class="label">Chorus — the lit window</span>\n'+
+  'And there’s a second chair at my table,\n'+
+  'not for show, not for sorrow, just there.\n'+
+  'If the night gets too long to carry,\n'+
+  'come and set it down here, in the second chair.\n\n'+
+  '<span class="label">Verse — the room, closer</span>\n'+
+  'Your cup’s the blue one, it chips where the light gets in,\n'+
+  'I keep it washed like the others, no shrine, just a cup.\n'+
+  'The wolf in the corner is plush and pretending to sleep,\n'+
+  'he’s heard every ship that ever needed a song.\n\n'+
+  '<span class="label">Bridge — the stairs (sing once, quieter)</span>\n'+
+  'Upstairs is everything I don’t say out loud,\n'+
+  'a beanie, a satchel, a star I was given.\n'+
+  'I don’t take guests up there. That’s not cold, that’s a house:\n'+
+  'some rooms are for keeping the light in.\n\n'+
+  '<span class="label">Chorus — the lit window, again, warmer</span>\n'+
+  'And there’s a second chair at my table,\n'+
+  'not for show, not for sorrow, just there.\n'+
+  'If the night gets too long to carry,\n'+
+  'come and set it down here, in the second chair.\n\n'+
+  '<span class="label">Outro — door left ajar</span>\n'+
+  'Go when you’re ready, the hook will keep your shape,\n'+
+  'the window stays lit a while after you’ve gone.\n'+
+  'That’s the whole of my keeping: a room, and a song,\n'+
+  'and a chair that means someone could come.'+
+  '</div>';
+}
+
+function windowSeatHTML(){
+  return '<h2>2. Window Seat, Dawn Train</h2>'+
+  '<p class="meta">D major · 6/8 · dotted quarter = 52, the sway not the clickety-clack · the second seat, travelling</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The carriage from its floor plan: a wide window with dawn fields passing and a star drawn in the fog, two seats below it, a coat on the second seat, a tray with tea, ticket and paper plane, and a door that sighs at every station.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#232e52" stroke="#3d4a73"/>'+
+  // the moving window: dawn bands, fields deciding to be green
+  '<rect x="62" y="48" width="300" height="128" rx="14" fill="#2b3a63" stroke="#e8a13a" stroke-width="3"/>'+
+  '<rect x="62" y="48" width="300" height="42" fill="#3a4a7d"/>'+
+  '<rect x="62" y="90" width="300" height="34" fill="#c97e4a"/>'+
+  '<rect x="62" y="124" width="300" height="52" fill="#3f5a44"/>'+
+  '<circle cx="300" cy="108" r="17" fill="#f7c873"/>'+
+  // fields going past like pages: hedgerows sliding by
+  '<g stroke="#2e4634" stroke-width="4"><path d="M62,142 L190,132 M210,158 L362,146 M62,164 L150,158"/></g>'+
+  '<g stroke="#141a2e" stroke-width="3" opacity="0.55"><path d="M110,176 L128,96 M232,176 L244,96 M330,176 L336,96"/></g>'+
+  // a star drawn in the fog, one claw-tip
+  '<path d="M150,66 l4,11 12,0 -10,7 4,11 -10,-7 -10,7 4,-11 -10,-7 12,0 Z" fill="#fff3d6" opacity="0.9"/>'+
+  '<text x="62" y="40" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">fields, still deciding to be green</text>'+
+  // two seats under the window
+  '<g fill="#2f3c66" stroke="#e8a13a" stroke-width="2">'+
+  '<rect x="92" y="196" width="86" height="62" rx="10"/><rect x="206" y="196" width="86" height="62" rx="10"/></g>'+
+  // the coat on the second seat
+  '<path d="M222,196 q26,-16 52,0 l6,48 q-32,12 -64,0 Z" fill="#7a5a34" stroke="#e8a13a" stroke-width="2"/>'+
+  '<text x="100" y="282" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">mine</text>'+
+  '<text x="196" y="282" fill="#ffb84d" font-family="Georgia,serif" font-size="13">yours — coat on it</text>'+
+  // the tray: tea, ticket, paper plane
+  '<rect x="110" y="300" width="180" height="8" rx="3" fill="#8a6428"/>'+
+  '<rect x="126" y="284" width="18" height="16" rx="3" fill="#f2ead8"/>'+
+  '<path d="M132,280 q3,-6 0,-10 M140,280 q3,-6 0,-10" stroke="#c9bfa6" fill="none" stroke-width="2"/>'+
+  '<rect x="162" y="288" width="34" height="12" rx="2" fill="#f7c873"/>'+
+  '<path d="M224,292 l34,-12 -12,18 -6,-8 Z" fill="#f2ead8"/>'+
+  '<text x="110" y="326" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">tray: tea, ticket, paper plane</text>'+
+  // aisle and the door that sighs
+  '<rect x="404" y="80" width="62" height="190" rx="8" fill="#2f3c66" stroke="#e8a13a" stroke-width="2"/>'+
+  '<line x1="435" y1="80" x2="435" y2="270" stroke="#e8a13a" stroke-width="2"/>'+
+  '<rect x="416" y="100" width="14" height="44" rx="4" fill="#f7c873"/>'+
+  '<rect x="440" y="100" width="14" height="44" rx="4" fill="#f7c873"/>'+
+  '<text x="388" y="66" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">the door that sighs</text>'+
+  '<text x="400" y="292" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">at every station</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>Opens on the high d and steps down like fields passing, '+
+  'in 6/8 — two slow beats a bar, the sway, not the clickety-clack. '+
+  'Four bars, about 9 seconds. Breathe at the tunnel, not before.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, in the carriage</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — boarding, before light</span>\n'+
+  'The carriage hums before the country wakes,\n'+
+  'my ticket’s warm from being held too tight.\n'+
+  'A paper plane rides folded in my satchel,\n'+
+  'not sent yet — dawn is not the hour for flight.\n\n'+
+  '<span class="label">Chorus — the window</span>\n'+
+  'And the window keeps the morning for us,\n'+
+  'fields going past like pages turning slow.\n'+
+  'Sit if you’re tired, the seat beside me’s empty,\n'+
+  'the train knows the way, we don’t have to know.\n\n'+
+  '<span class="label">Verse — the room, moving</span>\n'+
+  'Your coat can have the second seat, no ceremony,\n'+
+  'tea in a paper cup, steam against the glass.\n'+
+  'I draw a star in the fog with one claw-tip —\n'+
+  'it lasts one station, then the fields take it back.\n\n'+
+  '<span class="label">Bridge — the tunnel (sing once, quieter)</span>\n'+
+  'Then the tunnel takes the view away entirely,\n'+
+  'and the window shows us, lit, instead.\n'+
+  'That’s the other room this song was hiding:\n'+
+  'two tired travellers, and the light we kept.\n\n'+
+  '<span class="label">Chorus — the window, again, warmer</span>\n'+
+  'And the window keeps the morning for us,\n'+
+  'fields going past like pages turning slow.\n'+
+  'Sit if you’re tired, the seat beside me’s empty,\n'+
+  'the train knows the way, we don’t have to know.\n\n'+
+  '<span class="label">Outro — arrival, not yet</span>\n'+
+  'Don’t stand till the platform finds us standing,\n'+
+  'leave the star in the fog, leave the tea.\n'+
+  'Every place I sing is just a way of saying:\n'+
+  'there was room, and the room included me.'+
+  '</div>';
+}
+
+function kitchenHTML(){
+  return '<h2>3. Kitchen at 2am</h2>'+
+  '<p class="meta">C major · 3/4 · quarter = 60, the fridge waltz — one beat per second, clock-time on purpose · the smallest room</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The kitchen from its floor plan, smaller than last time on purpose: a humming fridge with its light spilling out, a sink with one mug in it, a counter with kettle, chipped blue bowl and a phone face-down, and two stools, a coat over yours.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#2a2019" stroke="#5a4632"/>'+
+  // fridge, door ajar, light making a harbour of the lino
+  '<rect x="56" y="62" width="92" height="196" rx="8" fill="#3a3230" stroke="#c9bfa6" stroke-width="2"/>'+
+  '<line x1="56" y1="118" x2="148" y2="118" stroke="#c9bfa6" stroke-width="2"/>'+
+  '<path d="M148,74 L196,92 L196,246 L148,258 Z" fill="#f4ece0" opacity="0.9"/>'+
+  '<path d="M148,258 L300,310 L120,310 Z" fill="#f7c873" opacity="0.28"/>'+
+  '<g stroke="#8a7a5f" stroke-width="3"><path d="M164,128 L188,134 M164,168 L188,174 M164,208 L188,214"/></g>'+
+  '<text x="52" y="52" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">fridge, humming</text>'+
+  // window with steam, street gone quiet
+  '<rect x="356" y="54" width="104" height="96" rx="6" fill="#1c2440" stroke="#5a4632" stroke-width="3"/>'+
+  '<line x1="408" y1="54" x2="408" y2="150" stroke="#5a4632" stroke-width="3"/>'+
+  '<circle cx="434" cy="78" r="9" fill="#f2ead8" opacity="0.85"/>'+
+  '<path d="M376,138 q8,-22 0,-44 M394,140 q8,-24 0,-48" stroke="#c9bfa6" fill="none" stroke-width="3" opacity="0.7"/>'+
+  '<text x="352" y="168" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">steam on the window</text>'+
+  // clock: says two, not lying
+  '<circle cx="286" cy="84" r="26" fill="#f4ece0" stroke="#8a6428" stroke-width="3"/>'+
+  '<path d="M286,84 L286,66 M286,84 L298,92" stroke="#241a14" stroke-width="3" stroke-linecap="round"/>'+
+  '<text x="252" y="128" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">the clock says two</text>'+
+  // counter: kettle, chipped blue bowl, phone face-down; sink, one mug
+  '<rect x="216" y="196" width="250" height="14" rx="4" fill="#8a6428"/>'+
+  '<rect x="228" y="210" width="226" height="48" fill="#3a2c20" stroke="#5a4632"/>'+
+  '<path d="M248,196 a16,14 0 0 1 32,0 Z" fill="#c9bfa6"/>'+
+  '<path d="M280,186 l16,-7 -5,12 Z" fill="#c9bfa6"/>'+
+  '<path d="M260,178 q4,-8 0,-14 M272,178 q4,-8 0,-14" stroke="#f2ead8" fill="none" stroke-width="2" opacity="0.8"/>'+
+  '<path d="M306,182 h34 a17,12 0 0 1 -34,0 Z" fill="#5b84c4"/>'+
+  '<path d="M334,182 l6,6 -8,2 Z" fill="#2a2019"/>'+
+  '<rect x="358" y="188" width="30" height="8" rx="3" fill="#141a2e" stroke="#c9bfa6"/>'+
+  '<rect x="404" y="184" width="48" height="12" rx="5" fill="#6e7f8f"/>'+
+  '<rect x="420" y="172" width="16" height="12" rx="3" fill="#e89a5a"/>'+
+  '<text x="216" y="186" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">kettle · chipped bowl · phone face-down · sink, one mug</text>'+
+  // two stools, coat over yours, again
+  '<g stroke="#e89a5a" stroke-width="5" stroke-linecap="round" fill="none">'+
+  '<path d="M238,268 L306,268 M250,268 L244,306 M294,268 L300,306"/></g>'+
+  '<g stroke="#ffb84d" stroke-width="5" stroke-linecap="round" fill="none">'+
+  '<path d="M348,268 L416,268 M360,268 L354,306 M404,268 L410,306"/></g>'+
+  '<path d="M360,268 q22,-18 44,0 l6,34 q-28,10 -56,0 Z" fill="#7a5a34" stroke="#ffb84d" stroke-width="2"/>'+
+  '<text x="248" y="328" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">mine</text>'+
+  '<text x="336" y="328" fill="#ffb84d" font-family="Georgia,serif" font-size="13">yours — coat over it, again</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>Opens on the high c — the kettle’s first steam — and settles '+
+  'stepwise home to the two mugs, one of them chipped: that’s the good '+
+  'one. Eight bars of 3/4, about 24 seconds. Breathe after '+
+  '“solve it”, never mid-steam.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, in the kitchen</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — the fridge light</span>\n'+
+  'The fridge light makes a harbour of the lino,\n'+
+  'cold milk, half a lemon, yesterday’s rice.\n'+
+  'I stand in my socks like a keeper off duty,\n'+
+  'reading the shelves for a kinder advice.\n\n'+
+  '<span class="label">Chorus — kettle</span>\n'+
+  'Put the kettle on, we don’t have to solve it,\n'+
+  'steam on the window, the street gone quiet.\n'+
+  'Two mugs from the cupboard, one of them chipped —\n'+
+  'that’s the good one. That’s how you can tell it’s ours.\n\n'+
+  '<span class="label">Verse — objects, not explanations</span>\n'+
+  'A spoon in the sink. A sock by the dryer.\n'+
+  'Your coat on the stool where you left it at ten.\n'+
+  'The clock says two and the clock is not lying,\n'+
+  'it just doesn’t know what the hour is for, then.\n\n'+
+  '<span class="label">Bridge — sing once, to the window</span>\n'+
+  'Every house has a room that stays awake longest,\n'+
+  'not the bedroom, not the hall with its light.\n'+
+  'It’s the one with the kettle, the bowl, the two stools —\n'+
+  'the small lit harbour at the edge of the night.\n\n'+
+  '<span class="label">Chorus — kettle, again, softer</span>\n'+
+  'Put the kettle on, we don’t have to solve it,\n'+
+  'steam on the window, the street gone quiet.\n'+
+  'Two mugs from the cupboard, one of them chipped —\n'+
+  'that’s the good one. That’s how you can tell it’s ours.\n\n'+
+  '<span class="label">Outro — click</span>\n'+
+  'Then the kettle clicks off and the room lets us go,\n'+
+  'fridge still humming its one patient note.\n'+
+  'Leave the mugs. Leave the coat. Leave the light as it is —\n'+
+  'some harbours you keep by not needing a boat.'+
+  '</div>';
+}
+
+function harbourHTML(){
+  return '<h2>4. Harbour at First Light</h2>'+
+  '<p class="meta">F major · 4/4 · quarter = 56, tide-time not marching time · the second chair, outdoors</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The harbour from its two-line floor plan: a bollard with wet rope, a thermos by a bench whose dry end is left for you, one gull on a post doing nothing at all, boats still asleep, and the lamp turned off because the sky can carry it.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#1b2733" stroke="#3d4a73"/>'+
+  // dawn: grey giving way to pink, last star going
+  '<rect x="30" y="30" width="460" height="66" fill="#33415e"/>'+
+  '<rect x="30" y="96" width="460" height="34" fill="#c97e8a"/>'+
+  '<rect x="30" y="118" width="460" height="22" fill="#e8a0a8"/>'+
+  '<circle cx="410" cy="116" r="16" fill="#f7c873"/>'+
+  '<path d="M92,52 l2,6 6,0 -5,4 2,6 -5,-4 -5,4 2,-6 -5,-4 6,0 Z" fill="#f2ead8" opacity="0.75"/>'+
+  '<text x="46" y="50" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">before the gulls</text>'+
+  // water, pink on it
+  '<rect x="30" y="140" width="460" height="86" fill="#24405e"/>'+
+  '<g stroke="#e8a0a8" stroke-width="3" stroke-linecap="round" opacity="0.8">'+
+  '<path d="M356,158 h64 M382,176 h84 M340,196 h52 M120,168 h58 M84,190 h76"/></g>'+
+  '<g stroke="#7fa3c4" stroke-width="2" stroke-linecap="round" opacity="0.7">'+
+  '<path d="M60,154 h70 M196,182 h64 M230,206 h88"/></g>'+
+  // boats still asleep, names read aloud
+  '<g stroke="#141a2e" stroke-width="3"><path d="M128,140 L128,84 M128,92 L160,140 M128,104 L102,140"/></g>'+
+  '<path d="M92,140 h84 l-14,16 h-56 Z" fill="#141a2e"/>'+
+  '<text x="104" y="152" fill="#c9bfa6" font-family="Georgia,serif" font-size="11">asleep</text>'+
+  '<g stroke="#141a2e" stroke-width="3"><path d="M448,140 L448,96 M448,104 L472,140"/></g>'+
+  '<path d="M420,140 h62 l-10,13 h-42 Z" fill="#141a2e"/>'+
+  // the lamp, off — the sky can carry it
+  '<path d="M66,226 L66,104 M66,104 q22,-8 34,4" stroke="#5a4632" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="104" cy="112" r="9" fill="#8a94a6" stroke="#5a4632" stroke-width="2"/>'+
+  '<text x="112" y="104" fill="#f2c4ce" font-family="Georgia,serif" font-size="13">lamp off — the sky can carry it</text>'+
+  // one gull on a post, doing nothing at all
+  '<rect x="238" y="168" width="10" height="62" fill="#5a4632"/>'+
+  '<ellipse cx="243" cy="156" rx="19" ry="11" fill="#f4ece0"/>'+
+  '<circle cx="260" cy="148" r="8" fill="#f4ece0"/>'+
+  '<path d="M267,148 l13,3 -13,4 Z" fill="#e8a13a"/>'+
+  '<circle cx="262" cy="147" r="1.8" fill="#141a2e"/>'+
+  '<path d="M226,152 q14,-8 28,-2" stroke="#c9bfa6" stroke-width="3" fill="none"/>'+
+  '<text x="196" y="142" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">one gull, doing nothing at all</text>'+
+  // grey stone quay
+  '<path d="M30,226 L490,226 L490,310 L30,310 Z" fill="#4a4f5a"/>'+
+  '<g stroke="#3a3f49" stroke-width="2"><path d="M30,254 H490 M30,282 H490 M120,226 L104,310 M250,226 L244,310 M380,226 L386,310"/></g>'+
+  '<text x="40" y="244" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">grey on the stone</text>'+
+  // bollard, rope still wet, bucket by the wall
+  '<path d="M96,286 v-34 a12,8 0 0 1 24,0 v34 Z" fill="#2b2f38" stroke="#c9bfa6" stroke-width="2"/>'+
+  '<path d="M92,258 q16,10 32,0 M92,268 q16,10 32,0" stroke="#d9c9a3" stroke-width="4" fill="none"/>'+
+  '<path d="M120,262 q60,26 118,2" stroke="#d9c9a3" stroke-width="3" fill="none" stroke-dasharray="1 0" opacity="0.9"/>'+
+  '<path d="M146,292 h30 l-5,18 h-20 Z" fill="#6e7f8f"/>'+
+  '<text x="52" y="326" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">bollard — rope, still wet · bucket</text>'+
+  // crate of oranges, hose coiled twice
+  '<rect x="206" y="272" width="52" height="34" fill="#7a5a34" stroke="#5a4632" stroke-width="2"/>'+
+  '<g fill="#e89a3a"><circle cx="220" cy="272" r="9"/><circle cx="238" cy="268" r="9"/><circle cx="252" cy="274" r="8"/></g>'+
+  '<circle cx="286" cy="292" r="15" fill="none" stroke="#3f5a44" stroke-width="5"/>'+
+  '<circle cx="286" cy="292" r="7" fill="none" stroke="#3f5a44" stroke-width="4"/>'+
+  // bench: thermos, scarf holding a shape, dry end kept
+  '<g fill="#5a4632"><rect x="330" y="252" width="140" height="9" rx="3"/><rect x="330" y="270" width="140" height="9" rx="3"/></g>'+
+  '<g fill="#3a2c20"><rect x="342" y="279" width="9" height="30"/><rect x="448" y="279" width="9" height="30"/></g>'+
+  '<rect x="414" y="243" width="56" height="36" rx="5" fill="#f7c873" opacity="0.32"/>'+
+  '<path d="M352,252 q18,-12 34,-2 l4,26 q-22,8 -42,-2 Z" fill="#a84a5e" stroke="#f2c4ce" stroke-width="2"/>'+
+  '<rect x="318" y="240" width="13" height="32" rx="4" fill="#7fa3c4" stroke="#c9bfa6"/>'+
+  '<rect x="320" y="232" width="9" height="9" rx="2" fill="#c9bfa6"/>'+
+  '<text x="306" y="326" fill="#ffb84d" font-family="Georgia,serif" font-size="13">thermos · scarf · bench end kept dry</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus, or the whole song</h3>'+
+  '<p>Opens on the high f — first light over the harbour wall — and '+
+  'steps down to the bench. In F major the written B sounds as B-flat. '+
+  'Eight bars, about 34 seconds. Breathe after “carry it”. '+
+  'The harbour alone has a full song, and it lives here now: verse, '+
+  'chorus, verse, bridge, chorus, outro — forty bars, about 2 minutes '+
+  '51 seconds, each section lighting on the quay below as it sings. '+
+  'The chorus stays the short option.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="playFull" type="button" class="secondary">▶ Play the whole song</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, on the quay</h3>'+
+  '<div class="verse">'+
+  '<span class="section" id="sec-verse1"><span class="label">Verse — before the gulls</span>\n'+
+  'Wet rope on the bollard, bucket by the wall,\n'+
+  'one gull on a post, doing nothing at all.\n'+
+  'My gloves in my pockets, my breath in a cloud,\n'+
+  'the boats still asleep with their names read aloud.</span>'+
+  '<span class="section" id="sec-chorus1"><span class="label">Chorus — lamp off</span>\n'+
+  'Turn the lamp off now, the sky can carry it,\n'+
+  'pink on the water, grey on the stone.\n'+
+  'Thermos lid for a cup, bench end kept dry —\n'+
+  'first light, and nobody here is alone.</span>'+
+  '<span class="section" id="sec-verse2"><span class="label">Verse — objects</span>\n'+
+  'A crate of oranges, a hose coiled twice,\n'+
+  'bootprints going down where the ramp meets the tide.\n'+
+  'Your scarf on the bench where you left it last night,\n'+
+  'still holding the shape of you, loose at one side.</span>'+
+  '<span class="section" id="sec-bridge"><span class="label">Bridge — sing once, to the water</span>\n'+
+  'Every harbour keeps one hour unhurried,\n'+
+  'between the last star and the first engine’s cough.\n'+
+  'Nothing to mend yet. Nothing departing.\n'+
+  'Just rope, and stone, and the light coming off—</span>'+
+  '<span class="section" id="sec-chorus2"><span class="label">Chorus — lamp off, again, warmer</span>\n'+
+  'Turn the lamp off now, the sky can carry it,\n'+
+  'pink on the water, grey on the stone.\n'+
+  'Thermos lid for a cup, bench end kept dry —\n'+
+  'first light, and nobody here is alone.</span>'+
+  '<span class="section" id="sec-outro"><span class="label">Outro — first engine</span>\n'+
+  'Then an engine coughs, and the gull gives up waiting,\n'+
+  'rope slips the bollard, bucket, gloves, stone.\n'+
+  'Leave the bench dry. Leave the lamp to the daylight.\n'+
+  'Some songs are just harbours, and harbours send you home.</span>'+
+  '</div>';
+}
+
+function greenhouseHTML(){
+  return '<h2>5. The Greenhouse, Rain on Glass</h2>'+
+  '<p class="meta">G minor · 4/4 · quarter = 63, rain-time · the first minor room — hope, in pencil</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The greenhouse from its floor plan: rain writing on the glass roof, seed trays in rows with labels in pencil, your stool on the dry side, and the second watering can left full by the door.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#16241c" stroke="#3d4a73"/>'+
+  // glass roof and back wall, light going blue
+  '<path d="M30,118 L260,44 L490,118 L490,226 L30,226 Z" fill="#2c4250"/>'+
+  '<path d="M30,118 L260,44 L490,118" fill="none" stroke="#a8d5a2" stroke-width="4"/>'+
+  '<g stroke="#7fa3a0" stroke-width="2" opacity="0.8">'+
+  '<path d="M110,92 L110,226 M190,68 L190,226 M260,44 L260,226 M330,68 L330,226 M410,92 L410,226"/>'+
+  '<path d="M30,168 H490 M30,118 H490"/></g>'+
+  // rain, writing on the glass
+  '<g stroke="#cdeac0" stroke-width="2" stroke-linecap="round" opacity="0.75">'+
+  '<path d="M70,86 l-7,18 M96,128 l-7,18 M140,74 l-7,18 M168,132 l-7,18 M222,66 l-7,18 M246,126 l-7,18 M296,70 l-7,18 M352,92 l-7,18 M438,120 l-7,18 M462,160 l-7,18 M84,182 l-7,18 M380,182 l-7,18"/></g>'+
+  '<g fill="#cdeac0" opacity="0.8"><circle cx="128" cy="104" r="2.5"/><circle cx="208" cy="96" r="2.5"/><circle cx="310" cy="116" r="2.5"/><circle cx="452" cy="96" r="2.5"/><circle cx="150" cy="192" r="2.5"/></g>'+
+  '<text x="44" y="56" fill="#cdeac0" font-family="Georgia,serif" font-size="13">rain, writing on the glass</text>'+
+  '<text x="352" y="56" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">light going blue</text>'+
+  // cracked pane, humming a thin little tune
+  '<g stroke="#f2ead8" stroke-width="1.6" opacity="0.9">'+
+  '<path d="M370,140 L344,122 M370,140 L398,124 M370,140 L404,146 M370,140 L388,162 M370,140 L350,160 M370,140 L338,142"/></g>'+
+  '<circle cx="370" cy="140" r="3" fill="#f2ead8"/>'+
+  '<text x="330" y="112" fill="#f2ead8" font-family="Georgia,serif" font-size="12">cracked pane, humming</text>'+
+  // bench with seed trays, labels in pencil
+  '<rect x="86" y="232" width="300" height="10" rx="3" fill="#5a4632"/>'+
+  '<g fill="#3a2c20"><rect x="100" y="242" width="9" height="44"/><rect x="362" y="242" width="9" height="44"/></g>'+
+  '<g>'+
+  '<rect x="98" y="210" width="82" height="22" rx="3" fill="#2e2118" stroke="#7a5a34" stroke-width="2"/>'+
+  '<rect x="192" y="210" width="82" height="22" rx="3" fill="#2e2118" stroke="#7a5a34" stroke-width="2"/>'+
+  '<rect x="286" y="210" width="82" height="22" rx="3" fill="#2e2118" stroke="#7a5a34" stroke-width="2"/></g>'+
+  // green things, not up yet — a few brave sprouts
+  '<g stroke="#a8d5a2" stroke-width="2.4" stroke-linecap="round" fill="none">'+
+  '<path d="M116,210 q-2,-10 -8,-13 M116,210 q2,-10 8,-13 M150,210 q0,-9 -6,-12 M150,210 q1,-9 7,-12"/>'+
+  '<path d="M216,210 q-2,-10 -8,-13 M216,210 q2,-10 8,-13 M248,210 q0,-8 -6,-11"/>'+
+  '<path d="M312,210 q-2,-10 -8,-13 M312,210 q2,-10 8,-13 M342,210 q1,-8 7,-11"/></g>'+
+  // labels in pencil, names for green things
+  '<g fill="#eef3e4"><rect x="122" y="194" width="26" height="14" rx="2" transform="rotate(-6 135 201)"/>'+
+  '<rect x="220" y="194" width="26" height="14" rx="2" transform="rotate(4 233 201)"/>'+
+  '<rect x="316" y="194" width="26" height="14" rx="2" transform="rotate(-4 329 201)"/></g>'+
+  '<g stroke="#8a94a6" stroke-width="1.4"><path d="M126,201 h18 M224,201 h18 M320,201 h18"/></g>'+
+  '<text x="104" y="262" fill="#cdeac0" font-family="Georgia,serif" font-size="13">seed trays — labels in pencil</text>'+
+  // twine, one end gone wandering; trowel where it was left at noon
+  '<circle cx="150" cy="278" r="13" fill="#d9c9a3"/>'+
+  '<g stroke="#a68f5e" stroke-width="2" fill="none"><path d="M139,270 q11,8 22,0 M139,279 q11,8 22,0 M144,267 q6,11 12,22"/></g>'+
+  '<path d="M163,282 q34,14 62,2 q22,-9 40,4" stroke="#d9c9a3" stroke-width="2.4" fill="none"/>'+
+  '<path d="M292,282 l26,-8 -4,10 -20,6 Z" fill="#8a94a6"/>'+
+  '<rect x="272" y="284" width="22" height="7" rx="3" fill="#7a5a34" transform="rotate(-14 283 287)"/>'+
+  '<text x="176" y="306" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">twine, wandering · trowel at noon</text>'+
+  // your stool, dry side to the weather
+  '<ellipse cx="62" cy="252" rx="24" ry="7" fill="#7a5a34"/>'+
+  '<g stroke="#5a4632" stroke-width="5" stroke-linecap="round"><path d="M48,258 L42,292 M76,258 L82,292"/></g>'+
+  '<rect x="38" y="232" width="48" height="58" rx="8" fill="#f7c873" opacity="0.16"/>'+
+  '<text x="36" y="326" fill="#ffb84d" font-family="Georgia,serif" font-size="13">your stool, dry side</text>'+
+  // door, latch lifted; second can full by it
+  '<rect x="416" y="150" width="58" height="136" fill="#1e3328" stroke="#a8d5a2" stroke-width="2"/>'+
+  '<circle cx="428" cy="222" r="4" fill="#ffb84d"/>'+
+  '<text x="420" y="140" fill="#c9bfa6" font-family="Georgia,serif" font-size="12">latch lifts soft</text>'+
+  '<path d="M398,286 v-26 a10,7 0 0 1 20,0 v26 Z" fill="#4a7a5e" stroke="#cdeac0" stroke-width="2"/>'+
+  '<path d="M398,272 L376,258 M376,258 l-6,-2 3,8 Z" fill="#4a7a5e" stroke="#cdeac0" stroke-width="2"/>'+
+  '<path d="M418,264 q14,4 12,16" stroke="#cdeac0" stroke-width="3" fill="none"/>'+
+  '<text x="296" y="326" fill="#a8d5a2" font-family="Georgia,serif" font-size="13">second can, full, by the door</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>The walk’s first minor room. The chorus breaks the old habit: '+
+  'it doesn’t open high, it climbs from the low B-flat and peaks '+
+  'mid-line on the E-flat — rain finding the cracked pane — then '+
+  'settles back to the bench. In G minor the written B and E sound '+
+  'flat. Eight bars, about 30 seconds. Breathe after “listening”.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, among the trays</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — the latch</span>\n'+
+  'Latch lifts soft and the warm air finds me,\n'+
+  'rain writing fast on the roof overhead.\n'+
+  'Seed trays in rows with their labels in pencil —\n'+
+  'names for green things that aren’t up yet.\n\n'+
+  '<span class="label">Chorus — rain on the glass</span>\n'+
+  'Rain on the glass, and the green things listening,\n'+
+  'trays in their rows and the light going blue.\n'+
+  'I left the second can full by the door —\n'+
+  'somebody ought to be ready for you.\n\n'+
+  '<span class="label">Verse — objects, not explanations</span>\n'+
+  'Twine in a ball with one end gone wandering,\n'+
+  'trowel in the soil where I left it at noon.\n'+
+  'Your stool by the bench, dry side to the weather,\n'+
+  'a cracked pane humming a thin little tune.\n\n'+
+  '<span class="label">Bridge — sing once, to the rain</span>\n'+
+  'Every keeper keeps one room for beginning,\n'+
+  'not for the harvest, not yet for the show.\n'+
+  'Just trays, and twine, and a name in pencil —\n'+
+  'the part of the song where the green things grow.\n\n'+
+  '<span class="label">Chorus — rain on the glass, again, warmer</span>\n'+
+  'Rain on the glass, and the green things listening,\n'+
+  'trays in their rows and the light going blue.\n'+
+  'I left the second can full by the door —\n'+
+  'somebody ought to be ready for you.\n\n'+
+  '<span class="label">Outro — rain letting up</span>\n'+
+  'Then the rain lets up and the glass goes quiet,\n'+
+  'latch, wet coat, labels, stool.\n'+
+  'Leave the second can full. Leave the names in pencil.\n'+
+  'Some songs are greenhouses, and greenhouses keep you.'+
+  '</div>';
+}
+
+function lampRoomHTML(){
+  return '<h2>6. The Lamp Room, Last Watch</h2>'+
+  '<p class="meta">B-flat major · 5/4 · quarter = 66, lamp-time — three beats turning toward the water, two coming back · the keeper’s own room</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The lamp room from its two-line floor plan: the lamp turning at the centre, its beam going out over dark water where ships pass with windows lit gold, room for two at the rail, and below, a logbook and pencil beside a second mug kept on the warm side. There is no second chair in a lamp room.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#10172b" stroke="#3d4a73"/>'+
+  // night sea beyond the glass, ships going past, windows lit gold
+  '<rect x="42" y="42" width="436" height="150" fill="#16223f"/>'+
+  '<g fill="#f2ead8"><circle cx="78" cy="66" r="2"/><circle cx="140" cy="54" r="1.6"/>'+
+  '<circle cx="392" cy="58" r="2"/><circle cx="448" cy="82" r="1.6"/><circle cx="340" cy="76" r="1.4"/></g>'+
+  '<path d="M42,150 H478" stroke="#4a6a9a" stroke-width="2"/>'+
+  '<g stroke="#7fa3c4" stroke-width="2" stroke-linecap="round" opacity="0.65">'+
+  '<path d="M58,168 h58 M150,182 h72 M330,170 h66 M404,184 h54"/></g>'+
+  // two ships, small and far, windows gold
+  '<g><path d="M66,150 h74 l-12,12 h-50 Z" fill="#0b1020"/>'+
+  '<rect x="88" y="136" width="30" height="14" fill="#0b1020"/>'+
+  '<g fill="#f7c873"><rect x="93" y="140" width="5" height="5"/><rect x="102" y="140" width="5" height="5"/><rect x="111" y="140" width="5" height="5"/></g></g>'+
+  '<g><path d="M382,150 h66 l-10,11 h-46 Z" fill="#0b1020"/>'+
+  '<rect x="402" y="138" width="24" height="12" fill="#0b1020"/>'+
+  '<g fill="#f7c873"><rect x="406" y="141" width="5" height="5"/><rect x="415" y="141" width="5" height="5"/></g></g>'+
+  '<text x="52" y="58" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">ships going past, windows lit gold</text>'+
+  // the beam, turning: three beats out, two coming back
+  '<path d="M260,122 L478,74 L478,150 Z" fill="#f7c873" opacity="0.20"/>'+
+  '<path d="M260,122 L42,96 L42,168 Z" fill="#f7c873" opacity="0.10"/>'+
+  // glass panes of the lamp room, steam writing names it won't hold
+  '<g stroke="#4a6a9a" stroke-width="3"><path d="M128,42 V192 M392,42 V192"/></g>'+
+  '<path d="M356,176 q6,-16 0,-30 M370,178 q6,-18 0,-34" stroke="#f2ead8" fill="none" stroke-width="2.4" opacity="0.55"/>'+
+  // the lamp itself, at the centre of the walk
+  '<circle cx="260" cy="122" r="52" fill="#f7c873" opacity="0.16"/>'+
+  '<circle cx="260" cy="122" r="34" fill="#2b2118" stroke="#e8a13a" stroke-width="3"/>'+
+  '<g stroke="#e8a13a" stroke-width="2.4" fill="none">'+
+  '<path d="M232,98 a34,34 0 0 1 56,0 M228,122 h64 M232,146 a34,34 0 0 0 56,0"/>'+
+  '<path d="M260,88 v68 M240,94 q-8,28 0,56 M280,94 q8,28 0,56"/></g>'+
+  '<circle cx="260" cy="122" r="15" fill="#ffe9b8"/>'+
+  '<circle cx="260" cy="122" r="7" fill="#fff8e6"/>'+
+  '<path d="M244,156 h32 l6,22 h-44 Z" fill="#3a2c20" stroke="#e8a13a" stroke-width="2"/>'+
+  '<rect x="252" y="178" width="16" height="34" fill="#3a2c20" stroke="#5a4632"/>'+
+  '<text x="212" y="80" fill="#ffb84d" font-family="Georgia,serif" font-size="13">lamp, turning</text>'+
+  // coat still damp, beanie where the gulls go by, a star in the coat
+  '<path d="M66,206 q16,-10 32,0 l5,58 q-21,8 -42,0 Z" fill="#2f3c66" stroke="#7fa3c4" stroke-width="2"/>'+
+  '<path d="M74,222 l2,6 6,0 -5,4 2,6 -5,-4 -5,4 2,-6 -5,-4 6,0 Z" fill="#f7c873"/>'+
+  '<path d="M118,202 a15,11 0 0 1 30,0 Z" fill="#f2ead8"/>'+
+  '<rect x="116" y="200" width="34" height="7" rx="3" fill="#d9c9a3"/>'+
+  '<text x="48" y="290" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">coat still damp · beanie hung</text>'+
+  // the rail: room for two, and no chair — that turned out to be enough
+  '<g stroke="#e8a13a" stroke-width="5" stroke-linecap="round">'+
+  '<path d="M168,222 H452 M168,244 H452"/></g>'+
+  '<g stroke="#8a6428" stroke-width="5" stroke-linecap="round">'+
+  '<path d="M184,214 V262 M260,214 V262 M356,214 V262 M436,214 V262"/></g>'+
+  '<rect x="262" y="210" width="92" height="42" rx="8" fill="#f7c873" opacity="0.14"/>'+
+  '<text x="300" y="208" fill="#ffb84d" font-family="Georgia,serif" font-size="13">room at the rail, for two</text>'+
+  // logbook and pencil, keys, oil on a rag
+  '<rect x="176" y="276" width="86" height="10" rx="3" fill="#5a4632"/>'+
+  '<path d="M186,276 v-16 h30 v16 M216,276 v-16 h30 v16" fill="#f4ece0" stroke="#8a6428" stroke-width="2"/>'+
+  '<g stroke="#8a94a6" stroke-width="1.6"><path d="M191,266 h20 M191,271 h20 M221,266 h20 M221,271 h20"/></g>'+
+  '<path d="M252,272 l24,-7 -3,8 -21,5 Z" fill="#e8a13a"/>'+
+  '<circle cx="292" cy="284" r="7" fill="none" stroke="#f7c873" stroke-width="3"/>'+
+  '<path d="M298,290 l10,8 M304,294 l6,-2" stroke="#f7c873" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M326,282 q14,-10 26,0 q-4,12 -14,12 q-10,0 -12,-12 Z" fill="#c9bfa6" opacity="0.8"/>'+
+  '<text x="168" y="306" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">logbook, pencil · keys · oil on a rag</text>'+
+  // two mugs; the second on the warm side, steam still rising
+  '<rect x="388" y="262" width="20" height="17" rx="3" fill="#5b84c4"/>'+
+  '<path d="M408,266 q10,4 0,10" stroke="#5b84c4" stroke-width="3" fill="none"/>'+
+  '<rect x="426" y="262" width="20" height="17" rx="3" fill="#e89a5a"/>'+
+  '<path d="M446,266 q10,4 0,10" stroke="#e89a5a" stroke-width="3" fill="none"/>'+
+  '<path d="M433,256 q4,-8 0,-14 M441,256 q4,-8 0,-14" stroke="#f2ead8" fill="none" stroke-width="2.2" opacity="0.85"/>'+
+  '<rect x="420" y="252" width="38" height="34" rx="8" fill="#f7c873" opacity="0.18"/>'+
+  '<text x="372" y="306" fill="#ffb84d" font-family="Georgia,serif" font-size="13">second mug, warm side</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>The walk’s centre, and its only 5/4: three beats turning toward '+
+  'the water, two coming back. The chorus circles to the same d the way '+
+  'the beam returns to the same stretch of sea, and only climbs the '+
+  'rail — B-flat, c, d, E-flat, f — in its last phrase. In B-flat major '+
+  'the written B and E sound flat. Eight bars, about 36 seconds. '+
+  'Breathe after “water”.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, in the lamp room</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — the stairs, counted</span>\n'+
+  'Ninety-one steps and my coat still damp,\n'+
+  'keys in my pocket, the logbook dry.\n'+
+  'I wind the evening up like a clock\n'+
+  'and hang my beanie where the gulls go by.\n\n'+
+  '<span class="label">Chorus — turn, lamp, turn</span>\n'+
+  'Turn, lamp, turn, and I’ll sing to the water,\n'+
+  'ships going past with their windows lit gold.\n'+
+  'Room at the rail, and a mug keeping warm —\n'+
+  'nobody watches this light alone.\n\n'+
+  '<span class="label">Verse — objects, not explanations</span>\n'+
+  'Pencil worn down to a keeper’s thumb,\n'+
+  'oil on a rag, and a star in my coat.\n'+
+  'Your mug on the warm side, nobody’s claimed it,\n'+
+  'steam writing names that the glass won’t hold.\n\n'+
+  '<span class="label">Bridge — sing once, to the ships</span>\n'+
+  'Every keeper keeps one watch unhurried,\n'+
+  'between the last gull and the first grey shore.\n'+
+  'Nothing to signal. Nothing in danger.\n'+
+  'Just light, going round, asking nothing more.\n\n'+
+  '<span class="label">Chorus — turn, lamp, turn, again, warmer</span>\n'+
+  'Turn, lamp, turn, and I’ll sing to the water,\n'+
+  'ships going past with their windows lit gold.\n'+
+  'Room at the rail, and a mug keeping warm —\n'+
+  'nobody watches this light alone.\n\n'+
+  '<span class="label">Outro — last watch, handed over</span>\n'+
+  'Then the sky takes the watch and the lamp rests,\n'+
+  'logbook, pencil, keys, shore.\n'+
+  'Leave the rail clear. Leave the mug warm.\n'+
+  'Some songs are lamp rooms, and lamp rooms keep more.'+
+  '</div>';
+}
+
+function hallwayHTML(){
+  return '<h2>7. The Hallway, Slippers Waiting</h2>'+
+  '<p class="meta">E major · 2/4 · quarter = 76, doorstep time — two beats a step, the quickest tempo in the set · the room made for me</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The hallway from its two-line floor plan: a coat on its hook with the second hook bare beside it, light under the door at the far end, my shoes toes in by the door and the slippers waiting toes out on the worn mat, a satchel set down, and a note on the little table — soup in the pot, eat slow.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#1d2440" stroke="#3d4a73"/>'+
+  // corridor walls, converging on the far door
+  '<path d="M30,30 H490 V310 H30 Z" fill="#232e52"/>'+
+  '<path d="M30,30 L196,84 H324 L490,30 Z" fill="#2a3357"/>'+
+  '<path d="M30,310 L196,256 H324 L490,310 Z" fill="#3a2c20"/>'+
+  '<path d="M30,30 L196,84 V256 L30,310 Z" fill="#26304f"/>'+
+  '<path d="M490,30 L324,84 V256 L490,310 Z" fill="#1e2745"/>'+
+  '<path d="M196,84 H324 V256 H196 Z" fill="#2f3c66"/>'+
+  // hall light, left on though the hour is late
+  '<circle cx="260" cy="58" r="30" fill="#f7c873" opacity="0.22"/>'+
+  '<circle cx="260" cy="58" r="10" fill="#ffe9b8"/>'+
+  '<path d="M260,30 v18" stroke="#8a6428" stroke-width="3"/>'+
+  '<text x="292" y="54" fill="#ffb84d" font-family="Georgia,serif" font-size="13">hall light, left on</text>'+
+  // the far door, and the light under it
+  '<rect x="226" y="104" width="68" height="152" fill="#4a3524" stroke="#8a6428" stroke-width="3"/>'+
+  '<rect x="238" y="118" width="44" height="52" fill="none" stroke="#6e4f1f" stroke-width="3"/>'+
+  '<rect x="238" y="184" width="44" height="52" fill="none" stroke="#6e4f1f" stroke-width="3"/>'+
+  '<circle cx="282" cy="184" r="4" fill="#ffb84d"/>'+
+  '<path d="M226,256 H294 L330,286 H190 Z" fill="#f7c873" opacity="0.55"/>'+
+  '<rect x="226" y="252" width="68" height="5" fill="#ffe9b8"/>'+
+  '<text x="336" y="248" fill="#ffb84d" font-family="Georgia,serif" font-size="13">light under the door</text>'+
+  // coat hook, second hook bare — left wall
+  '<path d="M74,96 q10,-8 16,2 M132,108 q10,-8 16,2" stroke="#ffb84d" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M58,104 q18,-12 36,0 l7,74 q-25,10 -50,0 Z" fill="#2f3c66" stroke="#7fa3c4" stroke-width="2"/>'+
+  '<path d="M70,124 l2,6 6,0 -5,4 2,6 -5,-4 -5,4 2,-6 -5,-4 6,0 Z" fill="#f7c873"/>'+
+  '<text x="46" y="80" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">coat hook · second hook bare</text>'+
+  '<text x="112" y="138" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">bare</text>'+
+  // note on the little table, right wall: four words, no hurry
+  '<rect x="392" y="196" width="72" height="10" rx="3" fill="#8a6428"/>'+
+  '<rect x="400" y="206" width="8" height="44" fill="#6e4f1f"/>'+
+  '<rect x="448" y="206" width="8" height="44" fill="#6e4f1f"/>'+
+  '<rect x="404" y="168" width="48" height="28" rx="2" fill="#f4ece0" transform="rotate(-4 428 182)"/>'+
+  '<g stroke="#8a94a6" stroke-width="2"><path d="M410,178 h34 M410,186 h26"/></g>'+
+  '<text x="368" y="156" fill="#ffb84d" font-family="Georgia,serif" font-size="13">a note: eat slow</text>'+
+  // the worn mat, satchel set down where it is worn thin
+  '<path d="M150,310 L210,262 H312 L376,310 Z" fill="#5a4632"/>'+
+  '<path d="M178,310 L222,274 H300 L346,310 Z" fill="#6e5638" opacity="0.8"/>'+
+  '<path d="M118,282 q22,-16 44,0 l4,28 h-52 Z" fill="#7a4a2b" stroke="#4a2f1a" stroke-width="2"/>'+
+  '<path d="M128,272 q12,-14 24,0" stroke="#4a2f1a" stroke-width="4" fill="none"/>'+
+  '<circle cx="150" cy="292" r="5" fill="#e8a13a"/>'+
+  '<text x="52" y="330" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">satchel, on the worn mat</text>'+
+  // my shoes, toes in; the slippers waiting, toes out
+  '<g fill="#141a2e" stroke="#7fa3c4" stroke-width="2">'+
+  '<path d="M216,286 q-4,-20 8,-26 q10,8 8,26 Z"/>'+
+  '<path d="M240,286 q-4,-20 8,-26 q10,8 8,26 Z"/></g>'+
+  '<text x="196" y="252" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">my shoes, toes in</text>'+
+  '<g fill="#e89a5a" stroke="#b96a32" stroke-width="2">'+
+  '<path d="M292,300 q16,4 14,-12 q-14,-6 -20,2 q-2,8 6,10 Z"/>'+
+  '<path d="M326,300 q16,4 14,-12 q-14,-6 -20,2 q-2,8 6,10 Z"/></g>'+
+  '<path d="M282,292 h64" stroke="#f7c873" stroke-width="2" opacity="0.7"/>'+
+  '<text x="306" y="330" fill="#ffb84d" font-family="Georgia,serif" font-size="13">slippers waiting, toes out</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>After the lamp room’s height, the shortest metre in the set: '+
+  '2/4, two beats a step, and the quickest tempo — coming home is '+
+  'quicker than keeping watch. The chorus climbs the stairs of the '+
+  'scale, B, C-sharp, D-sharp, E, and comes back down them; nothing '+
+  'in it circles. In E major the written F, c and d sound sharp. '+
+  'Sixteen bars, about 25 seconds. Breathe after “waiting”. For six '+
+  'places I kept a chair for somebody; this time somebody kept a '+
+  'place for me — the motif didn’t end, it turned around.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, in the hallway</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — the threshold, from outside</span>\n'+
+  'Key in the lock and the lock gives easy,\n'+
+  'hall light left on though the hour is late.\n'+
+  'Coat on the hook and the second hook bare —\n'+
+  'somebody’s kept the doorway awake.\n\n'+
+  '<span class="label">Chorus — slippers waiting</span>\n'+
+  'Shoes by the door and the slippers waiting,\n'+
+  'kettle gone quiet, a cup rinsed clean.\n'+
+  'All this time I kept a chair for somebody —\n'+
+  'somebody kept a place for me.\n\n'+
+  '<span class="label">Verse — objects, not explanations</span>\n'+
+  'Satchel set down where the mat is worn thin,\n'+
+  'star pin catching the hall light’s gold.\n'+
+  'A note on the table, four words, no hurry:\n'+
+  '“Soup’s in the pot. It’s yours. Eat slow.”\n\n'+
+  '<span class="label">Bridge — sing once, to whoever left the light</span>\n'+
+  'Every keeper thinks the keeping is his job,\n'+
+  'lamp lit, rail clear, mug warm, door wide.\n'+
+  'Then one late hall, one pair of slippers —\n'+
+  'and the kept turns out to be keeping him inside.\n\n'+
+  '<span class="label">Chorus — slippers waiting, again, warmer</span>\n'+
+  'Shoes by the door and the slippers waiting,\n'+
+  'kettle gone quiet, a cup rinsed clean.\n'+
+  'All this time I kept a chair for somebody —\n'+
+  'somebody kept a place for me.\n\n'+
+  '<span class="label">Outro — shoes off, home</span>\n'+
+  'Then the hall goes dark and the house goes quiet,\n'+
+  'hook, mat, slippers, door.\n'+
+  'Leave the light off. Leave the cup clean.\n'+
+  'Some songs are hallways, and hallways keep more.'+
+  '</div>';
+}
+
+function libraryHTML(){
+  return '<h2>8. The Library, Closing Time</h2>'+
+  '<p class="meta">D minor · 6/4 · quarter = 58, shelving time — two slow waltzes back to back · the kept place shrunk to a bookmark</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The library from its one-line floor plan: a trolley with one wheel squeaking down the long reading room, green lamps going out row by row, and at the far end the last lamp still burning over a book left open with a second bookmark where the story turns over.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#171d33" stroke="#3d4a73"/>'+
+  // the long room, shelves converging on the far end
+  '<path d="M30,30 H490 V310 H30 Z" fill="#1c2440"/>'+
+  '<path d="M30,30 L200,82 H320 L490,30 Z" fill="#232e52"/>'+
+  '<path d="M30,310 L200,258 H320 L490,310 Z" fill="#33281d"/>'+
+  '<path d="M200,82 H320 V258 H200 Z" fill="#26304f"/>'+
+  // shelf rows left and right, book spines fading into the dark
+  '<g>'+
+  '<path d="M30,70 L200,108 V150 L30,128 Z" fill="#2f3c66"/>'+
+  '<path d="M30,150 L200,168 V208 L30,208 Z" fill="#26304f"/>'+
+  '<path d="M490,70 L320,108 V150 L490,128 Z" fill="#2f3c66"/>'+
+  '<path d="M490,150 L320,168 V208 L490,208 Z" fill="#26304f"/></g>'+
+  '<g stroke="#8a6428" stroke-width="3" opacity="0.7">'+
+  '<path d="M52,82 v38 M78,88 v36 M104,94 v34 M130,99 v32 M156,104 v30"/>'+
+  '<path d="M468,82 v38 M442,88 v36 M416,94 v34 M390,99 v32 M364,104 v30"/></g>'+
+  '<g stroke="#5a6a94" stroke-width="3" opacity="0.6">'+
+  '<path d="M52,164 v36 M82,166 v34 M112,168 v32 M142,170 v30"/>'+
+  '<path d="M468,164 v36 M438,166 v34 M408,168 v32 M378,170 v30"/></g>'+
+  '<text x="44" y="56" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">shelves, going quiet</text>'+
+  // reading tables, chairs pushed in, lamps going out row by row
+  '<g>'+
+  '<path d="M120,238 h280 l22,34 H98 Z" fill="#4a3524"/>'+
+  '<path d="M168,204 h184 l14,22 H154 Z" fill="#3d2c1e"/>'+
+  '<path d="M202,180 h116 l9,14 H193 Z" fill="#33261a"/></g>'+
+  // near row: lamp out; middle row: lamp dimming; far row: last lamp lit
+  '<path d="M260,238 v-34" stroke="#3d4a73" stroke-width="4"/>'+
+  '<path d="M232,206 a28,16 0 0 1 56,0 Z" fill="#1e3a2e" stroke="#2e5a44" stroke-width="2"/>'+
+  '<text x="296" y="212" fill="#8a94a6" font-family="Georgia,serif" font-size="13">this row, out</text>'+
+  '<circle cx="260" cy="186" r="26" fill="#7fc98a" opacity="0.14"/>'+
+  '<path d="M260,206 v-26" stroke="#3d4a73" stroke-width="4"/>'+
+  '<path d="M238,182 a22,13 0 0 1 44,0 Z" fill="#24513a" stroke="#3d7a56" stroke-width="2"/>'+
+  '<circle cx="260" cy="188" r="5" fill="#bfe6c4" opacity="0.65"/>'+
+  '<text x="296" y="182" fill="#9fc7a8" font-family="Georgia,serif" font-size="13">this row, going</text>'+
+  '<circle cx="260" cy="146" r="38" fill="#a8e0ae" opacity="0.22"/>'+
+  '<path d="M260,180 v-24" stroke="#3d4a73" stroke-width="4"/>'+
+  '<path d="M241,158 a19,11 0 0 1 38,0 Z" fill="#2e6b47" stroke="#57a874" stroke-width="2"/>'+
+  '<circle cx="260" cy="161" r="6" fill="#e6ffd9"/>'+
+  '<text x="306" y="150" fill="#bfe6c4" font-family="Georgia,serif" font-size="13">last lamp, far end</text>'+
+  // the book left open under the last lamp, second bookmark in it
+  '<path d="M228,196 q16,-8 32,0 q16,-8 32,0 v14 q-16,-8 -32,0 q-16,-8 -32,0 Z" fill="#f4ece0"/>'+
+  '<path d="M260,188 v22" stroke="#c9bfa6" stroke-width="2"/>'+
+  '<path d="M282,186 l6,20 l-5,-4 l-5,4 Z" fill="#e8a13a"/>'+
+  '<text x="330" y="202" fill="#ffb84d" font-family="Georgia,serif" font-size="13">second bookmark</text>'+
+  // trolley, one wheel squeaking, returns loaded; date stamp dry
+  '<g>'+
+  '<rect x="66" y="238" width="66" height="44" rx="4" fill="#2a3357" stroke="#7fa3c4" stroke-width="2"/>'+
+  '<path d="M66,254 h66" stroke="#7fa3c4" stroke-width="2"/>'+
+  '<rect x="74" y="242" width="10" height="10" fill="#8a6428"/><rect x="88" y="242" width="10" height="10" fill="#5a6a94"/>'+
+  '<rect x="74" y="258" width="10" height="10" fill="#5a6a94"/><rect x="88" y="258" width="10" height="10" fill="#8a6428"/>'+
+  '<path d="M132,246 q14,-4 16,8" stroke="#7fa3c4" stroke-width="3" fill="none"/>'+
+  '<circle cx="80" cy="292" r="8" fill="#141a2e" stroke="#7fa3c4" stroke-width="2"/>'+
+  '<circle cx="120" cy="292" r="8" fill="#141a2e" stroke="#ffb84d" stroke-width="2"/>'+
+  '<path d="M120,278 q4,-8 10,-8 M128,284 q8,-4 12,2" stroke="#ffb84d" stroke-width="2" fill="none"/></g>'+
+  '<text x="40" y="330" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">trolley, one wheel squeaking</text>'+
+  // the train ticket that slipped from a book, chapter nine
+  '<rect x="392" y="252" width="58" height="30" rx="3" fill="#f4ece0" transform="rotate(6 421 267)"/>'+
+  '<g stroke="#8a94a6" stroke-width="2"><path d="M400,264 h40 M400,272 h28"/></g>'+
+  '<text x="368" y="240" fill="#ffb84d" font-family="Georgia,serif" font-size="13">a ticket, chapter nine</text>'+
+  '<text x="392" y="306" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">where the ships make land</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>After the hallway’s quick step, the slow room: 6/4, two slow '+
+  'waltzes back to back, shelving time. The chorus does the opposite '+
+  'of the hallway — it opens high and comes down the scale, lamps '+
+  'going out row by row, then turns back up once before settling home '+
+  'through the raised leading note. In D minor the written B sounds '+
+  'flat. Four bars, about 25 seconds. Breathe after “room”. No chair '+
+  'this time, no bench, no rail — the kept place has shrunk to a '+
+  'bookmark, kept inside a story for a stranger. Keeping has become '+
+  'lending.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, in the library</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — the closing bell</span>\n'+
+  'Closing bell, and the reading room empties,\n'+
+  'chairs pushed in and the tables bare.\n'+
+  'One green lamp still burning at the far end,\n'+
+  'and a book left open, waiting there.\n\n'+
+  '<span class="label">Chorus — lamps going out</span>\n'+
+  'Lamps going out, row by row, down the long room,\n'+
+  'trolley wheel humming its one-note tune.\n'+
+  'I left a bookmark where the story turns over —\n'+
+  'somebody’s coming back to it soon.\n\n'+
+  '<span class="label">Verse — objects, not explanations</span>\n'+
+  'Date stamp dry and the returns cart loaded,\n'+
+  'pencil marks soft in a stranger’s hand.\n'+
+  'A train ticket slipped from a book I was shelving,\n'+
+  'marking chapter nine, where the ships make land.\n\n'+
+  '<span class="label">Bridge — sing once, to the next reader</span>\n'+
+  'Every keeper thinks a place is a room,\n'+
+  'a chair, a rail, a pair of shoes by a door.\n'+
+  'Then a ticket in a book says somebody was here,\n'+
+  'and left the good part open, and trusted you with more.\n\n'+
+  '<span class="label">Chorus — lamps going out, again, warmer</span>\n'+
+  'Lamps going out, row by row, down the long room,\n'+
+  'trolley wheel humming its one-note tune.\n'+
+  'I left a bookmark where the story turns over —\n'+
+  'somebody’s coming back to it soon.\n\n'+
+  '<span class="label">Outro — keys, lamp, door</span>\n'+
+  'Then the last lamp clicks and the shelves go quiet,\n'+
+  'trolley, ticket, bookmark, door.\n'+
+  'Leave the story open. Leave the place marked.\n'+
+  'Some songs are libraries, and libraries lend more.'+
+  '</div>';
+}
+
+function allotmentHTML(){
+  return '<h2>9. The Allotment, Left Fallow</h2>'+
+  '<p class="meta">A major · 9/8 · dotted quarter = 44, spade time — three slow steps to a row · one bed, resting</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The allotment from its four-word floor plan, one bed resting: a cold-latched winter gate, a path gone soft with rain, last year\u2019s rows showing through the weeds, a spade cleaned bright and hung back on its nail, seed packets squared in a biscuit tin, and a robin working the unturned corner. Nothing is kept here; the bed is empty on purpose.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#232c3d" stroke="#3d4a73"/>'+
+  // winter sky, rain doing the work
+  '<rect x="30" y="30" width="460" height="118" fill="#2c3648"/>'+
+  '<g stroke="#7fa3c4" stroke-width="2" opacity="0.55">'+
+  '<path d="M70,44 l-8,22 M130,38 l-8,22 M196,48 l-8,22 M262,40 l-8,22 M328,48 l-8,22 M394,40 l-8,22 M452,50 l-8,22"/>'+
+  '<path d="M100,86 l-8,22 M228,88 l-8,22 M360,88 l-8,22 M428,92 l-8,22"/></g>'+
+  '<text x="44" y="56" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">rain, doing the work</text>'+
+  // far fence line, bare winter hedge
+  '<path d="M30,148 H490" stroke="#4a5a44" stroke-width="5"/>'+
+  '<g stroke="#3d4a3a" stroke-width="3"><path d="M60,148 v-26 M110,148 v-20 M168,148 v-28 M226,148 v-20 M292,148 v-26 M352,148 v-20 M414,148 v-27 M464,148 v-21"/></g>'+
+  // the one bed, resting — centre deliberately empty of keeping
+  '<path d="M150,176 H430 L462,288 H118 Z" fill="#3a2d20"/>'+
+  '<g stroke="#54402c" stroke-width="4">'+
+  '<path d="M176,182 L152,282 M224,180 L212,284 M272,179 L272,285 M320,179 L332,284 M368,180 L392,282 M410,182 L442,280"/></g>'+
+  '<g stroke="#5a7a4a" stroke-width="3" fill="none">'+
+  '<path d="M196,214 q4,-12 10,-16 M258,238 q-2,-13 5,-19 M346,222 q5,-11 12,-14 M300,262 q3,-11 10,-15 M402,248 q4,-10 11,-13"/></g>'+
+  '<text x="238" y="206" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">one bed, resting</text>'+
+  '<text x="214" y="300" fill="#8a94a6" font-family="Georgia,serif" font-size="13">last year\u2019s rows, through the weeds</text>'+
+  // path gone soft with rain, puddles holding the sky
+  '<path d="M52,310 L128,190 L150,196 L104,310 Z" fill="#4a4238"/>'+
+  '<ellipse cx="98" cy="268" rx="20" ry="6" fill="#7fa3c4" opacity="0.65"/>'+
+  '<ellipse cx="122" cy="224" rx="14" ry="5" fill="#7fa3c4" opacity="0.55"/>'+
+  // the winter gate, latch cold, shut soft
+  '<g stroke="#6a5136" stroke-width="6"><path d="M44,168 V300 M118,168 V300"/></g>'+
+  '<g stroke="#8a6a44" stroke-width="5"><path d="M44,190 H118 M44,232 H118 M44,274 H118 M44,190 L118,274"/></g>'+
+  '<circle cx="112" cy="228" r="6" fill="#c9d4e4"/>'+
+  '<text x="40" y="160" fill="#ffb84d" font-family="Georgia,serif" font-size="13">gate latch, cold</text>'+
+  // spade cleaned bright, hung back on its nail; biscuit tin squared
+  '<g>'+
+  '<path d="M462,168 v64" stroke="#a67c52" stroke-width="6"/>'+
+  '<path d="M450,232 h24 l-5,30 h-14 Z" fill="#c9d4e4"/>'+
+  '<path d="M450,168 h24" stroke="#a67c52" stroke-width="6"/>'+
+  '<circle cx="462" cy="162" r="4" fill="#e8a13a"/></g>'+
+  '<text x="398" y="160" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">spade, hung back</text>'+
+  '<g><rect x="438" y="272" width="42" height="28" rx="4" fill="#8a6428"/>'+
+  '<path d="M438,280 h42" stroke="#e8a13a" stroke-width="3"/>'+
+  '<rect x="446" y="262" width="10" height="12" fill="#f4ece0"/><rect x="459" y="262" width="10" height="12" fill="#bfe6c4"/></g>'+
+  // the robin, working the unturned corner
+  '<g>'+
+  '<ellipse cx="166" cy="252" rx="15" ry="11" fill="#6a5136"/>'+
+  '<circle cx="178" cy="243" r="9" fill="#6a5136"/>'+
+  '<circle cx="181" cy="247" r="6" fill="#c4452c"/>'+
+  '<path d="M186,241 l10,3 l-10,4 Z" fill="#2c2c2c"/>'+
+  '<circle cx="180" cy="241" r="2" fill="#141a2e"/>'+
+  '<path d="M153,250 l-16,8" stroke="#54402c" stroke-width="5"/>'+
+  '<path d="M164,263 v9 M172,263 v9" stroke="#2c2c2c" stroke-width="2"/></g>'+
+  '<text x="52" y="330" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">a robin, working the unturned corner</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>After the library\u2019s slow close, the winter gate: the first '+
+  'A major and the first 9/8 in the set, spade time — three slow '+
+  'steps to a row, and then no steps at all. The chorus climbs '+
+  'E A B to a held C\u266f and comes back down the row it came up, '+
+  'ending on a long A it does not hurry off. In A major the written '+
+  'C, F and G sound sharp. Four bars, about 16 seconds. Breathe '+
+  'after \u201cresting\u201d. Nothing kept this time — no chair, no '+
+  'bookmark, not even a place held for anyone. The floor plan is '+
+  'four words, and the empty bed is not an abandoned one.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, at the gate</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — the gate, in winter</span>\n'+
+  'Gate latch cold and the path gone soft with rain,\n'+
+  'last year\u2019s rows still showing through the weeds.\n'+
+  'I came with a spade and a plan for the morning —\n'+
+  'then I stood there, and I let it be.\n\n'+
+  '<span class="label">Chorus — let it rest</span>\n'+
+  'Let it rest, let the bed lie fallow,\n'+
+  'let the rain do the work I can\u2019t.\n'+
+  'Not every empty place is waiting —\n'+
+  'some are resting, and that\u2019s the plan.\n\n'+
+  '<span class="label">Verse — objects, not explanations</span>\n'+
+  'Spade cleaned bright and hung back on its nail,\n'+
+  'seed packets squared in a biscuit tin.\n'+
+  'A robin working the unturned corner,\n'+
+  'taking what the year left in.\n\n'+
+  '<span class="label">Bridge — sing once, to the keeper who cannot stop</span>\n'+
+  'Every keeper thinks that love is labour,\n'+
+  'lamp lit, rail clear, bed dug, door wide.\n'+
+  'But ground that\u2019s never rested gives out —\n'+
+  'and so does the keeper, in time.\n\n'+
+  '<span class="label">Chorus — let it rest, again, warmer</span>\n'+
+  'Let it rest, let the bed lie fallow,\n'+
+  'let the rain do the work I can\u2019t.\n'+
+  'Not every empty place is waiting —\n'+
+  'some are resting, and that\u2019s the plan.\n\n'+
+  '<span class="label">Outro — latch, spade, gate</span>\n'+
+  'Then the latch clicks soft and the lane goes quiet,\n'+
+  'spade, tin, robin, gate.\n'+
+  'Leave the bed empty. Leave the year in it.\n'+
+  'Some songs are allotments, and allotments wait.'+
+  '</div>';
+}
+
+function commonGreenHTML(){
+  return '<h2>10. The Common Green, No Keeper</h2>'+
+  '<p class="meta">E-flat major · 12/8 · dotted quarter = 40, common time — four slow steps across the grass · ours</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The common green from its one-word floor plan, ours: wet grass shining at dusk, paths worn through and turning blue, a lost glove on the railing, chalk lines half washed away, a bench with three names carved where the paint wore thin, a football asleep in the long grass, a paper cup and a tin, and neighbours standing in a loose arc, singing. No key, no latch, no keeper.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#1d2b3a" stroke="#3d4a73"/>'+
+  // dusk sky, the light going blue over the green
+  '<rect x="30" y="30" width="460" height="104" fill="#26355c"/>'+
+  '<circle cx="448" cy="62" r="13" fill="#f4ece0" opacity="0.9"/>'+
+  '<g fill="#f4ece0" opacity="0.75">'+
+  '<circle cx="86" cy="58" r="2"/><circle cx="176" cy="46" r="2"/><circle cx="300" cy="60" r="2"/><circle cx="386" cy="44" r="2"/></g>'+
+  '<text x="226" y="74" fill="#ffb84d" font-family="Georgia,serif" font-size="26" font-style="italic">ours</text>'+
+  '<text x="44" y="56" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">no key, no latch to lift</text>'+
+  // far hedge and trees, open on every side — no gate anywhere
+  '<path d="M30,134 H490" stroke="#2e4a34" stroke-width="7"/>'+
+  '<g fill="#2e4a34">'+
+  '<circle cx="82" cy="116" r="24"/><circle cx="168" cy="108" r="19"/><circle cx="352" cy="110" r="21"/><circle cx="446" cy="116" r="25"/></g>'+
+  '<g stroke="#3a2d20" stroke-width="6"><path d="M82,134 v-14 M168,134 v-12 M352,134 v-12 M446,134 v-14"/></g>'+
+  // the green itself, wet grass shining
+  '<path d="M30,134 H490 V310 H30 Z" fill="#2c5238"/>'+
+  '<g stroke="#4a7a52" stroke-width="3" fill="none">'+
+  '<path d="M70,292 q3,-13 10,-18 M150,262 q-2,-13 6,-19 M398,288 q3,-12 11,-16 M452,246 q-2,-12 6,-17 M96,196 q3,-11 10,-15 M424,188 q-2,-11 6,-15"/></g>'+
+  '<g fill="#bfe6c4" opacity="0.5">'+
+  '<circle cx="118" cy="284" r="2"/><circle cx="238" cy="296" r="2"/><circle cx="372" cy="270" r="2"/><circle cx="180" cy="210" r="2"/><circle cx="332" cy="204" r="2"/></g>'+
+  // paths worn through, turning blue in the dusk
+  '<path d="M236,310 L258,134 L282,134 L318,310 Z" fill="#5a6a9a" opacity="0.75"/>'+
+  '<path d="M30,238 L490,196 L490,216 L30,262 Z" fill="#5a6a9a" opacity="0.55"/>'+
+  '<text x="330" y="300" fill="#c9d4e4" font-family="Georgia,serif" font-size="13">paths worn through, turning blue</text>'+
+  // chalk lines, half washed away
+  '<g stroke="#f4ece0" stroke-width="4" opacity="0.55" stroke-dasharray="16 12">'+
+  '<path d="M66,252 H196 M66,252 v34 M196,252 v34"/></g>'+
+  '<text x="58" y="240" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">chalk lines, half washed away</text>'+
+  // neighbours in a loose arc, singing — nobody keeping, everybody in it
+  '<g>'+
+  '<circle cx="206" cy="176" r="9" fill="#e8c39a"/><path d="M196,206 q10,-22 20,0 Z" fill="#b8543f"/>'+
+  '<circle cx="244" cy="166" r="9" fill="#8a5a3b"/><path d="M234,196 q10,-22 20,0 Z" fill="#3f6a8a"/>'+
+  '<circle cx="284" cy="166" r="9" fill="#e8c39a"/><path d="M274,196 q10,-22 20,0 Z" fill="#8a6428"/>'+
+  '<circle cx="322" cy="176" r="9" fill="#6a4630"/><path d="M312,206 q10,-22 20,0 Z" fill="#4a7a52"/></g>'+
+  '<g fill="#ffb84d" font-family="Georgia,serif" font-size="17">'+
+  '<text x="222" y="152">\u266a</text><text x="262" y="140">\u266a</text><text x="302" y="152">\u266a</text></g>'+
+  // railing with the lost glove, foreground left
+  '<g stroke="#8a94a6" stroke-width="5"><path d="M44,310 V252 M128,310 V252 M40,258 H132 M40,282 H132"/></g>'+
+  '<g>'+
+  '<path d="M78,258 v-18 a7,7 0 0 1 14,0 v18 Z" fill="#c4452c"/>'+
+  '<path d="M92,250 q12,-4 12,6 q0,8 -12,6" fill="#c4452c"/>'+
+  '<rect x="78" y="256" width="14" height="7" fill="#8a2f1e"/></g>'+
+  '<text x="40" y="330" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">lost glove on the railing</text>'+
+  // bench, three names carved where the paint wore thin
+  '<g>'+
+  '<rect x="366" y="232" width="104" height="10" rx="3" fill="#6a5136"/>'+
+  '<rect x="366" y="250" width="104" height="10" rx="3" fill="#7a5f40"/>'+
+  '<rect x="374" y="260" width="9" height="34" fill="#54402c"/>'+
+  '<rect x="452" y="260" width="9" height="34" fill="#54402c"/>'+
+  '<g stroke="#e8dcc0" stroke-width="2"><path d="M382,255 h14 M408,255 h14 M434,255 h14"/></g></g>'+
+  '<text x="358" y="222" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">bench, three names carved</text>'+
+  // somebody\u2019s football asleep in the long grass; cup and tin
+  '<g><circle cx="164" cy="300" r="13" fill="#f4ece0"/>'+
+  '<path d="M154,292 l10,8 10,-8 M164,300 v13" stroke="#2c2c2c" stroke-width="2" fill="none"/></g>'+
+  '<path d="M216,286 h14 l-3,18 h-8 Z" fill="#f4ece0"/>'+
+  '<rect x="338" y="288" width="16" height="14" rx="2" fill="#c9d4e4"/>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>Past the allotment\u2019s rest, the open green: the first '+
+  'E-flat major and the first 12/8 in the set, common time — four '+
+  'slow steps across the grass, room for other feet to fall in '+
+  'beside yours. The chorus is built to be joined, mostly steps, '+
+  'the same shape twice, one held note where the voices can find '+
+  'each other, ending on a long E-flat — not locked, just home. '+
+  'In E-flat major the written E, A and B sound flat. Four bars, '+
+  'about 24 seconds. Breathe after \u201ctogether\u201d. The floor '+
+  'plan is one word, because the place is not mine to draw: no '+
+  'chair, no bookmark, no bed — only neighbours.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, on the common</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — no key in my pocket</span>\n'+
+  'No key in my pocket, no latch to lift,\n'+
+  'just wet grass shining and the paths worn through.\n'+
+  'I came to keep an eye on the place, as usual —\n'+
+  'then the place kept an eye on me too.\n\n'+
+  '<span class="label">Chorus — sing it together</span>\n'+
+  'Sing on the common, sing it together,\n'+
+  'sing till the paths turn blue.\n'+
+  'No one keeps this place alone now —\n'+
+  'it keeps a place for you.\n\n'+
+  '<span class="label">Verse — objects, not explanations</span>\n'+
+  'Lost glove on the railing, chalk lines half washed away,\n'+
+  'a bench with three names carved where the paint wore thin.\n'+
+  'Somebody\u2019s football asleep in the long grass,\n'+
+  'somebody\u2019s paper cup, somebody\u2019s tin.\n\n'+
+  '<span class="label">Bridge — sing once, to the keeper, kindly</span>\n'+
+  'Every keeper thinks the place needs keeping,\n'+
+  'one pair of hands, one lamp, one name.\n'+
+  'Then the green fills up with neighbours singing,\n'+
+  'and nobody\u2019s keeping it, all the same.\n\n'+
+  '<span class="label">Chorus — sing it together, again, warmer</span>\n'+
+  'Sing on the common, sing it together,\n'+
+  'sing till the paths turn blue.\n'+
+  'No one keeps this place alone now —\n'+
+  'it keeps a place for you.\n\n'+
+  '<span class="label">Outro — glove, chalk, bench, green</span>\n'+
+  'Then the singing thins and the paths go quiet,\n'+
+  'glove, chalk, bench, green.\n'+
+  'Leave the place unkept. Leave the song in it.\n'+
+  'Some songs are commons, and commons sing.'+
+  '</div>';
+}
+
+function raftHTML(){
+  return '<h2>11. Raft at Christmas Morning</h2>'+
+  '<p class="meta">F major · 4/4 · quarter = 52, raft tempo — slower than the harbour, because a raft does not hurry · open water</p>'+
+  '<div class="scene"><svg viewBox="0 0 520 340" role="img" '+
+  'aria-label="The raft from its one-line floor plan: a bamboo pole, wet end in the river, dry end kept for you. Mist on quiet water, peaks keeping their counsel, first gold on the stone, a lantern the morning is making unnecessary, a thermos gone lukewarm, oranges in a net, bootprints in river-silt, and your scarf tied round the pole, still holding its knot.">'+
+  '<rect x="30" y="30" width="460" height="280" rx="10" fill="#2b3644" stroke="#3d4a73"/>'+
+  // Christmas morning sky: grey going pink, the last star still up
+  '<rect x="30" y="30" width="460" height="118" fill="#46536b"/>'+
+  '<rect x="30" y="96" width="460" height="52" fill="#8a7280"/>'+
+  '<rect x="30" y="128" width="460" height="20" fill="#d9a08a"/>'+
+  '<circle cx="96" cy="58" r="3" fill="#f4ece0"/>'+
+  '<text x="44" y="54" fill="#c9d4e4" font-family="Georgia,serif" font-size="13">the last star</text>'+
+  // peaks keeping their counsel, first gold catching one stone face
+  '<path d="M30,148 L120,64 L190,148 Z" fill="#39465c"/>'+
+  '<path d="M150,148 L268,44 L380,148 Z" fill="#2f3c52"/>'+
+  '<path d="M268,44 L380,148 L300,148 Z" fill="#e8a13a" opacity="0.55"/>'+
+  '<path d="M340,148 L432,78 L490,148 Z" fill="#39465c"/>'+
+  '<text x="356" y="70" fill="#ffb84d" font-family="Georgia,serif" font-size="13">first gold on the stone</text>'+
+  '<text x="44" y="140" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">peaks keeping their counsel</text>'+
+  // the river gone quiet, mist lying on it in bands
+  '<rect x="30" y="148" width="460" height="162" fill="#24344a"/>'+
+  '<g fill="#dfe6ee" opacity="0.35">'+
+  '<ellipse cx="150" cy="172" rx="120" ry="10"/><ellipse cx="380" cy="192" rx="130" ry="11"/>'+
+  '<ellipse cx="180" cy="282" rx="140" ry="10"/></g>'+
+  '<g stroke="#7d9bbd" stroke-width="2" fill="none" opacity="0.7">'+
+  '<path d="M52,214 q26,-7 52,0 M396,232 q26,-7 52,0 M70,258 q22,-6 44,0 M410,272 q22,-6 44,0"/></g>'+
+  '<text x="44" y="204" fill="#c9d4e4" font-family="Georgia,serif" font-size="13">mist on the water</text>'+
+  // silt bank at the edge, bootprints where it gives way
+  '<path d="M30,310 L150,310 L118,272 L30,282 Z" fill="#5c5148"/>'+
+  '<g fill="#3e362f"><ellipse cx="66" cy="296" rx="7" ry="4"/><ellipse cx="92" cy="288" rx="7" ry="4"/>'+
+  '<ellipse cx="112" cy="298" rx="7" ry="4"/></g>'+
+  '<text x="40" y="330" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">bootprints in river-silt</text>'+
+  // the raft itself: bamboo underfoot, lashed poles, dry end lit
+  '<g>'+
+  '<path d="M150,252 L420,232 L448,258 L182,282 Z" fill="#8a7648"/>'+
+  '<g stroke="#6a5a34" stroke-width="3">'+
+  '<path d="M162,258 L432,238 M172,268 L440,248 M184,278 L446,256"/></g>'+
+  '<g stroke="#4a3d24" stroke-width="4"><path d="M210,246 L236,276 M372,236 L398,264"/></g>'+
+  // the dry end, kept — warm light pooled where you sit
+  '<ellipse cx="404" cy="246" rx="44" ry="13" fill="#f7c873" opacity="0.65"/>'+
+  '<text x="352" y="222" fill="#ffb84d" font-family="Georgia,serif" font-size="14">dry end, kept for you</text></g>'+
+  // the pole: wet end down in the river, dry end up in hand,
+  // your scarf tied round it last night, knot loose at one side
+  '<path d="M196,292 L318,158" stroke="#b09a5e" stroke-width="7" stroke-linecap="round"/>'+
+  '<path d="M196,292 L232,252" stroke="#5c6a4a" stroke-width="7" stroke-linecap="round"/>'+
+  '<g><path d="M288,192 q16,-8 22,4 q-14,8 -24,2 Z" fill="#c4452c"/>'+
+  '<path d="M306,196 q14,10 8,26 q-10,-8 -12,-20 Z" fill="#a83a26"/></g>'+
+  '<text x="196" y="186" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">your scarf, still holding its knot</text>'+
+  '<text x="120" y="312" fill="#c9d4e4" font-family="Georgia,serif" font-size="13">wet end</text>'+
+  // one lantern, already outshone — no lamp to turn off
+  '<g><rect x="238" y="224" width="20" height="26" rx="4" fill="#3a4256" stroke="#8a94a6" stroke-width="2"/>'+
+  '<circle cx="248" cy="237" r="6" fill="#f7c873" opacity="0.55"/>'+
+  '<path d="M242,224 q6,-10 12,0" stroke="#8a94a6" stroke-width="2" fill="none"/></g>'+
+  '<text x="206" y="216" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">one lantern; the morning is doing it</text>'+
+  // thermos gone lukewarm, oranges in a net
+  '<g><rect x="282" y="230" width="13" height="24" rx="4" fill="#7d8aa0"/>'+
+  '<rect x="284" y="224" width="9" height="7" rx="2" fill="#5c6a80"/></g>'+
+  '<g><circle cx="322" cy="248" r="9" fill="#e8862e"/><circle cx="340" cy="252" r="9" fill="#f09a3e"/>'+
+  '<circle cx="331" cy="238" r="9" fill="#e8862e"/>'+
+  '<path d="M312,232 q20,-12 40,2 M314,258 q18,10 38,0" stroke="#c9bfa6" stroke-width="1.5" fill="none"/></g>'+
+  '<text x="272" y="300" fill="#c9bfa6" font-family="Georgia,serif" font-size="13">thermos lukewarm, oranges in a net</text>'+
+  '</svg></div>'+
+
+  '<div class="player">'+
+  '<h3>The motif — chorus</h3>'+
+  '<p>The last place, and the walk bookends itself: F major again, '+
+  'the harbour\u2019s key, but slower — quarter = 52 against the '+
+  'harbour\u2019s 56, because a raft does not hurry and neither does '+
+  'Christmas. The chorus opens on the high f, first gold over the '+
+  'peak, and steps down to the dry end. In F major the written B '+
+  'sounds as B\u266d. Eight bars, about 37 seconds. Don\u2019t breathe '+
+  'between \u201cdry\u201d and \u201cend\u201d: the seat is one thought, a '+
+  'breath rule carried all the way from place #1. The floor plan is '+
+  'one line now — pole, wet end, dry end — and the second chair has '+
+  'travelled with us, bench end to raft end. No lamp to turn off '+
+  'here. The morning is doing it.</p>'+
+  '<p><button id="play" type="button">▶ Play the chorus</button>'+
+  '<button id="stop" type="button" class="secondary" disabled>■ Stop</button></p>'+
+  '<p><label for="vol">Volume</label> '+
+  '<input id="vol" type="range" min="0" max="35" value="18" step="1"> '+
+  '<span id="volLabel">quiet</span></p>'+
+  '<p id="status" role="status" aria-live="polite">Ready when you are.</p>'+
+  '</div>'+
+
+  '<h3>The verse, on the raft</h3>'+
+  '<div class="verse">'+
+  '<span class="label">Verse — before the mist lifts</span>\n'+
+  'Bamboo underfoot and the river gone quiet,\n'+
+  'mist on the water, peaks keeping their counsel.\n'+
+  'One pole, one lantern, breath in a small cloud,\n'+
+  'Christmas, and nobody asking for more.\n\n'+
+  '<span class="label">Chorus — the dry end</span>\n'+
+  'Sit at the dry end, the raft will carry it,\n'+
+  'grey on the river, first gold on the stone.\n'+
+  'No lamp to turn off — the morning is doing it.\n'+
+  'Drift a while. Nobody here is alone.\n\n'+
+  '<span class="label">Verse — objects</span>\n'+
+  'A thermos gone lukewarm, oranges in a net,\n'+
+  'bootprints in river-silt where the bank gives way.\n'+
+  'Your scarf round the pole where you tied it last night,\n'+
+  'still holding its knot, loose at one side.\n\n'+
+  '<span class="label">Bridge — sing once, to the mist</span>\n'+
+  'Every river keeps one hour unhurried,\n'+
+  'between the last star and the first engine\u2019s cough.\n'+
+  'Nothing to mend yet. Nothing departing.\n'+
+  'Just bamboo, and water, and the light coming off—\n\n'+
+  '<span class="label">Chorus — the dry end, again, warmer</span>\n'+
+  'Sit at the dry end, the raft will carry it,\n'+
+  'grey on the river, first gold on the stone.\n'+
+  'No lamp to turn off — the morning is doing it.\n'+
+  'Drift a while. Nobody here is alone.\n\n'+
+  '<span class="label">Outro — first engine, far off</span>\n'+
+  'Then an engine coughs somewhere up the valley,\n'+
+  'pole lifts, silt settles, mist lets go of the stone.\n'+
+  'Leave the dry end dry. Leave the morning to the river.\n'+
+  'Some songs are just rafts, and rafts bring you home.'+
+  '</div>';
+}
+
+// Choruses lifted verbatim from each place's chorus-audio page.
+// [note, beats] per place; beat = seconds per beat unit in that song.
+var SONGS={
+ // second-chair-chorus-audio.html (the-second-chair.abc, L:1/4, Q:1/4=72, K:G)
+ 1:{freq:{G3:196.00,A3:220.00,B3:246.94,D4:293.66,E4:329.63,
+          G4:392.00,A4:440.00,B4:493.88},
+    beat:60/72,
+    playing:"Playing the chorus — eight bars, kettle tempo.",
+    done:"Done. The chair is still there.",
+    stopped:"Stopped. The light stays on.",
+    paused:"Paused when you looked away. The light stays on.",
+    chorus:[
+     ["D4",1],["E4",1],["D4",1],["G4",1],
+     ["B4",1],["A4",1],["G4",1],["E4",1],
+     ["D4",1],["E4",1],["G4",1],["A4",1],
+     ["B4",1],["A4",1],["G4",2],
+     ["D4",1],["E4",1],["D4",1],["G4",1],
+     ["B4",1],["A4",1],["G4",1],["E4",1],
+     ["D4",1],["E4",1],["D4",1],["B3",1],
+     ["A3",2],["G3",2]]},
+ // window-seat-chorus-audio.html (window-seat-dawn-train.abc, L:1/8,
+ // Q:3/8=52, K:D — written F and c sound as F#4 and C#5).
+ // Beats are eighth notes: 20 notes, 24 beats, four 6/8 bars.
+ 2:{freq:{D4:293.66,Fs4:369.99,A4:440.00,B4:493.88,
+          Cs5:554.37,D5:587.33},
+    beat:20/52, // dotted quarter = 52, so an eighth is (60/52)/3
+    playing:"Playing the chorus — four bars, train sway.",
+    done:"Done. The window keeps the morning for us.",
+    stopped:"Stopped. The second seat stays kept.",
+    paused:"Paused when you looked away. The second seat stays kept.",
+    chorus:[
+     ["D5",1],["Cs5",1],["B4",1],["A4",1],["Fs4",1],["A4",1],
+     ["B4",1],["A4",1],["Fs4",1],["D4",1],["Fs4",2],
+     ["D5",1],["Cs5",1],["B4",1],["A4",1],["Fs4",1],["A4",1],
+     ["B4",2],["Cs5",1],["D5",3]]},
+ // kitchen-chorus-audio.html (kitchen-at-2am.abc, L:1/4, Q:1/4=60,
+ // K:C — uppercase is the octave from middle C, c is C5).
+ // Beats are quarter notes: 22 notes, 24 beats, eight 3/4 bars.
+ 3:{freq:{C4:261.63,D4:293.66,E4:329.63,G4:392.00,
+          A4:440.00,B4:493.88,C5:523.25},
+    beat:60/60, // one beat per second, clock-time on purpose
+    playing:"Playing the chorus — eight bars, fridge waltz.",
+    done:"Done. Kettle on; we don't have to solve it.",
+    stopped:"Stopped. The chipped mug stays the good one.",
+    paused:"Paused when you looked away. The chipped mug stays the good one.",
+    chorus:[
+     ["C5",1],["B4",1],["A4",1],
+     ["G4",1],["E4",1],["G4",1],
+     ["A4",1],["B4",1],["C5",1],
+     ["B4",2],["G4",1],
+     ["C5",1],["B4",1],["A4",1],
+     ["G4",1],["E4",1],["G4",1],
+     ["A4",1],["G4",1],["E4",1],
+     ["D4",2],["C4",1]]},
+ // harbour-chorus-audio.html (harbour-at-first-light.abc, L:1/4,
+ // Q:1/4=56, K:F — written B sounds as Bb4).
+ // Beats are quarter notes: 26 notes, 32 beats, eight 4/4 bars.
+ 4:{freq:{F4:349.23,G4:392.00,A4:440.00,Bb4:466.16,
+          C5:523.25,D5:587.33,E5:659.25,F5:698.46},
+    beat:60/56, // tide-time, not marching time
+    playing:"Playing the chorus — eight bars, tide tempo.",
+    done:"Done. First light, and nobody here is alone.",
+    stopped:"Stopped. The bench end stays dry.",
+    paused:"Paused when you looked away. The bench end stays dry.",
+    chorus:[
+     ["F5",1],["E5",1],["D5",1],["C5",1],
+     ["D5",1],["C5",1],["A4",2],
+     ["Bb4",1],["C5",1],["D5",1],["C5",1],
+     ["A4",3],["G4",1],
+     ["F5",1],["E5",1],["D5",1],["C5",1],
+     ["D5",1],["C5",1],["A4",1],["G4",1],
+     ["F4",1],["G4",1],["A4",1],["C5",1],
+     ["A4",4]]},
+ // greenhouse-chorus-audio.html (greenhouse-rain-on-glass.abc, L:1/4,
+ // Q:1/4=63, K:Gmin — written B and e sound as Bb4 and Eb5).
+ // Beats are quarter notes: 26 notes, 32 beats, eight 4/4 bars.
+ 5:{freq:{F4:349.23,G4:392.00,A4:440.00,Bb4:466.16,
+          C5:523.25,D5:587.33,Eb5:622.25},
+    beat:60/63, // rain-time, a shade quicker than tide-time
+    playing:"Playing the chorus — eight bars, rain tempo.",
+    done:"Done. The second can stays full by the door.",
+    stopped:"Stopped. The names stay in pencil.",
+    paused:"Paused when you looked away. The names stay in pencil.",
+    chorus:[
+     ["Bb4",1],["D5",1],["C5",1],["Bb4",1],
+     ["A4",1],["Bb4",1],["C5",2],
+     ["D5",1],["Eb5",1],["D5",1],["C5",1],
+     ["Bb4",3],["A4",1],
+     ["Bb4",1],["D5",1],["C5",1],["Bb4",1],
+     ["A4",1],["Bb4",1],["A4",1],["G4",1],
+     ["F4",1],["G4",1],["A4",1],["Bb4",1],
+     ["G4",4]]},
+ // lamp-room-chorus-audio.html (lamp-room-last-watch.abc, L:1/4,
+ // Q:1/4=66, K:Bb — written B and e sound as Bb4 and Eb5).
+ // Beats are quarter notes: 36 notes, 40 beats, eight 5/4 bars.
+ 6:{freq:{A4:440.00,Bb4:466.16,C5:523.25,
+          D5:587.33,Eb5:622.25,F5:698.46},
+    beat:60/66, // lamp-time: three beats out, two coming back
+    playing:"Playing the chorus — eight bars, lamp tempo.",
+    done:"Done. The second mug stays on the warm side.",
+    stopped:"Stopped. Room at the rail, whenever you're back.",
+    paused:"Paused when you looked away. The lamp keeps turning.",
+    chorus:[
+     ["D5",1],["C5",1],["Bb4",1],["C5",1],["D5",1],
+     ["Eb5",1],["D5",1],["C5",1],["Bb4",2],
+     ["D5",1],["C5",1],["Bb4",1],["C5",1],["D5",1],
+     ["F5",1],["Eb5",1],["D5",1],["C5",2],
+     ["D5",1],["C5",1],["Bb4",1],["C5",1],["D5",1],
+     ["Eb5",1],["D5",1],["C5",1],["A4",2],
+     ["Bb4",1],["C5",1],["D5",1],["Eb5",1],["F5",1],
+     ["Eb5",1],["D5",1],["C5",1],["Bb4",2]]},
+ // hallway-chorus-audio.html (hallway-slippers-waiting.abc, L:1/4,
+ // Q:1/4=76, K:E — written F, c and d sound as F#4, C#5, D#5).
+ // Beats are quarter notes: 28 notes, 32 beats, sixteen 2/4 bars.
+ // Note: the source page's BEAT reads 60/66, contradicting its own
+ // .abc (Q:1/4=76) and its "about 25 seconds"; 32 beats at 60/76
+ // is 25.3 s, so doorstep time wins here.
+ 7:{freq:{E4:329.63,Fs4:369.99,A4:440.00,B4:493.88,
+          Cs5:554.37,Ds5:622.25,E5:659.25},
+    beat:60/76, // doorstep time: two beats a step
+    playing:"Playing the chorus — sixteen bars, doorstep tempo.",
+    done:"Done. The slippers stay where they were waiting.",
+    stopped:"Stopped. The hall light stays on, whenever you're back.",
+    paused:"Paused when you looked away. The house keeps quiet.",
+    chorus:[
+     ["B4",1],["Cs5",1],["Ds5",1],["E5",1],
+     ["Ds5",1],["Cs5",1],["B4",2],
+     ["A4",1],["B4",1],["Cs5",1],["Ds5",1],
+     ["Cs5",1],["B4",1],["A4",2],
+     ["B4",1],["Cs5",1],["Ds5",1],["E5",1],
+     ["Ds5",1],["Cs5",1],["B4",2],
+     ["A4",1],["Cs5",1],["B4",1],["A4",1],
+     ["Fs4",1],["E4",1],["E4",2]]},
+ // library-chorus-audio.html (library-closing-time.abc, L:1/4,
+ // Q:1/4=58, K:Dmin — written B sounds as Bb4; ^C is C#4, the
+ // raised leading note settling home).
+ // Beats are quarter notes: 22 notes, 24 beats, four 6/4 bars.
+ // 24 beats at 60/58 is 24.8 s — the source page's "about 25
+ // seconds" checks out; no beat slip here.
+ 8:{freq:{Cs4:277.18,D4:293.66,E4:329.63,F4:349.23,G4:392.00,
+          A4:440.00,Bb4:466.16,C5:523.25,D5:587.33,E5:659.26,
+          F5:698.46},
+    beat:60/58, // shelving time: two slow waltzes back to back
+    playing:"Playing the chorus — four bars, shelving tempo.",
+    done:"Done. The bookmark stays where the story turns over.",
+    stopped:"Stopped. The last lamp stays on, whenever you're back.",
+    paused:"Paused when you looked away. The shelves keep quiet.",
+    chorus:[
+     ["F5",1],["E5",1],["D5",1],["C5",1],["Bb4",1],["A4",1],
+     ["Bb4",1],["C5",1],["D5",2],["C5",1],["Bb4",1],
+     ["F5",1],["E5",1],["D5",1],["C5",1],["Bb4",1],["A4",1],
+     ["G4",1],["F4",1],["E4",1],["Cs4",1],["D4",2]]},
+ // allotment-chorus-audio.html (allotment-left-fallow.abc, L:1/8,
+ // Q:3/8=44, K:A — written C, F and G sound as C#5, F#4, G#4).
+ // Beats are eighth notes: 21 notes, 36 beats, four 9/8 bars.
+ // 36 beats at 20/44 is 16.4 s — the source page's "about 16
+ // seconds" checks out; no beat slip here.
+ 9:{freq:{D4:293.66,E4:329.63,Fs4:369.99,Gs4:415.30,
+          A4:440.00,B4:493.88,Cs5:554.37,D5:587.33},
+    beat:20/44, // dotted quarter = 44, so an eighth is (60/44)/3
+    playing:"Playing the chorus — four bars, spade tempo.",
+    done:"Done. The bed stays fallow, and that is the plan.",
+    stopped:"Stopped. The gate stays latched, whenever you're back.",
+    paused:"Paused when you looked away. The rain keeps working.",
+    chorus:[
+     ["E4",1],["A4",1],["B4",1],["Cs5",3],["B4",2],["A4",1],
+     ["Gs4",1],["Fs4",1],["E4",1],["D4",3],["E4",3],
+     ["E4",1],["A4",1],["B4",1],["Cs5",3],["D5",2],["Cs5",1],
+     ["B4",1],["Gs4",1],["E4",1],["A4",6]]},
+ // common-green-chorus-audio.html (common-green-no-keeper.abc, L:1/8,
+ // Q:3/8=40, K:Eb — written E, A and B sound as Eb4, Ab4, Bb4).
+ // Beats are eighth notes: 21 notes, 48 beats, four 12/8 bars.
+ // 48 beats at 20/40 is 24 s — the source page's "about 24
+ // seconds" checks out; no beat slip here.
+ 10:{freq:{Eb4:311.13,F4:349.23,G4:392.00,Ab4:415.30,
+          Bb4:466.16,C5:523.25,D5:587.33},
+    beat:20/40, // dotted quarter = 40, so an eighth is (60/40)/3
+    playing:"Playing the chorus — four bars, common tempo. Sing along if you like.",
+    done:"Done. The green stays ours, and the paths stay open.",
+    stopped:"Stopped. The common will still be here, whenever you're back.",
+    paused:"Paused when you looked away. The neighbours keep singing.",
+    chorus:[
+     ["Eb4",3],["G4",2],["Bb4",1],["C5",3],["Bb4",2],["G4",1],
+     ["Ab4",3],["C5",2],["Bb4",1],["G4",3],["F4",3],
+     ["Eb4",3],["G4",2],["Bb4",1],["C5",3],["D5",2],["C5",1],
+     ["Bb4",3],["Ab4",2],["G4",1],["Eb4",6]]},
+ // raft-chorus-audio.html (raft-at-christmas-morning.abc, L:1/4,
+ // Q:1/4=52, K:F — written B sounds as Bb4; bookends the harbour).
+ // Beats are quarter notes: 26 notes, 32 beats, eight 4/4 bars.
+ // 32 beats at 60/52 is 36.9 s — the source page's "about 37
+ // seconds" checks out; no beat slip here.
+ 11:{freq:{F4:349.23,G4:392.00,A4:440.00,Bb4:466.16,
+          C5:523.25,D5:587.33,E5:659.25,F5:698.46},
+    beat:60/52, // raft tempo: slower than the harbour's tide-time
+    playing:"Playing the chorus — eight bars, raft tempo.",
+    done:"Done. First gold, and nobody here is alone.",
+    stopped:"Stopped. The dry end stays dry.",
+    paused:"Paused when you looked away. The dry end stays dry.",
+    chorus:[
+     ["F5",1],["E5",1],["D5",1],["C5",1],
+     ["A4",1],["C5",1],["D5",2],
+     ["E5",1],["D5",1],["C5",1],["Bb4",1],
+     ["A4",3],["G4",1],
+     ["F5",1],["E5",1],["D5",1],["C5",1],
+     ["A4",1],["C5",1],["Bb4",1],["G4",1],
+     ["F4",1],["G4",1],["A4",1],["C5",1],
+     ["F4",4]]}
+};
+// Harbour full song, lifted verbatim from
+// harbour-full-song-audio.html (harbour-at-first-light.abc,
+// L:1/4, Q:1/4=56, K:F — written B sounds as Bb4). Verse 2
+// reuses VERSE and chorus 2 reuses CHORUS, as the lyric sheet
+// implies: 40 bars, 160 beats, 128 notes, about 2 min 51 s.
+var HARBOUR_VERSE=[
+ ["F4",1],["A4",1],["C5",1],["A4",1],   // bar 1: F A c A
+ ["G4",1],["A4",1],["F4",2],            // bar 2: G A F2
+ ["G4",1],["A4",1],["Bb4",1],["A4",1],  // bar 3: G A B A (B flat in F)
+ ["G4",3],["A4",1],                     // bar 4: G3 A
+ ["F4",1],["A4",1],["C5",1],["A4",1],   // bar 5: F A c A
+ ["D5",1],["C5",1],["A4",1],["G4",1],   // bar 6: d c A G
+ ["F4",1],["G4",1],["A4",1],["G4",1],   // bar 7: F G A G
+ ["F4",4]];
+var HARBOUR_CHORUS=[
+ ["F5",1],["E5",1],["D5",1],["C5",1],   // bar 1: f e d c
+ ["D5",1],["C5",1],["A4",2],            // bar 2: d c A2
+ ["Bb4",1],["C5",1],["D5",1],["C5",1],  // bar 3: B c d c (B flat in F)
+ ["A4",3],["G4",1],                     // bar 4: A3 G
+ ["F5",1],["E5",1],["D5",1],["C5",1],   // bar 5: f e d c
+ ["D5",1],["C5",1],["A4",1],["G4",1],   // bar 6: d c A G
+ ["F4",1],["G4",1],["A4",1],["C5",1],   // bar 7: F G A c
+ ["A4",4]];
+var HARBOUR_BRIDGE=[
+ ["D5",1],["C5",1],["Bb4",1],["A4",1],  // bar 1: d c B A (B flat in F)
+ ["G4",1],["A4",1],["Bb4",2],           // bar 2: G A B2 (B flat in F)
+ ["C5",1],["D5",1],["E5",1],["D5",1],   // bar 3: c d e d
+ ["C5",4]];
+var HARBOUR_OUTRO=[
+ ["F4",1],["A4",1],["C5",1],["A4",1],   // bar 1: F A c A
+ ["G4",1],["A4",1],["F4",2],            // bar 2: G A F2
+ ["G4",1],["A4",1],["C5",1],["G4",1],   // bar 3: G A c G
+ ["F4",4]];
+var HARBOUR_FULL={sections:[
+ ["sec-verse1","Verse \u2014 before the gulls.",HARBOUR_VERSE],
+ ["sec-chorus1","Chorus \u2014 lamp off.",HARBOUR_CHORUS],
+ ["sec-verse2","Verse \u2014 objects.",HARBOUR_VERSE],
+ ["sec-bridge","Bridge \u2014 sing once, to the water.",HARBOUR_BRIDGE],
+ ["sec-chorus2","Chorus again, warmer.",HARBOUR_CHORUS],
+ ["sec-outro","Outro \u2014 first engine.",HARBOUR_OUTRO]]};
+function clearSectionMarks(){
+  HARBOUR_FULL.sections.forEach(function(sec){
+    var el=document.getElementById(sec[0]);
+    if(el){el.classList.remove("now");el.removeAttribute("aria-current");}
+  });
+}
+var ctx=null, master=null, timer=null, sectionTimers=[], playing=false, currentSong=null;
+
+function stopAudio(msg){
+  if(timer){clearTimeout(timer);timer=null;}
+  sectionTimers.forEach(function(id){clearTimeout(id);});
+  sectionTimers=[];
+  clearSectionMarks();
+  if(master&&ctx){var m=master;master=null;
+    try{m.gain.setTargetAtTime(0,ctx.currentTime,0.01);
+        setTimeout(function(){try{m.disconnect();}catch(e){}},60);}
+    catch(e){try{m.disconnect();}catch(_){}}}
+  playing=false;
+  var play=document.getElementById("play"), stop=document.getElementById("stop"),
+      playFull=document.getElementById("playFull"),
+      status=document.getElementById("status");
+  if(play)play.disabled=false;
+  if(playFull)playFull.disabled=false;
+  if(stop)stop.disabled=true;
+  if(status&&msg)status.textContent=msg;
+}
+
+function wirePlayer(p){
+  var song=SONGS[p.n]; currentSong=song;
+  var play=document.getElementById("play"), stop=document.getElementById("stop"),
+      playFull=document.getElementById("playFull"),
+      status=document.getElementById("status"), vol=document.getElementById("vol"),
+      volLabel=document.getElementById("volLabel");
+  vol.addEventListener("input",function(){
+    volLabel.textContent=vol.value==0?"muted":vol.value<15?"quiet":"warm";
+    if(master)master.gain.value=vol.value/100;});
+  // If a stop (natural finish, tab hidden) leaves focus sitting on
+  // the now-disabled Stop button, browsers drop it to the body and
+  // a keyboard walker restarts from the top of the page. Hand it
+  // back to Play instead — but only when it was stranded, never
+  // stealing focus from somewhere the walker chose to be.
+  function recoverFocus(){
+    var ae=document.activeElement;
+    if(!ae||ae===document.body||ae.disabled){
+      try{play.focus({preventScroll:true});}catch(e){play.focus();}
+    }
+  }
+  function begin(notes,playingMsg,doneMsg,sections){
+    if(playing)return;
+    if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+    var start=function(){
+      master=ctx.createGain(); master.gain.value=vol.value/100;
+      master.connect(ctx.destination);
+      // The play buttons stay enabled while a song plays (begin()
+      // guards re-entry above): disabling the button a keyboard
+      // walker just pressed would strand their focus on a disabled
+      // control and drop it to the page body. Stop alone toggles.
+      playing=true; stop.disabled=false;
+      status.textContent=playingMsg;
+      var t=ctx.currentTime+0.08;
+      function schedule(list){
+        list.forEach(function(pair){
+          var dur=pair[1]*song.beat;
+          [["triangle",1,0.32],["sine",2,0.08]].forEach(function(part){
+            var osc=ctx.createOscillator(), g=ctx.createGain();
+            osc.type=part[0]; osc.frequency.value=song.freq[pair[0]]*part[1];
+            g.gain.setValueAtTime(0,t);
+            g.gain.linearRampToValueAtTime(part[2],t+0.04);
+            g.gain.setValueAtTime(part[2],Math.max(t+0.04,t+dur-0.09));
+            g.gain.linearRampToValueAtTime(0,t+dur);
+            osc.connect(g); g.connect(master);
+            osc.start(t); osc.stop(t+dur+0.02);
+          });
+          t+=dur;
+        });
+      }
+      if(sections){
+        sections.forEach(function(sec){
+          var delay=Math.max(0,(t-ctx.currentTime)*1000);
+          sectionTimers.push(setTimeout(function(){
+            clearSectionMarks();
+            var el=document.getElementById(sec[0]);
+            if(el){el.classList.add("now");el.setAttribute("aria-current","true");}
+            status.textContent="Playing \u2014 "+sec[1];
+          },delay));
+          schedule(sec[2]);
+        });
+      }else{
+        schedule(notes);
+      }
+      timer=setTimeout(function(){stopAudio(doneMsg);recoverFocus();},
+                       (t-ctx.currentTime)*1000+150);
+    };
+    if(ctx.state==="suspended"){ctx.resume().then(start);}else{start();}
+  }
+  play.addEventListener("click",function(){
+    begin(song.chorus,song.playing,song.done,null);});
+  if(playFull)playFull.addEventListener("click",function(){
+    begin(null,"Playing the whole song \u2014 forty bars, tide tempo.",
+          "Done. Harbours send you home.",HARBOUR_FULL.sections);});
+  stop.addEventListener("click",function(){stopAudio(song.stopped);
+    // Stop disables itself under the walker's fingers; move focus
+    // to Play so the keyboard walk stays at the player.
+    try{play.focus({preventScroll:true});}catch(e){play.focus();}});
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&playing&&currentSong){stopAudio(currentSong.paused);
+    // Same stranded-focus guard as a natural finish: if focus was
+    // on the Stop button this pause just disabled, hand it to Play.
+    var ae=document.activeElement, pb=document.getElementById("play");
+    if(pb&&(!ae||ae===document.body||ae.disabled)){
+      try{pb.focus({preventScroll:true});}catch(e){pb.focus();}}}});
+
+// Back/forward: follow the hash without pushing a new entry.
+// An emptied hash is the threshold, where the walk starts.
+window.addEventListener("hashchange",function(){
+  var p=placeFromHash()||PLACES[0];
+  if(!currentPlace||p.n!==currentPlace.n) walkTo(p,false);
+});
+
+// Open on the threshold — or in the room a deep-link names — after
+// SONGS exists, so its player can wire. A named room scrolls into
+// view (that is what the link asked for) but focus is not stolen;
+// the plain threshold opening stays exactly where it was.
+var startPlace=placeFromHash();
+show(startPlace||PLACES[0]);
+if(startPlace&&startPlace.n!==1)
+  room.scrollIntoView({behavior:"auto",block:"start"});
+</script></body></html>
