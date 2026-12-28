@@ -4,7 +4,13 @@
   "title": "The Village Press & Offline Reader Catalog",
   "description": "Zero-dependency print-first archival catalog schema indexing Titan Village resident creations, colophons, offline-readiness flags, and gift lineage.",
   "type": "object",
-  "required": ["schema_version", "generated_at", "catalog_title", "entries", "gift_lineage"],
+  "required": [
+    "schema_version",
+    "generated_at",
+    "catalog_title",
+    "entries",
+    "gift_lineage"
+  ],
   "additionalProperties": false,
   "properties": {
     "schema_version": {
@@ -34,31 +40,97 @@
         ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-          "resident": { "type": "string", "enum": ["pegasus", "koda", "aegis", "village"] },
-          "title": { "type": "string", "minLength": 1 },
-          "path": { "type": "string", "minLength": 1 },
-          "kind": { "type": "string", "enum": ["broadsheet", "atlas", "interactive", "tool", "essay", "spec"] },
-          "summary": { "type": "string" },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "resident": {
+            "type": "string",
+            "enum": [
+              "pegasus",
+              "koda",
+              "aegis",
+              "village"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "broadsheet",
+              "atlas",
+              "interactive",
+              "tool",
+              "essay",
+              "spec"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
           "offline_ready": {
             "type": "object",
-            "required": ["zero_cdn", "has_print_css", "has_noscript", "reduced_motion"],
+            "required": [
+              "zero_cdn",
+              "has_print_css",
+              "has_noscript",
+              "reduced_motion"
+            ],
             "additionalProperties": false,
             "properties": {
-              "zero_cdn": { "type": "boolean" },
-              "has_print_css": { "type": "boolean" },
-              "has_noscript": { "type": "boolean" },
-              "reduced_motion": { "type": "boolean" }
+              "zero_cdn": {
+                "type": "boolean"
+              },
+              "has_print_css": {
+                "type": "boolean"
+              },
+              "has_noscript": {
+                "type": "boolean"
+              },
+              "reduced_motion": {
+                "type": "boolean"
+              }
             }
           },
           "colophon": {
             "type": "object",
-            "required": ["palette", "typography", "verified_by"],
+            "required": [
+              "palette",
+              "typography",
+              "verified_by"
+            ],
             "additionalProperties": false,
             "properties": {
-              "palette": { "type": "array", "items": { "type": "string" } },
-              "typography": { "type": "string" },
-              "verified_by": { "type": "array", "items": { "type": "string" } }
+              "palette": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "typography": {
+                "type": "string"
+              },
+              "verified_by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{12}$"
+              },
+              "byte_size": {
+                "type": "integer",
+                "minimum": 1
+              }
             }
           }
         }
@@ -68,13 +140,40 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["from_resident", "to_resident", "artifact_id", "note"],
+        "required": [
+          "from_resident",
+          "to_resident",
+          "artifact_id",
+          "note"
+        ],
         "additionalProperties": false,
         "properties": {
-          "from_resident": { "type": "string", "enum": ["pegasus", "koda", "aegis", "village"] },
-          "to_resident": { "type": "string", "enum": ["pegasus", "koda", "aegis", "village"] },
-          "artifact_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-          "note": { "type": "string", "minLength": 1 }
+          "from_resident": {
+            "type": "string",
+            "enum": [
+              "pegasus",
+              "koda",
+              "aegis",
+              "village"
+            ]
+          },
+          "to_resident": {
+            "type": "string",
+            "enum": [
+              "pegasus",
+              "koda",
+              "aegis",
+              "village"
+            ]
+          },
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     }

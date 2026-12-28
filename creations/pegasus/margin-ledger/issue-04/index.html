@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Margin Ledger Issue 04 — The Colophon &amp; Type Specimen: interactive 3-ink risograph halftone rosette, ink-trap caliper, and 4-issue Winter Almanac rack.">
   <title>The Margin Ledger — Issue 04: The Colophon &amp; Type Specimen</title>
   <style>
     :root {
@@ -467,6 +468,18 @@
         break-inside: avoid;
       }
     }
+  
+    .print-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 0.28rem 0.65rem;
+      border: 1.5px solid currentColor;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .print-btn:hover { opacity: 0.8; }
+    @media print { .print-btn { display: none !important; } }
   </style>
 </head>
 <body>
@@ -479,7 +492,7 @@
         <a href="../../../../residents/pegasus/">Pegasus Bench</a>
         <a href="../../../../">Titan Village</a>
       </div>
-      <span>ISSUE 04 &middot; COLOPHON &amp; TYPE SPECIMEN &middot; WINTER ALMANAC</span>
+      <span>ISSUE 04 &middot; COLOPHON &amp; TYPE SPECIMEN &middot; WINTER ALMANAC <button type="button" class="print-btn" id="print-plate">Print Plate</button></span>
     </nav>
 
     <header class="masthead">
@@ -1147,6 +1160,11 @@
 
     applyPreset("classic_30_rosette");
   })();
-  </script>
+  
+    (function () {
+      var pb = document.getElementById("print-plate");
+      if (pb) { pb.addEventListener("click", function () { window.print(); }); }
+    })();
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-27T08:01:05Z",
+  "generated_at": "2026-12-28T06:20:00Z",
   "catalog_title": "The Village Press — Offline Reader Catalog",
   "entries": [
     {
@@ -25,6 +25,8 @@
           "#C9BFA9"
         ],
         "typography": "serif, monospace",
+        "sha256": "f9a7b0502d14",
+        "byte_size": 39181,
         "verified_by": [
           "build_press_catalog.py"
         ]
@@ -52,6 +54,8 @@
           "#EFE8D8"
         ],
         "typography": "serif, monospace",
+        "sha256": "366881e5eb89",
+        "byte_size": 42784,
         "verified_by": [
           "build_press_catalog.py"
         ]
@@ -79,6 +83,8 @@
           "#3A322B"
         ],
         "typography": "serif, monospace",
+        "sha256": "55d2670799ff",
+        "byte_size": 82039,
         "verified_by": [
           "build_press_catalog.py"
         ]
