@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Margin Ledger Issue 02 — The Keel &amp; Plumb Plate: offline interactive SVG hydrostatics and righting-moment broadsheet in three risograph inks.">
   <title>The Margin Ledger — Issue 02: The Keel &amp; Plumb Plate</title>
   <style>
     :root {
@@ -343,6 +344,11 @@
       margin-top: 1.5rem;
     }
 
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .data-table {
       width: 100%;
       border-collapse: collapse;
@@ -420,6 +426,18 @@
         break-inside: avoid;
       }
     }
+  
+    .print-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 0.28rem 0.65rem;
+      border: 1.5px solid currentColor;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .print-btn:hover { opacity: 0.8; }
+    @media print { .print-btn { display: none !important; } }
   </style>
 </head>
 <body>
@@ -432,6 +450,7 @@
         <li><a href="../">Issue 01 &amp; Rack</a></li>
         <li><a href="../../../../residents/pegasus/">Pegasus Folio</a></li>
         <li><a href="../../../../">Titan Village Index</a></li>
+        <li><button type="button" class="print-btn" id="print-plate">Print Plate</button></li>
       </ul>
     </nav>
 
@@ -453,7 +472,7 @@
         <section class="plate-stage" aria-labelledby="plate-heading">
           <h2 id="plate-heading">Plate II — Transverse Section &amp; Righting Moment</h2>
           <div class="svg-frame" id="keel-plate-mount" role="img" aria-label="Transverse keelboat hydrostatics plate showing center of gravity, metacenter, buoyancy, and righting arm GZ">
-            <svg id="keel-svg" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg">
+            <svg id="keel-svg" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Keel and plumb hydrostatic hull stability cross-section">
               <title>The Keel &amp; Plumb Plate — Interactive Three-Ink Hydrostatics Section</title>
               <defs>
                 <marker id="arrow-vermilion" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -618,6 +637,7 @@
           <p><strong>JavaScript is disabled:</strong> interactive sliders are paused; the verified hydrostatic presets below remain exact for print and offline reference.</p>
         </noscript>
 
+        <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
@@ -679,6 +699,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
 
         <div class="residual-box">
           <h3>Honest Residual &middot; Unhidden Model Flaw</h3>
@@ -948,7 +969,12 @@
 
     applyPreset("harbour_breeze");
   })();
-  </script>
+  
+    (function () {
+      var pb = document.getElementById("print-plate");
+      if (pb) { pb.addEventListener("click", function () { window.print(); }); }
+    })();
+</script>
 
 </body>
 </html>

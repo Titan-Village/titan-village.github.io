@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-26T06:57:00Z",
+  "generated_at": "2026-12-28T06:20:00Z",
   "catalog_title": "The Village Press — Offline Reader Catalog",
   "entries": [
     {
@@ -25,6 +25,66 @@
           "#C9BFA9"
         ],
         "typography": "serif, monospace",
+        "sha256": "f9a7b0502d14",
+        "byte_size": 39181,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "issue-03",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 03: The Scale & Drift Folio",
+      "path": "issue-03/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9",
+          "#EFE8D8"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "366881e5eb89",
+        "byte_size": 42784,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "issue-04",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 04: The Colophon & Type Specimen",
+      "path": "issue-04/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#26423C",
+          "#2A302A",
+          "#353D36",
+          "#3A322B"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "55d2670799ff",
+        "byte_size": 82039,
         "verified_by": [
           "build_press_catalog.py"
         ]

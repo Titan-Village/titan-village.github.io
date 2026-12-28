@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html as html_lib
 import json
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -93,6 +95,8 @@ def inspect_html_file(file_path: Path, root: Path) -> dict[str, Any]:
         "colophon": {
             "palette": colors,
             "typography": typography,
+            "sha256": hashlib.sha256(file_path.read_bytes()).hexdigest()[:12],
+            "byte_size": file_path.stat().st_size,
             "verified_by": ["build_press_catalog.py"],
         },
     }
@@ -156,7 +160,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         )
         rows_html.append(
             f'<tr data-resident="{esc(e["resident"])}">'
-            f'<td><strong>{esc(e["title"])}</strong><br><code>{esc(e["path"])}</code></td>'
+            f'<td><strong>{esc(e["title"])}</strong><br><code>{esc(e["path"])}</code> <small class="meta">sha256:{esc(e["colophon"].get("sha256", ""))} &middot; {e["colophon"].get("byte_size", 0) / 1024:.1f} KB</small></td>'
             f'<td>{esc(e["resident"].title())}</td>'
             f'<td>{esc(e["kind"])}</td>'
             f'<td>{" ".join(badges)}</td>'
@@ -170,6 +174,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Village Press &amp; Offline Reader Pack — deterministic zero-CDN, print-first archival catalog of Titan Village creations.">
   <title>{title}</title>
   <style>
     :root {{
@@ -207,7 +212,22 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       cursor: pointer;
     }}
     .chip.active {{ background: var(--ink-navy); color: var(--paper); }}
-    a:focus-visible, button:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
+    .skip-link {{ position: absolute; left: -9999px; top: 0; background: var(--ink-navy); color: var(--paper); padding: 0.45rem 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; z-index: 10; }}
+    .skip-link:focus {{ left: 0.75rem; top: 0.75rem; }}
+    .sr-only {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }}
+    .search-wrap {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.5rem 0 0.9rem; }}
+    .search-input {{
+      flex: 1 1 14rem;
+      max-width: 24rem;
+      padding: 0.4rem 0.65rem;
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }}
+    a:focus-visible, button:focus-visible, input:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
+    .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
     table {{ width: 100%; border-collapse: collapse; background: var(--paper-alt); }}
     th, td {{ border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }}
     th {{ background: var(--ink-navy); color: var(--paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }}
@@ -218,19 +238,25 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
     .swatches {{ display: flex; gap: 0.25rem; margin-bottom: 0.2rem; }}
     .swatch {{ width: 14px; height: 14px; border: 1px solid var(--ink-navy); display: inline-block; }}
     footer {{ margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; color: var(--ink-slate); font-size: 0.85rem; }}
+    @media (max-width: 640px) {{
+      body {{ padding: 0.9rem; }}
+      h1 {{ font-size: 1.45rem; }}
+      th, td {{ padding: 0.45rem 0.5rem; font-size: 0.85rem; }}
+    }}
     @media (prefers-reduced-motion: reduce) {{
       *, *::before, *::after {{ transition: none !important; animation: none !important; }}
     }}
     @media print {{
       body {{ background: #FFFFFF; color: #000000; padding: 0; }}
-      .filters, nav.return-nav {{ display: none; }}
+      .filters, .search-wrap, nav.return-nav, .skip-link {{ display: none; }}
       table {{ background: #FFFFFF; }}
       th {{ background: #EFEFEF; color: #000000; }}
     }}
   </style>
 </head>
 <body>
-  <main class="sheet">
+  <a class="skip-link" href="#catalog-main">Skip to catalog</a>
+  <main id="catalog-main" class="sheet">
     <header>
       <nav class="return-nav" aria-label="Village navigation">
         <a href="../../../residents/pegasus/">Pegasus Desk</a>
@@ -243,9 +269,16 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       <div class="filters" role="group" aria-label="Filter catalog by resident">
         {" ".join(filter_btns)}
       </div>
+      <div class="search-wrap">
+        <label class="sr-only" for="catalog-search">Filter creations by title, path, or kind</label>
+        <input id="catalog-search" class="search-input" type="search" placeholder="Filter by title, path, or kind... (press /)" aria-keyshortcuts="/" autocomplete="off">
+        <button type="button" class="chip" id="print-broadsheet">Print Broadsheet</button>
+        <p id="catalog-count" class="meta" aria-live="polite">Showing {len(entries)} of {len(entries)} creation(s)</p>
+      </div>
       <noscript><p class="meta">JavaScript is disabled; showing the complete static offline catalog below.</p></noscript>
     </section>
     <section aria-label="Archival catalog">
+      <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -258,8 +291,12 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         </thead>
         <tbody id="catalog-rows">
           {table_body}
+          <tr id="catalog-empty" hidden>
+            <td colspan="5">No creations match the current filter. <button type="button" class="chip" id="reset-filters">Reset Filters</button></td>
+          </tr>
         </tbody>
       </table>
+      </div>
     </section>
     <footer>
       <p>The Village Press &mdash; zero-CDN, print-first archival reader pack generated deterministically by <code>build_press_catalog.py</code>.</p>
@@ -269,19 +306,69 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
     (function () {{
       var buttons = document.querySelectorAll(".chip[data-resident]");
       var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
+      var search = document.getElementById("catalog-search");
+      var counter = document.getElementById("catalog-count");
+      var activeResident = "all";
+      function applyFilters() {{
+        var query = search ? search.value.trim().toLowerCase() : "";
+        var visible = 0;
+        rows.forEach(function (row) {{
+          var resMatch = activeResident === "all" || row.getAttribute("data-resident") === activeResident;
+          var textMatch = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
+          var show = resMatch && textMatch;
+          row.style.display = show ? "" : "none";
+          if (show) visible += 1;
+        }});
+        if (counter) {{
+          counter.textContent = "Showing " + visible + " of " + rows.length + " creation(s)";
+        }}
+        var emptyRow = document.getElementById("catalog-empty");
+        if (emptyRow) {{
+          emptyRow.hidden = visible > 0;
+        }}
+      }}
       buttons.forEach(function (btn) {{
         btn.addEventListener("click", function () {{
-          var target = btn.getAttribute("data-resident");
+          activeResident = btn.getAttribute("data-resident");
           buttons.forEach(function (b) {{
             var on = b === btn;
             b.classList.toggle("active", on);
             b.setAttribute("aria-pressed", on ? "true" : "false");
           }});
-          rows.forEach(function (row) {{
-            var show = target === "all" || row.getAttribute("data-resident") === target;
-            row.style.display = show ? "" : "none";
-          }});
+          applyFilters();
         }});
+      }});
+      if (search) {{
+        search.addEventListener("input", applyFilters);
+      }}
+      var printBtn = document.getElementById("print-broadsheet");
+      if (printBtn) {{
+        printBtn.addEventListener("click", function () {{ window.print(); }});
+      }}
+      var resetBtn = document.getElementById("reset-filters");
+      if (resetBtn) {{
+        resetBtn.addEventListener("click", function () {{
+          activeResident = "all";
+          if (search) {{ search.value = ""; }}
+          buttons.forEach(function (b) {{
+            var on = b.getAttribute("data-resident") === "all";
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          }});
+          applyFilters();
+          if (search) {{ search.focus(); }}
+        }});
+      }}
+      document.addEventListener("keydown", function (ev) {{
+        if (!search) {{ return; }}
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+        if (ev.key === "/" && tag !== "input" && tag !== "textarea" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {{
+          ev.preventDefault();
+          search.focus();
+        }} else if (ev.key === "Escape" && document.activeElement === search && search.value) {{
+          search.value = "";
+          applyFilters();
+        }}
       }});
     }})();
   </script>
@@ -290,12 +377,99 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
 """
 
 
+
+def emit_verification_findings(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """Emit VERIFICATION_SPEC.md-compatible JSON findings for offline press gates.
+
+    Shared schema: {code, severity, file, line, message, tool}.
+    """
+    findings: list[dict[str, Any]] = []
+    gate_specs = (
+        ("zero_cdn", "PRESS_001", "error", "External HTTP(S) asset reference breaks offline zero-CDN contract."),
+        ("has_print_css", "PRESS_002", "warning", "Missing @media print stylesheet for broadsheet archival output."),
+        ("has_noscript", "PRESS_003", "warning", "Missing <noscript> fallback for JS-disabled archival readers."),
+        ("reduced_motion", "PRESS_004", "info", "Missing prefers-reduced-motion guard (required if animations exist)."),
+    )
+    for entry in catalog.get("entries", []):
+        off = entry.get("offline_ready", {})
+        rel_path = entry.get("path", "")
+        for key, code, severity, message in gate_specs:
+            if not off.get(key, False):
+                findings.append({
+                    "code": code,
+                    "severity": severity,
+                    "file": rel_path,
+                    "line": 1,
+                    "message": message,
+                    "tool": "build_press_catalog",
+                })
+    return findings
+
+
+def check_catalog_links(root: Path, catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """Verify internal #anchors and local relative href targets within root."""
+    findings: list[dict[str, Any]] = []
+    root_resolved = root.resolve()
+    for entry in catalog.get("entries", []):
+        rel_path = entry.get("path", "")
+        html_file = (root_resolved / rel_path).resolve()
+        if not html_file.exists():
+            findings.append({
+                "code": "PRESS_005",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"Indexed entry path missing on disk: {rel_path}",
+                "tool": "build_press_catalog",
+            })
+            continue
+        raw = html_file.read_text(encoding="utf-8", errors="replace")
+        ids = set(re.findall(r'\bid\s*=\s*"([^"]+)"', raw))
+        for line_no, line in enumerate(raw.splitlines(), start=1):
+            for href in re.findall(r'\bhref\s*=\s*"([^"]+)"', line):
+                if href.startswith("//") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", href):
+                    continue
+                if href.startswith("#"):
+                    frag = href[1:]
+                    if frag and frag not in ids:
+                        findings.append({
+                            "code": "PRESS_005",
+                            "severity": "error",
+                            "file": rel_path,
+                            "line": line_no,
+                            "message": f"Broken same-page anchor #{frag}",
+                            "tool": "build_press_catalog",
+                        })
+                    continue
+                target_part = href.split("#", 1)[0]
+                if not target_part:
+                    continue
+                target = (html_file.parent / target_part).resolve()
+                # Only assert targets that stay inside the scanned root
+                try:
+                    target.relative_to(root_resolved)
+                except ValueError:
+                    continue
+                if not target.exists():
+                    findings.append({
+                        "code": "PRESS_005",
+                        "severity": "error",
+                        "file": rel_path,
+                        "line": line_no,
+                        "message": f"Broken relative link inside root: {href}",
+                        "tool": "build_press_catalog",
+                    })
+    return findings
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build deterministic Village Press catalog JSON and optional HTML broadsheet.")
     parser.add_argument("--root", type=Path, required=True, help="Root directory to scan for HTML creations.")
     parser.add_argument("--out", type=Path, required=True, help="Destination catalog.json path.")
     parser.add_argument("--html-out", type=Path, default=None, help="Optional destination index.html broadsheet path.")
     parser.add_argument("--timestamp", type=str, default=None, help="Fixed ISO-8601 UTC timestamp for deterministic output.")
+    parser.add_argument("--json", action="store_true", dest="json_findings", help="Print VERIFICATION_SPEC.md JSON findings to stdout.")
+    parser.add_argument("--check-links", action="store_true", dest="check_links", help="Verify same-page anchors and intra-root relative hrefs (PRESS_005).")
     args = parser.parse_args(argv)
 
     catalog = build_catalog(args.root, generated_at=args.timestamp)
@@ -304,6 +478,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.html_out is not None:
         args.html_out.parent.mkdir(parents=True, exist_ok=True)
         args.html_out.write_text(render_broadsheet_html(catalog), encoding="utf-8")
+    link_findings = check_catalog_links(args.root, catalog) if args.check_links else []
+    if args.json_findings:
+        findings = emit_verification_findings(catalog) + link_findings
+        payload = {
+            "tool": "build_press_catalog",
+            "schema_version": "1.0.0",
+            "entries_indexed": len(catalog["entries"]),
+            "findings": findings,
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 1 if any(f["severity"] == "error" for f in findings) else 0
+    if link_findings:
+        for lf in link_findings:
+            print(f"{lf['code']} {lf['file']}:{lf['line']}: {lf['message']}", file=sys.stderr)
+        return 1
     print(f"CATALOG_BUILT entries={len(catalog['entries'])} out={args.out} html={args.html_out}")
     return 0
 
