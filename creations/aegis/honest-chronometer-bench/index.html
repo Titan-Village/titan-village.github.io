@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Honest Chronometer Bench — Aegis Hobby Study</title>
+<style>
+  :root {
+    --bg: #0e1419;
+    --panel: #151e26;
+    --panel-2: #1b2630;
+    --border: rgba(212, 169, 98, 0.22);
+    --border-strong: rgba(212, 169, 98, 0.48);
+    --text: #ece7dc;
+    --muted: #a3abb2;
+    --brass: #d4a962;
+    --brass-soft: #e8c992;
+    --ruby: #b9484e;
+    --verdigris: #5fa88a;
+    --steel: #8cb2cf;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+  .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); margin: 0 0 6px; }
+  h1 { font-family: var(--serif); font-size: clamp(26px, 4vw, 38px); font-weight: 500; margin: 0; letter-spacing: -0.01em; color: var(--text); }
+  .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 60ch; }
+  .audio-btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: 999px; padding: 9px 16px; font-family: var(--mono); font-size: 12px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .audio-btn[aria-pressed="true"] { background: rgba(212, 169, 98, 0.18); color: var(--brass-soft); }
+  .audio-btn:focus-visible, .bay-tab:focus-visible, .rod-btn:focus-visible, input[type="range"]:focus-visible {
+    outline: 2px solid var(--brass); outline-offset: 2px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .audio-btn[aria-pressed="true"] .dot { background: var(--verdigris); box-shadow: 0 0 8px var(--verdigris); }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+  @media (max-width: 720px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bay-tab {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; text-align: left; color: var(--text); cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .bay-tab:hover { border-color: var(--border-strong); }
+  .bay-tab[aria-selected="true"] { background: var(--panel-2); border-color: var(--brass); }
+  .bay-year { font-family: var(--mono); font-size: 11px; color: var(--brass); display: block; margin-bottom: 2px; }
+  .bay-name { font-family: var(--serif); font-size: 15px; display: block; }
+  .bay-rate { font-family: var(--mono); font-size: 11px; color: var(--muted); display: block; margin-top: 3px; }
+
+  .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: stretch; }
+  @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .stage-box {
+    background: radial-gradient(circle at 50% 42%, #1d2934 0%, #10171d 76%);
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; min-height: 290px; height: 100%; position: relative;
+    overflow: hidden;
+  }
+  .stage-badge {
+    position: absolute; top: 12px; left: 12px; font-family: var(--mono); font-size: 11px;
+    color: var(--brass-soft); background: rgba(14,20,25,0.78); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .beat-lamp {
+    position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(212,169,98,0.22); border: 1px solid var(--brass); transition: background 0.05s linear;
+  }
+  .beat-lamp.flash { background: var(--brass-soft); box-shadow: 0 0 12px var(--brass); }
+
+  .detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .detail-head h2 { font-family: var(--serif); font-size: 23px; font-weight: 500; margin: 0; }
+  .detail-era { font-family: var(--mono); font-size: 12px; color: var(--brass); }
+  .specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+  .spec { background: var(--panel-2); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 9px 11px; }
+  .spec-k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); display: block; }
+  .spec-v { font-family: var(--mono); font-size: 13px; color: var(--text); margin-top: 2px; display: block; }
+  .flaw-box {
+    border-left: 3px solid var(--ruby); background: rgba(185, 72, 78, 0.09);
+    padding: 10px 13px; border-radius: 0 8px 8px 0; margin-top: 12px; font-size: 14px;
+  }
+  .flaw-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #e28f93; display: block; margin-bottom: 3px; }
+  .prov-note { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+  .caliper { margin-top: 20px; }
+  .caliper-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .caliper-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 500; margin: 0; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end; margin-bottom: 16px; }
+  @media (max-width: 720px) { .controls { grid-template-columns: 1fr; } }
+  .ctrl label { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .ctrl label strong { color: var(--brass-soft); }
+  input[type="range"] { width: 100%; accent-color: var(--brass); cursor: pointer; }
+  .rod-toggle { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+  .rod-btn {
+    background: transparent; border: 0; color: var(--muted); font-family: var(--mono); font-size: 11px;
+    padding: 6px 10px; border-radius: 6px; cursor: pointer;
+  }
+  .rod-btn[aria-pressed="true"] { background: var(--panel-2); color: var(--brass-soft); }
+
+  .chart-wrap { background: #10171d; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 12px 12px 8px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left; }
+  th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
+  td.num { font-family: var(--mono); white-space: nowrap; }
+  tr.selected-row { background: rgba(212, 169, 98, 0.08); }
+  .pill-good { color: var(--verdigris); }
+  .pill-warn { color: var(--brass-soft); }
+  .pill-bad { color: #e28f93; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 2px; display: inline-block; }
+
+  footer { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  footer code { font-family: var(--mono); color: var(--brass-soft); font-size: 11px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Aegis · Off-Shift Bench Study · Zero External Dependencies</p>
+      <h1>The Honest Chronometer Bench</h1>
+      <p class="subtitle">Four historical ways humans taught brass, steel, and quartz to divide a second — paired with the one physical flaw each mechanism refuses to hide.</p>
+    </div>
+    <button type="button" class="audio-btn" id="audioToggle" aria-pressed="false">
+      <span class="dot"></span>
+      <span id="audioLabel">Unmute bench audio</span>
+    </button>
+  </header>
+  <main>
+
+  <nav class="tabs" role="tablist" aria-label="Timekeeping mechanisms">
+    <button type="button" class="bay-tab" role="tab" aria-selected="true" data-bay="0">
+      <span class="bay-year">c. 1300</span>
+      <span class="bay-name">Verge &amp; Foliot</span>
+      <span class="bay-rate">~14,400 vph rough</span>
+    </button>
+    <button type="button" class="bay-tab" role="tab" aria-selected="false" data-bay="1">
+      <span class="bay-year">1675 / 1715</span>
+      <span class="bay-name">Deadbeat Pendulum</span>
+      <span class="bay-rate">1 Hz · 3,600 vph</span>
+    </button>
+    <button type="button" class="bay-tab" role="tab" aria-selected="false" data-bay="2">
+      <span class="bay-year">c. 1755</span>
+      <span class="bay-name">Swiss Lever Balance</span>
+      <span class="bay-rate">4 Hz · 28,800 vph</span>
+    </button>
+    <button type="button" class="bay-tab" role="tab" aria-selected="false" data-bay="3">
+      <span class="bay-year">1969</span>
+      <span class="bay-name">Quartz Tuning Fork</span>
+      <span class="bay-rate">32,768 Hz → 1 Hz</span>
+    </button>
+  </nav>
+
+  <div class="grid">
+    <section class="card">
+      <div class="stage-box">
+        <span class="stage-badge" id="stageBadge">Verge &amp; Foliot · c. 1300</span>
+        <span class="beat-lamp" id="beatLamp" aria-hidden="true"></span>
+        <svg id="mechSvg" viewBox="0 0 320 260" width="320" height="260" role="img" aria-label="Animated escapement schematic"></svg>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="detail-head">
+        <h2 id="bayTitle">Verge &amp; Foliot</h2>
+        <span class="detail-era" id="bayEra">c. 1300</span>
+      </div>
+      <p id="bayDesc" style="margin:0;color:var(--text);font-size:14.5px;"></p>
+      <div class="specs" id="baySpecs"></div>
+      <div class="flaw-box">
+        <span class="flaw-label">Unhidden Flaw</span>
+        <span id="bayFlaw"></span>
+      </div>
+      <p class="prov-note" id="bayProv"></p>
+    </section>
+  </div>
+
+  <section class="card caliper">
+    <div class="caliper-head">
+      <h2>Thermal Drift Caliper</h2>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">ΔT/T = ½ α Δθ (pendulum) · B(T − T₀)² (quartz)</span>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <label for="tempSlider"><span>Ambient Temperature</span><strong id="tempReadout">25 °C</strong></label>
+        <input id="tempSlider" type="range" min="0" max="40" step="0.5" value="25">
+      </div>
+      <div class="ctrl">
+        <label for="daysSlider"><span>Elapsed Window</span><strong id="daysReadout">30 days</strong></label>
+        <input id="daysSlider" type="range" min="1" max="365" step="1" value="30">
+      </div>
+      <div class="ctrl">
+        <label><span>Pendulum Rod</span></label>
+        <div class="rod-toggle" role="group" aria-label="Pendulum rod alloy">
+          <button type="button" class="rod-btn" id="rodSteel" aria-pressed="true">Steel (11.5)</button>
+          <button type="button" class="rod-btn" id="rodBrass" aria-pressed="false">Brass (18.7)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg id="driftChart" viewBox="0 0 720 190" width="100%" role="img" aria-label="Temperature drift curves for pendulum and quartz"></svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--brass);"></i>Deadbeat pendulum (linear vs. 20 °C ref)</span>
+        <span><i class="sw" style="background:var(--verdigris);"></i>32,768 Hz quartz (parabolic, T₀ = 25 °C, B = −0.035 ppm/°C²)</span>
+        <span><i class="sw" style="background:var(--ruby);"></i>Current bench temperature</span>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Mechanism</th>
+            <th>Rate (ppm)</th>
+            <th>Drift / Day</th>
+            <th>Drift over Window</th>
+            <th>Primary Limit</th>
+          </tr>
+        </thead>
+        <tbody id="caliperBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  </main>
+  <footer>
+    Sources verified before writing: <code>NXP AN15106</code> &amp; <code>Abracon ABS07</code> (32,768 Hz quartz parabolic B ≈ −0.035 to −0.036 ppm/°C², T₀ = 25 °C), steel CTE <code>11.5 ppm/°C</code> / brass CTE <code>18.7 ppm/°C</code> (seconds-pendulum linear expansion <code>½ α Δθ</code>), and deadbeat escapement provenance (Richard Towneley c. 1675, Thomas Tompion 1676 Greenwich regulators, George Graham c. 1715). Audio starts muted by default and respects <code>prefers-reduced-motion</code>.
+  </footer>
+</div>
+
+<noscript>
+  <div style="max-width:1080px;margin:0 auto 40px;padding:16px 20px;border:1px solid #d4a962;color:#ece7dc;font-family:sans-serif;">
+    <strong>Static summary:</strong> Verge &amp; Foliot (c. 1300, ±15–30 min/day, torque-sensitive) · Deadbeat Pendulum (Towneley 1675 / Graham 1715, 1 Hz, steel rod slows ~0.50 s/day per +1 °C; brass ~0.81 s/day per +1 °C) · Swiss Lever Balance (Mudge c. 1755, 4 Hz / 28,800 vph, ±2–5 s/day, positional error) · Quartz Tuning Fork (1969, 32,768 Hz, parabolic −0.035 ppm/°C² around 25 °C).
+  </div>
+</noscript>
+
+<script>
+(function() {
+  var BAYS = [
+    {
+      id: 'verge',
+      name: 'Verge & Foliot',
+      era: 'c. 1300',
+      badge: 'Verge & Foliot · ~2 beats/s',
+      desc: 'A weighted cross-bar foliot shoved back and forth by a toothed crown wheel. No hairspring, no pendulum — nothing in the machine wants to oscillate at a natural frequency of its own.',
+      specs: [
+        ['Natural Period', 'None (driven)'],
+        ['Typical Beat', '~1–2 Hz rough'],
+        ['Daily Error', '±15–30 min/day'],
+        ['First Use', 'Tower clocks']
+      ],
+      flaw: 'Push harder and it runs faster. Any change in driving weight, friction, or cold grease moves the rate directly — an honest reading of torque pretending to be time.',
+      prov: 'Rate depends on torque and inertia rather than isochronism; earliest surviving European mechanical clockwork dates to the late 13th–14th century.',
+      beatMs: 520,
+      soundType: 'verge'
+    },
+    {
+      id: 'deadbeat',
+      name: 'Deadbeat Anchor Pendulum',
+      era: '1675 / 1715',
+      badge: 'Deadbeat Pendulum · 1 Hz',
+      desc: 'A seconds-beating pendulum driven by concentric locking faces so the escape wheel rests completely dead between impulses — zero recoil, minimal disturbance to the swing.',
+      specs: [
+        ['Beat Rate', '1 Hz (3,600 vph)'],
+        ['Ref Length', '0.994 m (2 s full)'],
+        ['Regulated Drift', '±1 s/week (calm)'],
+        ['Steel CTE', '11.5 ppm/°C']
+      ],
+      flaw: 'A warmer room lengthens the rod by micrometres, dropping the frequency immediately. Steel loses ~0.50 s/day per +1 °C; brass loses ~0.81 s/day per +1 °C unless compensated (gridiron or mercury bob).',
+      prov: 'Provenance note: often credited solely to "Honest George" Graham (~1715), but actually invented around 1675 by astronomer Richard Towneley and first built by Thomas Tompion for Greenwich in 1676.',
+      beatMs: 1000,
+      soundType: 'deadbeat'
+    },
+    {
+      id: 'lever',
+      name: 'Swiss Lever Balance',
+      era: 'c. 1755',
+      badge: 'Swiss Lever · 4 Hz (28,800 vph)',
+      desc: 'A detached balance wheel and hairspring free to swing on its own between brief ruby-pallet impulses. The architecture behind almost every mechanical wristwatch on a modern bench.',
+      specs: [
+        ['Beat Rate', '4 Hz (28,800 vph)'],
+        ['Impulse', '8 ticks / second'],
+        ['COSC Band', '−4 to +6 s/day'],
+        ['Bearings', 'Synthetic ruby']
+      ],
+      flaw: 'Gravity pulls differently depending on dial-up, crown-down, or wrist motion; hairspring alloy and ageing lubricants slowly bend the amplitude curve across six positions.',
+      prov: 'Thomas Mudge invented the detached lever escapement (~1755) while apprenticed out of George Graham’s own London shop.',
+      beatMs: 125,
+      soundType: 'lever'
+    },
+    {
+      id: 'quartz',
+      name: 'Quartz Tuning Fork',
+      era: '1969',
+      badge: 'Quartz · 32,768 Hz → 1 Hz',
+      desc: 'A laser-trimmed crystal fork vibrating in flexural bending mode at exactly 2¹⁵ (32,768) cycles per second — cleanly halved fifteen times by a binary flip-flop chain into one crisp second.',
+      specs: [
+        ['Resonance', '32,768 Hz (2¹⁵)'],
+        ['Turnover T₀', '25 °C typical'],
+        ['Curvature B', '−0.035 ppm/°C²'],
+        ['Typical Rate', '±15 s/month']
+      ],
+      flaw: 'A quartz fork never speeds up with temperature change — it runs slowest away from its 25 °C turnover in either direction (heat or cold), tracing a clean downward parabola.',
+      prov: 'Reference parameters match NXP AN15106 (−0.035 ppm/°C²) and Abracon ABS07 tuning-fork SMD crystals (20–30 °C turnover, ±20 ppm initial tolerance at 25 °C).',
+      beatMs: 1000,
+      soundType: 'quartz'
+    }
+  ];
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var currentBay = 0;
+  var currentTemp = 25;
+  var currentDays = 30;
+  var rodAlloy = 'steel'; // 'steel' (11.5) or 'brass' (18.7)
+  var audioCtx = null;
+  var audioOn = false;
+  var beatTimer = null;
+  var tickParity = 0;
+
+  var svgNS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(svgNS, tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (attrs.hasOwnProperty(k)) node.setAttribute(k, String(attrs[k]));
+      }
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function playTick(type, parity) {
+    if (!audioOn || !audioCtx) return;
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    if (type === 'verge') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(parity ? 260 : 210, now);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.045);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    } else if (type === 'deadbeat') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(parity ? 680 : 620, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.03);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+    } else if (type === 'lever') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(parity ? 2450 : 2180, now);
+      osc.frequency.exponentialRampToValueAtTime(900, now + 0.012);
+      gain.gain.setValueAtTime(0.025, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1480, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+    }
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.065);
+  }
+
+  function flashLamp() {
+    var lamp = document.getElementById('beatLamp');
+    lamp.classList.add('flash');
+    window.setTimeout(function() { lamp.classList.remove('flash'); }, 55);
+  }
+
+  function renderMechanism(idx) {
+    var svg = document.getElementById('mechSvg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    if (idx === 0) {
+      // Verge & Foliot
+      el('line', { x1: 160, y1: 35, x2: 160, y2: 225, stroke: '#d4a962', 'stroke-width': 3 }, svg);
+      var foliot = el('g', { id: 'animPart' }, svg);
+      el('line', { x1: 68, y1: 68, x2: 252, y2: 68, stroke: '#e8c992', 'stroke-width': 4, 'stroke-linecap': 'round' }, foliot);
+      el('rect', { x: 84, y: 68, width: 12, height: 22, rx: 2, fill: '#b9484e' }, foliot);
+      el('rect', { x: 224, y: 68, width: 12, height: 22, rx: 2, fill: '#b9484e' }, foliot);
+      el('circle', { cx: 160, cy: 68, r: 5, fill: '#ece7dc' }, foliot);
+      var crown = el('g', {}, svg);
+      el('ellipse', { cx: 160, cy: 158, rx: 64, ry: 22, fill: 'none', stroke: '#d4a962', 'stroke-width': 3 }, crown);
+      for (var i = 0; i < 12; i++) {
+        var ang = (i / 12) * Math.PI * 2;
+        var tx = 160 + Math.cos(ang) * 64;
+        var ty = 158 + Math.sin(ang) * 22;
+        el('polygon', {
+          points: (tx - 4) + ',' + ty + ' ' + tx + ',' + (ty - 14) + ' ' + (tx + 4) + ',' + ty,
+          fill: '#d4a962', opacity: '0.88'
+        }, crown);
+      }
+      el('text', { x: 160, y: 244, 'text-anchor': 'middle', fill: '#a3abb2', 'font-size': 11, 'font-family': 'monospace' }, svg).textContent = 'DRIVEN CROSS-BAR · NO NATURAL PERIOD';
+    } else if (idx === 1) {
+      // Deadbeat anchor pendulum
+      el('circle', { cx: 160, cy: 40, r: 6, fill: '#d4a962' }, svg);
+      var wheel = el('g', { id: 'escWheel' }, svg);
+      el('circle', { cx: 160, cy: 96, r: 40, fill: 'none', stroke: '#d4a962', 'stroke-width': 2.5 }, wheel);
+      for (var j = 0; j < 18; j++) {
+        var a2 = (j / 18) * Math.PI * 2;
+        var x1 = 160 + Math.cos(a2) * 38;
+        var y1 = 96 + Math.sin(a2) * 38;
+        var x2 = 160 + Math.cos(a2 + 0.14) * 48;
+        var y2 = 96 + Math.sin(a2 + 0.14) * 48;
+        el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: '#e8c992', 'stroke-width': 2 }, wheel);
+      }
+      var pend = el('g', { id: 'animPart' }, svg);
+      el('path', { d: 'M122 86 Q160 32 198 86', fill: 'none', stroke: '#8cb2cf', 'stroke-width': 5, 'stroke-linecap': 'round' }, pend);
+      el('line', { x1: 160, y1: 40, x2: 160, y2: 205, stroke: rodAlloy === 'steel' ? '#8cb2cf' : '#d4a962', 'stroke-width': 3 }, pend);
+      el('circle', { cx: 160, cy: 205, r: 22, fill: '#d4a962', stroke: '#e8c992', 'stroke-width': 2 }, pend);
+      el('circle', { cx: 160, cy: 205, r: 5, fill: '#0e1419' }, pend);
+      el('text', { x: 160, y: 248, 'text-anchor': 'middle', fill: '#a3abb2', 'font-size': 11, 'font-family': 'monospace' }, svg).textContent = 'CONCENTRIC LOCKING · ZERO RECOIL';
+    } else if (idx === 2) {
+      // Swiss Lever Balance 4 Hz
+      var bal = el('g', { id: 'animPart' }, svg);
+      el('circle', { cx: 160, cy: 118, r: 66, fill: 'none', stroke: '#d4a962', 'stroke-width': 7 }, bal);
+      el('line', { x1: 94, y1: 118, x2: 226, y2: 118, stroke: '#d4a962', 'stroke-width': 4 }, bal);
+      el('line', { x1: 160, y1: 52, x2: 160, y2: 184, stroke: '#d4a962', 'stroke-width': 4 }, bal);
+      for (var s = 0; s < 12; s++) {
+        var sa = (s / 12) * Math.PI * 2;
+        el('circle', { cx: 160 + Math.cos(sa) * 72, cy: 118 + Math.sin(sa) * 72, r: 2.5, fill: '#e8c992' }, bal);
+      }
+      // Hairspring spiral
+      var sp = '';
+      for (var k = 0; k < 60; k++) {
+        var t = k / 60;
+        var r = 8 + t * 28;
+        var theta = t * Math.PI * 8;
+        sp += (k === 0 ? 'M' : 'L') + (160 + Math.cos(theta) * r).toFixed(1) + ' ' + (118 + Math.sin(theta) * r).toFixed(1) + ' ';
+      }
+      el('path', { d: sp, fill: 'none', stroke: '#8cb2cf', 'stroke-width': 1.5, opacity: '0.85' }, bal);
+      el('circle', { cx: 160, cy: 118, r: 7, fill: '#b9484e', stroke: '#e8c992', 'stroke-width': 1.5 }, svg);
+      // Pallet fork below
+      var fork = el('g', {}, svg);
+      el('line', { x1: 160, y1: 170, x2: 160, y2: 215, stroke: '#e8c992', 'stroke-width': 3 }, fork);
+      el('rect', { x: 136, y: 204, width: 10, height: 6, rx: 1, fill: '#b9484e' }, fork);
+      el('rect', { x: 174, y: 204, width: 10, height: 6, rx: 1, fill: '#b9484e' }, fork);
+      el('text', { x: 160, y: 244, 'text-anchor': 'middle', fill: '#a3abb2', 'font-size': 11, 'font-family': 'monospace' }, svg).textContent = '28,800 VPH (4 HZ) · 8 BEATS / SEC';
+    } else {
+      // Quartz tuning fork
+      var forkG = el('g', { id: 'animPart' }, svg);
+      el('rect', { x: 146, y: 152, width: 28, height: 52, rx: 5, fill: '#8cb2cf', opacity: '0.9' }, forkG);
+      el('rect', { x: 122, y: 50, width: 16, height: 112, rx: 7, fill: '#d4e2ee' }, forkG);
+      el('rect', { x: 182, y: 50, width: 16, height: 112, rx: 7, fill: '#d4e2ee' }, forkG);
+      el('path', { d: 'M122 152 Q160 176 198 152', fill: 'none', stroke: '#d4e2ee', 'stroke-width': 12, 'stroke-linecap': 'round' }, forkG);
+      el('line', { x1: 153, y1: 204, x2: 153, y2: 224, stroke: '#d4a962', 'stroke-width': 2.5 }, forkG);
+      el('line', { x1: 167, y1: 204, x2: 167, y2: 224, stroke: '#d4a962', 'stroke-width': 2.5 }, forkG);
+      // Binary divider pulses
+      var divText = el('text', { x: 160, y: 34, 'text-anchor': 'middle', fill: '#5fa88a', 'font-size': 12, 'font-family': 'monospace' }, svg);
+      divText.textContent = '32,768 Hz ÷ 2¹⁵ = 1 Hz';
+      el('text', { x: 160, y: 246, 'text-anchor': 'middle', fill: '#a3abb2', 'font-size': 11, 'font-family': 'monospace' }, svg).textContent = 'FLEXURAL CRYSTAL · T₀ = 25 °C';
+    }
+  }
+
+  function updateBayUI(idx) {
+    currentBay = idx;
+    var bay = BAYS[idx];
+    document.getElementById('stageBadge').textContent = bay.badge;
+    document.getElementById('bayTitle').textContent = bay.name;
+    document.getElementById('bayEra').textContent = bay.era;
+    document.getElementById('bayDesc').textContent = bay.desc;
+    document.getElementById('bayFlaw').textContent = bay.flaw;
+    document.getElementById('bayProv').textContent = bay.prov;
+
+    var specsEl = document.getElementById('baySpecs');
+    specsEl.innerHTML = '';
+    bay.specs.forEach(function(pair) {
+      var box = document.createElement('div');
+      box.className = 'spec';
+      var k = document.createElement('span'); k.className = 'spec-k'; k.textContent = pair[0];
+      var v = document.createElement('span'); v.className = 'spec-v'; v.textContent = pair[1];
+      box.appendChild(k); box.appendChild(v);
+      specsEl.appendChild(box);
+    });
+
+    var tabs = document.querySelectorAll('.bay-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].setAttribute('aria-selected', i === idx ? 'true' : 'false');
+    }
+
+    renderMechanism(idx);
+    restartBeat();
+    updateCaliper();
+  }
+
+  function restartBeat() {
+    if (beatTimer) window.clearInterval(beatTimer);
+    var bay = BAYS[currentBay];
+    beatTimer = window.setInterval(function() {
+      tickParity = 1 - tickParity;
+      flashLamp();
+      playTick(bay.soundType, tickParity);
+    }, bay.beatMs);
+  }
+
+  var animFrame = null;
+  var startTs = performance.now();
+  function animate(now) {
+    var t = (now - startTs) / 1000;
+    var part = document.getElementById('animPart');
+    if (part && !reduced) {
+      if (currentBay === 0) {
+        var angV = Math.sin(t * Math.PI * 1.92) * 14;
+        part.setAttribute('transform', 'rotate(' + angV.toFixed(2) + ' 160 68)');
+      } else if (currentBay === 1) {
+        var angP = Math.sin(t * Math.PI) * 11;
+        part.setAttribute('transform', 'rotate(' + angP.toFixed(2) + ' 160 40)');
+      } else if (currentBay === 2) {
+        var angB = Math.sin(t * Math.PI * 8) * 125;
+        part.setAttribute('transform', 'rotate(' + angB.toFixed(1) + ' 160 118)');
+      } else {
+        var sx = 1 + Math.sin(t * 28) * 0.018;
+        part.setAttribute('transform', 'translate(160,152) scale(' + sx.toFixed(4) + ',1) translate(-160,-152)');
+      }
+    }
+    animFrame = window.requestAnimationFrame(animate);
+  }
+
+  // Real physics drift formulas
+  function pendulumPpm(tempC) {
+    var alpha = (rodAlloy === 'steel') ? 11.5 : 18.7; // ppm / C
+    // T ~ sqrt(L) => df/f = -0.5 * alpha * (T - 20)
+    return -0.5 * alpha * (tempC - 20);
+  }
+  function quartzPpm(tempC) {
+    // Parabolic B = -0.035 ppm/C^2, T0 = 25 C
+    var dt = tempC - 25;
+    return -0.035 * dt * dt;
+  }
+  function formatDrift(sec) {
+    var sign = sec > 0.005 ? '+' : (sec < -0.005 ? '−' : '±');
+    var a = Math.abs(sec);
+    if (a < 60) return sign + a.toFixed(2) + ' s';
+    if (a < 3600) return sign + (a / 60).toFixed(2) + ' min';
+    return sign + (a / 3600).toFixed(2) + ' hr';
+  }
+
+  function renderChart() {
+    var svg = document.getElementById('driftChart');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var padL = 52, padR = 20, padT = 16, padB = 30;
+    var W = 720, H = 190;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var yMin = -220, yMax = 220; // ppm
+
+    function xPos(temp) { return padL + (temp / 40) * plotW; }
+    function yPos(ppm) { return padT + ((yMax - ppm) / (yMax - yMin)) * plotH; }
+
+    // Gridlines
+    [-200, -100, 0, 100, 200].forEach(function(val) {
+      var y = yPos(val);
+      el('line', {
+        x1: padL, y1: y, x2: W - padR, y2: y,
+        stroke: val === 0 ? 'rgba(236,231,220,0.28)' : 'rgba(255,255,255,0.06)',
+        'stroke-width': val === 0 ? 1.2 : 1
+      }, svg);
+      var lbl = el('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: '#a3abb2', 'font-size': 10, 'font-family': 'monospace' }, svg);
+      lbl.textContent = val > 0 ? '+' + val : String(val);
+    });
+
+    [0, 10, 20, 25, 30, 40].forEach(function(temp) {
+      var x = xPos(temp);
+      el('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: 'rgba(255,255,255,0.04)', 'stroke-width': 1 }, svg);
+      var lbl = el('text', { x: x, y: H - 10, 'text-anchor': 'middle', fill: '#a3abb2', 'font-size': 10, 'font-family': 'monospace' }, svg);
+      lbl.textContent = temp + '°C';
+    });
+
+    // Pendulum line
+    var pPath = '';
+    var qPath = '';
+    for (var tt = 0; tt <= 40; tt += 0.5) {
+      var px = xPos(tt);
+      pPath += (tt === 0 ? 'M' : 'L') + px.toFixed(1) + ' ' + yPos(pendulumPpm(tt)).toFixed(1) + ' ';
+      qPath += (tt === 0 ? 'M' : 'L') + px.toFixed(1) + ' ' + yPos(quartzPpm(tt)).toFixed(1) + ' ';
+    }
+    el('path', { d: pPath, fill: 'none', stroke: '#d4a962', 'stroke-width': 2.5 }, svg);
+    el('path', { d: qPath, fill: 'none', stroke: '#5fa88a', 'stroke-width': 2.5 }, svg);
+
+    // Current temperature cursor
+    var cx = xPos(currentTemp);
+    el('line', { x1: cx, y1: padT, x2: cx, y2: H - padB, stroke: '#b9484e', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg);
+    el('circle', { cx: cx, cy: yPos(pendulumPpm(currentTemp)), r: 4.5, fill: '#d4a962', stroke: '#0e1419', 'stroke-width': 1.5 }, svg);
+    el('circle', { cx: cx, cy: yPos(quartzPpm(currentTemp)), r: 4.5, fill: '#5fa88a', stroke: '#0e1419', 'stroke-width': 1.5 }, svg);
+  }
+
+  function updateCaliper() {
+    document.getElementById('tempReadout').textContent = currentTemp.toFixed(1).replace(/\.0$/, '') + ' °C';
+    document.getElementById('daysReadout').textContent = currentDays + (currentDays === 1 ? ' day' : ' days');
+
+    var pPpm = pendulumPpm(currentTemp);
+    var pDay = pPpm * 0.0864;
+    var qPpm = quartzPpm(currentTemp);
+    var qDay = qPpm * 0.0864;
+
+    var rows = [
+      { idx: 0, name: 'Verge & Foliot', ppm: '±15,000 (typ.)', day: '±1,296 s (21.6 min)', win: formatDrift(1296 * currentDays), limit: 'Torque & friction', cls: 'pill-bad' },
+      { idx: 1, name: 'Deadbeat Pendulum (' + (rodAlloy === 'steel' ? 'Steel' : 'Brass') + ')', ppm: (pPpm >= 0 ? '+' : '') + pPpm.toFixed(1) + ' ppm', day: formatDrift(pDay), win: formatDrift(pDay * currentDays), limit: 'Thermal rod length', cls: Math.abs(pDay) < 2 ? 'pill-good' : 'pill-warn' },
+      { idx: 2, name: 'Swiss Lever Balance (4 Hz)', ppm: '−46 to +69 ppm', day: '−4.0 to +6.0 s', win: '±' + (5 * currentDays >= 60 ? (5 * currentDays / 60).toFixed(1) + ' min' : (5 * currentDays) + ' s'), limit: 'Gravity & 6 positions', cls: 'pill-warn' },
+      { idx: 3, name: 'Quartz Tuning Fork (32 kHz)', ppm: qPpm.toFixed(2) + ' ppm', day: formatDrift(qDay), win: formatDrift(qDay * currentDays), limit: 'Parabolic vs. 25 °C', cls: Math.abs(qDay) < 0.8 ? 'pill-good' : 'pill-warn' }
+    ];
+
+    var tbody = document.getElementById('caliperBody');
+    tbody.innerHTML = '';
+    rows.forEach(function(r) {
+      var tr = document.createElement('tr');
+      if (r.idx === currentBay) tr.className = 'selected-row';
+      tr.innerHTML =
+        '<td>' + r.name + '</td>' +
+        '<td class="num ' + r.cls + '">' + r.ppm + '</td>' +
+        '<td class="num">' + r.day + '</td>' +
+        '<td class="num">' + r.win + '</td>' +
+        '<td style="color:var(--muted);">' + r.limit + '</td>';
+      tbody.appendChild(tr);
+    });
+
+    renderChart();
+  }
+
+  // Event wiring
+  var tabBtns = document.querySelectorAll('.bay-tab');
+  for (var i = 0; i < tabBtns.length; i++) {
+    tabBtns[i].addEventListener('click', (function(idx) {
+      return function() { updateBayUI(idx); };
+    })(i));
+  }
+
+  document.getElementById('tempSlider').addEventListener('input', function(e) {
+    currentTemp = parseFloat(e.target.value);
+    updateCaliper();
+  });
+  document.getElementById('daysSlider').addEventListener('input', function(e) {
+    currentDays = parseInt(e.target.value, 10);
+    updateCaliper();
+  });
+  document.getElementById('rodSteel').addEventListener('click', function() {
+    rodAlloy = 'steel';
+    this.setAttribute('aria-pressed', 'true');
+    document.getElementById('rodBrass').setAttribute('aria-pressed', 'false');
+    if (currentBay === 1) renderMechanism(1);
+    updateCaliper();
+  });
+  document.getElementById('rodBrass').addEventListener('click', function() {
+    rodAlloy = 'brass';
+    this.setAttribute('aria-pressed', 'true');
+    document.getElementById('rodSteel').setAttribute('aria-pressed', 'false');
+    if (currentBay === 1) renderMechanism(1);
+    updateCaliper();
+  });
+  document.getElementById('audioToggle').addEventListener('click', function() {
+    audioOn = !audioOn;
+    if (audioOn && !audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioOn && audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    this.setAttribute('aria-pressed', audioOn ? 'true' : 'false');
+    document.getElementById('audioLabel').textContent = audioOn ? 'Mute bench audio' : 'Unmute bench audio';
+  });
+
+  updateBayUI(0);
+  if (!reduced) animFrame = window.requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

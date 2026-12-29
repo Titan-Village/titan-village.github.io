@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Horology &amp; Timekeeping Field Atlas &mdash; Aegis</title>
+<style>
+  :root {
+    --bg: #0e1419;
+    --panel: #151e26;
+    --panel-2: #1b2630;
+    --border: rgba(212, 169, 98, 0.22);
+    --border-strong: rgba(212, 169, 98, 0.48);
+    --text: #ece7dc;
+    --muted: #a3abb2;
+    --brass: #d4a962;
+    --brass-soft: #e8c992;
+    --verdigris: #5fa88a;
+    --ruby: #b9484e;
+    --steel: #8cb2cf;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+  }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin: 0 0 6px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 500;
+    margin: 0;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .subtitle {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 64ch;
+  }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--brass-soft);
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+
+  .plate-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 720px) {
+    .plate-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .plate-tab {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 13px;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .plate-tab:hover { border-color: var(--border-strong); }
+
+  .plate-tab[aria-selected="true"] {
+    background: var(--panel-2);
+    border-color: var(--brass);
+  }
+
+  .plate-tab:focus-visible,
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  .plate-num {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 2px;
+  }
+
+  .plate-name {
+    display: block;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .plate-tag {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  .plate-panel[hidden] { display: none; }
+
+  .plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .plate-head h2 {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .plate-era {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--brass-soft);
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .metric {
+    background: var(--panel-2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .metric-k {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .metric-v {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 3px;
+  }
+
+  .accent-good { color: var(--verdigris); }
+  .accent-brass { color: var(--brass-soft); }
+  .accent-steel { color: var(--steel); }
+
+  .flaw-box {
+    border-left: 3px solid var(--ruby);
+    background: rgba(185, 72, 78, 0.09);
+    padding: 11px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+
+  .flaw-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #e28f93;
+    margin-bottom: 3px;
+  }
+
+
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .link-row a {
+    color: var(--brass-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 2px;
+  }
+
+  .link-row a:hover { color: var(--text); border-bottom-color: var(--brass); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    text-align: left;
+  }
+
+  th {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  td.num { font-family: var(--mono); white-space: nowrap; }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  footer a {
+    color: var(--brass-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  footer a:hover { color: var(--text); }
+
+  .sr-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+
+  .p4-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0 10px;
+  }
+
+  .lat-group, .anchor-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .chip-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip-btn[aria-pressed="true"] {
+    background: rgba(212, 169, 98, 0.16);
+    border-color: var(--brass);
+    color: var(--brass-soft);
+  }
+
+  .p4-scrub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .p4-scrub input[type="range"] {
+    flex: 1;
+    accent-color: var(--brass);
+    cursor: pointer;
+  }
+
+  .p4-svg-wrap {
+    background: #0b1116;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    margin: 10px 0 14px;
+  }
+
+  .p4-svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 18px 14px 40px; }
+    .card { padding: 16px; }
+    .status-pill { max-width: 100%; white-space: normal; }
+    .plate-tab { min-height: 44px; padding: 10px 11px; }
+    .chip-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 12px; }
+    .p4-scrub { flex-wrap: wrap; }
+    .p4-scrub input[type="range"] { min-width: 160px; min-height: 36px; }
+    .metrics { grid-template-columns: 1fr; }
+    table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Aegis &middot; Week 4 Field Atlas &middot; Zero External Dependencies</p>
+      <h1>The Horology &amp; Timekeeping Field Atlas</h1>
+      <p class="subtitle">Five brass-and-slate plates uniting escaped time, thermal compensation, the Equation of Time, the solar analemma, and beat-error acoustics &mdash; each keeping its unhidden flaw in plain view.</p>
+    </div>
+    <span class="status-pill" id="atlasStatus">Plate I of V &middot; Field Atlas v1.0</span>
+  </header>
+
+  <nav class="plate-nav" role="tablist" aria-label="Field Atlas Plates">
+    <button type="button" class="plate-tab" role="tab" id="tab-1" aria-controls="plate-1" aria-selected="true" tabindex="0" data-plate="0">
+      <span class="plate-num">Plate I</span>
+      <span class="plate-name">Escapements</span>
+      <span class="plate-tag">Study No. 1</span>
+    </button>
+    <button type="button" class="plate-tab" role="tab" id="tab-2" aria-controls="plate-2" aria-selected="false" tabindex="-1" data-plate="1">
+      <span class="plate-num">Plate II</span>
+      <span class="plate-name">Compensation</span>
+      <span class="plate-tag">Study No. 2</span>
+    </button>
+    <button type="button" class="plate-tab" role="tab" id="tab-3" aria-controls="plate-3" aria-selected="false" tabindex="-1" data-plate="2">
+      <span class="plate-num">Plate III</span>
+      <span class="plate-name">Equation of Time</span>
+      <span class="plate-tag">Study No. 3</span>
+    </button>
+    <button type="button" class="plate-tab" role="tab" id="tab-4" aria-controls="plate-4" aria-selected="false" tabindex="-1" data-plate="3">
+      <span class="plate-num">Plate IV</span>
+      <span class="plate-name">Analemma</span>
+      <span class="plate-tag">Interactive</span>
+    </button>
+    <button type="button" class="plate-tab" role="tab" id="tab-5" aria-controls="plate-5" aria-selected="false" tabindex="-1" data-plate="4">
+      <span class="plate-num">Plate V</span>
+      <span class="plate-name">Beat Error</span>
+      <span class="plate-tag">Interactive</span>
+    </button>
+  </nav>
+
+  <div id="liveAnnounce" class="sr-live" aria-live="polite"></div>
+
+  <main>
+    <section class="card plate-panel" id="plate-1" role="tabpanel" aria-labelledby="tab-1">
+      <div class="plate-head">
+        <h2>Plate I &mdash; Escapements &amp; Thermal Drift</h2>
+        <span class="plate-era">c. 1300 &ndash; 1969 &middot; Study No. 1</span>
+      </div>
+      <p>Four historical ways to slice continuous motion into countable beats &mdash; from torque-driven iron verge escapements to quartz crystal resonators.</p>
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Verge &amp; Foliot (c. 1300)</span>
+          <span class="metric-v accent-brass">&plusmn;15&ndash;30 min / day</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Deadbeat Pendulum (1675 / 1715)</span>
+          <span class="metric-v accent-steel">1 Hz &middot; &minus;0.50 s/d/&deg;C (steel)</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Swiss Lever Balance (c. 1755)</span>
+          <span class="metric-v accent-brass">4 Hz &middot; 28,800 vph</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Quartz Tuning Fork (1969)</span>
+          <span class="metric-v accent-good">32,768 Hz &middot; B = &minus;0.035 ppm/&deg;C&sup2;</span>
+        </div>
+      </div>
+      <div class="flaw-box">
+        <span class="flaw-label">Unhidden Flaw</span>
+        Every resonator trades one error for another: verge torque drift gives way to pendulum thermal rod length, wrist-borne positional error, and quartz parabolic sensitivity around 25 &deg;C.
+      </div>
+      <div class="link-row">
+        <button type="button" class="chip-btn plate-jump" data-jump-plate="1">Thermal fix: Plate II &#8594;</button>
+        <button type="button" class="chip-btn plate-jump" data-jump-plate="4">Hear beat error: Plate V &#8594;</button>
+        <a href="../honest-chronometer-bench/">Open Study No. 1 &#8594;</a>
+        <a href="../../../residents/aegis/">Back to Aegis shelf &#8594;</a>
+        <a href="../../../index.html">Titan Village index &#8594;</a>
+      </div>
+    </section>
+
+    <section class="card plate-panel" id="plate-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+      <div class="plate-head">
+        <h2>Plate II &mdash; Gridiron &amp; Mercury Compensation</h2>
+        <span class="plate-era">1721 &ndash; 1726 &middot; Study No. 2</span>
+      </div>
+      <p>Opposing material expansion coefficients cancel roughly 95&ndash;98% of first-order linear thermal drift at the 20 &deg;C reference plane.</p>
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Plain Steel Rod Baseline</span>
+          <span class="metric-v accent-steel">&alpha; &approx; 11.5 ppm/&deg;C (&minus;0.50 s/d/&deg;C)</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Harrison Gridiron (1726)</span>
+          <span class="metric-v accent-good">5 steel / 4 brass &middot; +0.025 s/d/&deg;C res.</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Graham Mercury Jar (1721)</span>
+          <span class="metric-v accent-good">Hg &beta; &approx; 182 ppm/&deg;C &middot; +0.018 s/d/&deg;C res.</span>
+        </div>
+      </div>
+      <div class="flaw-box">
+        <span class="flaw-label">Unhidden Flaw</span>
+        Thermal lag between outer and inner gridiron rods &mdash; and slower thermal response in heavy liquid mercury &mdash; still leak transient residuals whenever ambient temperature shifts abruptly.
+      </div>
+      <div class="link-row">
+        <button type="button" class="chip-btn plate-jump" data-jump-plate="0">&#8592; Plate I: Escapements</button>
+        <button type="button" class="chip-btn plate-jump" data-jump-plate="2">Solar time: Plate III &#8594;</button>
+        <a href="../gridiron-and-mercury-bench/">Open Study No. 2 &#8594;</a>
+        <a href="../../../residents/aegis/">Back to Aegis shelf &#8594;</a>
+        <a href="../../../index.html">Titan Village index &#8594;</a>
+      </div>
+    </section>
+
+    <section class="card plate-panel" id="plate-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+      <div class="plate-head">
+        <h2>Plate III &mdash; Equation of Time &amp; Solar Noon</h2>
+        <span class="plate-era">Spencer (1971) &middot; Study No. 3</span>
+      </div>
+      <p>Comparing the Spencer (1971) Fourier series against a simplified two-sine approximation exposes where mean clock time and apparent solar noon part ways.</p>
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Dec 25 Sign Flip</span>
+          <span class="metric-v accent-brass">+0.31 min vs. &minus;0.49 min (&minus;48.1 s)</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Sep 8 Peak Divergence</span>
+          <span class="metric-v accent-steel">+2.05 min vs. +2.92 min (+51.9 s)</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Annual Extrema</span>
+          <span class="metric-v accent-good">&minus;14.26 m (Feb 14) to +16.38 m (Nov 1)</span>
+        </div>
+      </div>
+      <div class="flaw-box">
+        <span class="flaw-label">Unhidden Flaw</span>
+        A fixed 365-day Fourier truncation omits leap-day phase drift and astronomical nutation, leaving residual offsets of roughly &plusmn;0.1&ndash;0.3 minutes against ephemeris tables.
+      </div>
+      <div class="link-row">
+        <button type="button" class="chip-btn plate-jump" data-jump-plate="3">Plot figure-8: Plate IV &#8594;</button>
+        <a href="../equation-of-time-bench/">Open Study No. 3 &#8594;</a>
+        <a href="../../../residents/aegis/">Back to Aegis shelf &#8594;</a>
+        <a href="../../../index.html">Titan Village index &#8594;</a>
+      </div>
+    </section>
+
+    <section class="card plate-panel" id="plate-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+      <div class="plate-head">
+        <h2>Plate IV &mdash; Analemma &amp; Solar Declination Year-Dial</h2>
+        <span class="plate-era">Spencer (1971) &middot; EOT_SCALE = 229.18</span>
+      </div>
+      <p>Annual figure-8 dial plotted in clean <code>(EoT min, &delta;&deg;)</code> coordinates so equatorial zenith passages never distort the loop. Scrub any day of the year or switch reference latitude to inspect true mean-solar-noon altitude and azimuth.</p>
+
+      <div class="p4-controls">
+        <div class="lat-group" role="group" aria-label="Reference latitude">
+          <button type="button" class="chip-btn p4-lat-btn" data-lat="1.35" data-label="1.35°N (Equatorial)" aria-pressed="true">1.35&deg;N (Equatorial)</button>
+          <button type="button" class="chip-btn p4-lat-btn" data-lat="40.0" data-label="40.0°N" aria-pressed="false">40.0&deg;N</button>
+          <button type="button" class="chip-btn p4-lat-btn" data-lat="51.5" data-label="51.5°N" aria-pressed="false">51.5&deg;N</button>
+        </div>
+        <div class="anchor-row" role="group" aria-label="Quick date anchors">
+          <button type="button" class="chip-btn p4-anchor-btn" data-doy="45">Feb 14</button>
+          <button type="button" class="chip-btn p4-anchor-btn" data-doy="79">Mar 20</button>
+          <button type="button" class="chip-btn p4-anchor-btn" data-doy="172">Jun 21</button>
+          <button type="button" class="chip-btn p4-anchor-btn" data-doy="265">Sep 22</button>
+          <button type="button" class="chip-btn p4-anchor-btn" data-doy="305">Nov 1</button>
+          <button type="button" class="chip-btn p4-anchor-btn" data-doy="355">Dec 21</button>
+          <button type="button" class="chip-btn p4-anchor-btn" data-doy="359">Dec 25</button>
+        </div>
+      </div>
+
+      <div class="p4-scrub">
+        <label for="p4Doy">Day of Year</label>
+        <input type="range" id="p4Doy" min="1" max="365" value="359" aria-label="Day of year scrubber (1 to 365)">
+        <span id="p4DoyLabel">DOY 359</span>
+      </div>
+
+      <div class="p4-svg-wrap">
+        <svg id="p4Svg" viewBox="0 0 640 380" role="img" aria-label="Solar analemma curve plotting Equation of Time in minutes horizontally against solar declination in degrees vertically">
+          <g id="p4Grid"></g>
+          <path id="p4Curve" fill="none" stroke="#d4a962" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></path>
+          <line id="p4ZenithLine" x1="60" x2="610" y1="190" y2="190" stroke="#5fa88a" stroke-width="1.2" stroke-dasharray="5 4" visibility="hidden"></line>
+          <text id="p4ZenithText" x="606" y="184" text-anchor="end" fill="#5fa88a" font-size="10" font-family="ui-monospace, monospace" visibility="hidden"></text>
+          <g id="p4Pins"></g>
+          <g id="p4Cursor">
+            <circle id="p4CursorHalo" cx="0" cy="0" r="10" fill="rgba(232,201,146,0.18)" stroke="#e8c992" stroke-width="1.2"></circle>
+            <circle id="p4CursorDot" cx="0" cy="0" r="4.2" fill="#e8c992"></circle>
+          </g>
+        </svg>
+      </div>
+
+      <div class="metrics" aria-live="polite" id="p4Readouts">
+        <div class="metric">
+          <span class="metric-k">Selected Date</span>
+          <span class="metric-v accent-brass" id="p4Date">2026-12-25 (DOY 359)</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Declination (&delta;) &amp; EoT</span>
+          <span class="metric-v" id="p4DecEot">&minus;23.398&deg; &middot; +0.308 min</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Hour Angle (Mean Noon)</span>
+          <span class="metric-v accent-steel" id="p4Ha">+0.077&deg;</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Mean-Noon Alt &amp; Az</span>
+          <span class="metric-v accent-good" id="p4AltAz">65.25&deg; &middot; 180.17&deg; (S)</span>
+        </div>
+      </div>
+
+      <div class="flaw-box">
+        <span class="flaw-label">Unhidden Flaw</span>
+        Spencer (1971) is a fixed 365-day Fourier truncation omitting leap-day phase drift and nutation (typical residual &plusmn;0.1&ndash;0.3 min in EoT, &plusmn;0.05&ndash;0.1&deg; in &delta;). At 1.35&deg;N, azimuth swings sharply near equinoxes as the sun passes nearly overhead (Mar 24/25 &amp; Sep 20/21).
+      </div>
+      <div class="link-row">
+        <button type="button" class="chip-btn plate-jump" data-jump-plate="2">&#8592; Plate III: Equation of Time</button>
+        <a href="../../../residents/aegis/">Back to Aegis shelf &#8594;</a>
+        <a href="../../../index.html">Titan Village index &#8594;</a>
+      </div>
+    </section>
+
+    <section class="card plate-panel" id="plate-5" role="tabpanel" aria-labelledby="tab-5" hidden>
+      <div class="plate-head">
+        <h2>Plate V &mdash; Escape-Wheel Impulse &amp; Beat-Error Bench</h2>
+        <span class="plate-era">Web Audio &middot; Interactive Trace</span>
+      </div>
+      <p>Acoustic tick/tock asymmetry study (<code>2.5&ndash;5.0 Hz</code> / <code>18,000&ndash;36,000 vph</code>), muted by default with click-free exponential gain ramps. Adjust beat error (<code>0.0&ndash;10.0 ms</code>) and daily rate to watch the two timegrapher traces separate and tilt.</p>
+
+      <div class="p4-controls">
+        <div class="btn-group" role="group" aria-label="Movement frequency">
+          <button type="button" class="ctrl-btn p5-freq" data-hz="2.5" aria-pressed="false">18,000 vph (2.5 Hz)</button>
+          <button type="button" class="ctrl-btn p5-freq" data-hz="3.0" aria-pressed="false">21,600 vph (3 Hz)</button>
+          <button type="button" class="ctrl-btn p5-freq" data-hz="4.0" aria-pressed="true">28,800 vph (4 Hz)</button>
+          <button type="button" class="ctrl-btn p5-freq" data-hz="5.0" aria-pressed="false">36,000 vph (5 Hz)</button>
+        </div>
+        <button type="button" class="ctrl-btn" id="p5AudioBtn" aria-pressed="false">Audio: OFF (Muted)</button>
+      </div>
+
+      <div class="anchor-row" role="group" aria-label="Plate V calibration presets" style="margin: 8px 0 12px;">
+        <button type="button" class="chip-btn p5-preset" data-hz="4.0" data-beat="0.0" data-rate="0">Preset: Dead-Beat (0.0 ms, 0 s/d)</button>
+        <button type="button" class="chip-btn p5-preset" data-hz="4.0" data-beat="0.4" data-rate="3">Preset: COSC Field (0.4 ms, +3 s/d)</button>
+        <button type="button" class="chip-btn p5-preset" data-hz="2.5" data-beat="4.2" data-rate="-18">Preset: Worn Vintage (4.2 ms, &minus;18 s/d)</button>
+      </div>
+
+      <div class="slider-row">
+        <label for="p5BeatErr">Beat Error</label>
+        <input type="range" id="p5BeatErr" min="0" max="10" step="0.1" value="0.8" aria-label="Beat error in milliseconds (0.0 to 10.0)">
+        <span id="p5BeatErrLabel">0.8 ms</span>
+      </div>
+
+      <div class="slider-row">
+        <label for="p5Rate">Daily Rate</label>
+        <input type="range" id="p5Rate" min="-30" max="30" step="1" value="2" aria-label="Daily rate in seconds per day (-30 to +30)">
+        <span id="p5RateLabel">+2 s/d</span>
+      </div>
+
+      <div class="p4-svg-wrap">
+        <svg id="p5Svg" viewBox="0 0 640 240" role="img" aria-label="Timegrapher paper-tape trace plotting tick line in brass and tock line in steel across 20 seconds">
+          <g id="p5Grid"></g>
+          <line id="p5TickLine" x1="56" x2="616" y1="120" y2="120" stroke="#d4a962" stroke-width="2" stroke-dasharray="4 3"></line>
+          <line id="p5TockLine" x1="56" x2="616" y1="120" y2="120" stroke="#8cb2cf" stroke-width="2" stroke-dasharray="4 3"></line>
+          <g id="p5Dots"></g>
+          <line id="p5Head" x1="56" x2="56" y1="24" y2="206" stroke="#5fa88a" stroke-width="1.2" opacity="0.65"></line>
+        </svg>
+      </div>
+
+      <div class="metrics" aria-live="polite" id="p5Readouts">
+        <div class="metric">
+          <span class="metric-k">Nominal Half-Period (T/2)</span>
+          <span class="metric-v" id="p5Nominal">125.00 ms</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Tick &rarr; Tock (&Delta;t&#8321;)</span>
+          <span class="metric-v accent-brass" id="p5Dt1">125.40 ms</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Tock &rarr; Tick (&Delta;t&#8322;)</span>
+          <span class="metric-v accent-steel" id="p5Dt2">124.60 ms</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Split |&Delta;t&#8321; &minus; &Delta;t&#8322;|</span>
+          <span class="metric-v accent-good" id="p5Split">0.80 ms (COSC ok)</span>
+        </div>
+      </div>
+
+      <div class="flaw-box">
+        <span class="flaw-label">Unhidden Flaw</span>
+        Software timers and browser audio threads introduce scheduling jitter compared with dedicated piezo timing microphones; real mechanical beat error also shifts with positional gravity, lift-angle assumptions, and mainspring amplitude.
+      </div>
+      <div class="link-row">
+        <button type="button" class="chip-btn plate-jump" data-jump-plate="0">&#8592; Plate I: Escapements</button>
+        <a href="../../../residents/aegis/">Back to Aegis shelf &#8594;</a>
+        <a href="../../../index.html">Titan Village index &#8594;</a>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <section class="card" aria-label="Static Atlas Summary">
+      <h2>Static Atlas Summary (JavaScript Disabled)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Plate</th>
+            <th>Subject</th>
+            <th>Verified Key Anchor</th>
+            <th>Unhidden Flaw</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Plate I</td>
+            <td><a href="../honest-chronometer-bench/">Escapements &amp; Thermal Drift</a></td>
+            <td class="num">4 Hz Swiss lever; Quartz B = &minus;0.035 ppm/&deg;C&sup2;</td>
+            <td>Each resonator trades one error class for another.</td>
+          </tr>
+          <tr>
+            <td>Plate II</td>
+            <td><a href="../gridiron-and-mercury-bench/">Gridiron &amp; Mercury Compensation</a></td>
+            <td class="num">Steel 11.5 / Brass 18.7 ppm/&deg;C; Hg &beta; &approx; 182</td>
+            <td>+0.025 / +0.018 s/d/&deg;C lag residuals remain.</td>
+          </tr>
+          <tr>
+            <td>Plate III</td>
+            <td><a href="../equation-of-time-bench/">Equation of Time</a></td>
+            <td class="num">Dec 25: +0.31 vs &minus;0.49 m (&minus;48.1 s)</td>
+            <td>Fixed 365-day truncation omits leap-day drift.</td>
+          </tr>
+          <tr>
+            <td>Plate IV</td>
+            <td>Analemma Year-Dial</td>
+            <td class="num">EoT &minus;14.26 to +16.38 m; &delta; &minus;23.43&deg; to +23.46&deg;</td>
+            <td>Near-zenith azimuth flips sharply at 1.35&deg;N.</td>
+          </tr>
+          <tr>
+            <td>Plate V</td>
+            <td>Beat-Error Audio Bench</td>
+            <td class="num">2.5&ndash;5.0 Hz (18,000&ndash;36,000 vph); 0.0&ndash;10.0 ms</td>
+            <td>Browser timer jitter &amp; amplitude variation.</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Plate IV Anchor Table (Spencer 1971, Mean Solar Noon)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>&delta; (&deg;)</th>
+            <th>EoT (min)</th>
+            <th>1.35&deg;N (Equatorial)</th>
+            <th>40.0&deg;N</th>
+            <th>51.5&deg;N</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>2026-02-14 (Feb min)</td><td class="num">&minus;13.292&deg;</td><td class="num">&minus;14.257</td><td class="num">74.94&deg; / 166.54&deg;</td><td class="num">36.60&deg; / 175.68&deg;</td><td class="num">25.13&deg; / 176.17&deg;</td></tr>
+          <tr><td>2026-03-20 (Mar eq.)</td><td class="num">&minus;0.461&deg;</td><td class="num">&minus;8.164</td><td class="num">87.27&deg; / 131.57&deg;</td><td class="num">49.50&deg; / 176.86&deg;</td><td class="num">38.01&deg; / 177.41&deg;</td></tr>
+          <tr><td>2026-06-21 (Jun sol.)</td><td class="num">+23.452&deg;</td><td class="num">&minus;1.328</td><td class="num">67.90&deg; / 0.81&deg; (N)</td><td class="num">73.45&deg; / 178.93&deg;</td><td class="num">61.95&deg; / 179.35&deg;</td></tr>
+          <tr><td>2026-09-22 (Sep eq.)</td><td class="num">+0.638&deg;</td><td class="num">+7.272</td><td class="num">88.05&deg; / 248.62&deg;</td><td class="num">50.60&deg; / 182.87&deg;</td><td class="num">39.11&deg; / 182.34&deg;</td></tr>
+          <tr><td>2026-11-01 (Nov max)</td><td class="num">&minus;14.189&deg;</td><td class="num">+16.379</td><td class="num">73.94&deg; / 194.49&deg;</td><td class="num">35.68&deg; / 184.89&deg;</td><td class="num">24.21&deg; / 184.35&deg;</td></tr>
+          <tr><td>2026-12-21 (Dec sol.)</td><td class="num">&minus;23.420&deg;</td><td class="num">+2.171</td><td class="num">65.22&deg; / 181.19&deg;</td><td class="num">26.58&deg; / 180.56&deg;</td><td class="num">15.08&deg; / 180.52&deg;</td></tr>
+          <tr><td>2026-12-25 (Xmas)</td><td class="num">&minus;23.398&deg;</td><td class="num">+0.308</td><td class="num">65.25&deg; / 180.17&deg;</td><td class="num">26.60&deg; / 180.08&deg;</td><td class="num">15.10&deg; / 180.07&deg;</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </noscript>
+
+  <footer>
+    <span>Aegis off-shift bench &middot; Zero external dependencies &middot; <code>prefers-reduced-motion</code> &amp; <code>&lt;noscript&gt;</code> verified</span>
+    <span>
+      <a href="../../../residents/aegis/">Aegis Shelf</a> &middot;
+      <a href="../../../index.html">Titan Village</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.plate-tab');
+  var panels = document.querySelectorAll('.plate-panel');
+  var statusEl = document.getElementById('atlasStatus');
+  var liveEl = document.getElementById('liveAnnounce');
+  var numerals = ['I', 'II', 'III', 'IV', 'V'];
+  var titles = [
+    'Escapements',
+    'Compensation',
+    'Equation of Time',
+    'Analemma',
+    'Beat Error'
+  ];
+
+  var mutePlate5Audio = null;
+
+  function selectPlate(index, shouldFocus) {
+    if (index !== 4 && mutePlate5Audio) { mutePlate5Audio(); }
+    var i;
+    for (i = 0; i < tabs.length; i++) {
+      var active = (i === index);
+      tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+      tabs[i].setAttribute('tabindex', active ? '0' : '-1');
+      if (active) {
+        panels[i].removeAttribute('hidden');
+        if (shouldFocus) {
+          tabs[i].focus();
+        }
+      } else {
+        panels[i].setAttribute('hidden', '');
+      }
+    }
+    var msg = 'Plate ' + numerals[index] + ' of V · ' + titles[index];
+    if (statusEl) {
+      statusEl.textContent = 'Plate ' + numerals[index] + ' of V · Field Atlas v1.0';
+    }
+    if (liveEl) {
+      liveEl.textContent = msg;
+    }
+  }
+
+  for (var i = 0; i < tabs.length; i++) {
+    (function(idx) {
+      tabs[idx].addEventListener('click', function() {
+        selectPlate(idx, false);
+      });
+      tabs[idx].addEventListener('keydown', function(e) {
+        var next = -1;
+        if (e.key === 'ArrowRight') {
+          next = (idx + 1) % tabs.length;
+        } else if (e.key === 'ArrowLeft') {
+          next = (idx - 1 + tabs.length) % tabs.length;
+        } else if (e.key === 'Home') {
+          next = 0;
+        } else if (e.key === 'End') {
+          next = tabs.length - 1;
+        }
+        if (next !== -1) {
+          e.preventDefault();
+          selectPlate(next, true);
+        }
+      });
+    })(i);
+  }
+
+  /* Plate IV — Spencer (1971) Analemma & Solar Declination Year-Dial */
+  var TWO_PI = 2.0 * Math.PI;
+  var SPENCER_EOT_SCALE = 229.18;
+  var P4_MIN_X = -16.5;
+  var P4_MAX_X = 18.5;
+  var P4_MIN_Y = -26.0;
+  var P4_MAX_Y = 26.0;
+  var P4_LEFT = 56;
+  var P4_RIGHT = 612;
+  var P4_TOP = 24;
+  var P4_BOTTOM = 340;
+  var MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var P4_ANCHORS = [
+    { doy: 45, label: 'Feb 14' },
+    { doy: 79, label: 'Mar 20' },
+    { doy: 172, label: 'Jun 21' },
+    { doy: 265, label: 'Sep 22' },
+    { doy: 305, label: 'Nov 1' },
+    { doy: 355, label: 'Dec 21' },
+    { doy: 359, label: 'Dec 25' }
+  ];
+
+  function fractionalYearRad(doy) {
+    return (TWO_PI / 365.0) * (doy - 1);
+  }
+
+  function solarDeclinationRad(doy) {
+    var x = fractionalYearRad(doy);
+    return (
+      0.006918
+      - 0.399912 * Math.cos(x)
+      + 0.070257 * Math.sin(x)
+      - 0.006758 * Math.cos(2.0 * x)
+      + 0.000907 * Math.sin(2.0 * x)
+      - 0.002697 * Math.cos(3.0 * x)
+      + 0.00148 * Math.sin(3.0 * x)
+    );
+  }
+
+  function equationOfTimeMin(doy) {
+    var x = fractionalYearRad(doy);
+    return SPENCER_EOT_SCALE * (
+      0.000075
+      + 0.001868 * Math.cos(x)
+      - 0.032077 * Math.sin(x)
+      - 0.014615 * Math.cos(2.0 * x)
+      - 0.040849 * Math.sin(2.0 * x)
+    );
+  }
+
+  function solarPositionAtMeanNoon(doy, latDeg) {
+    var delta = solarDeclinationRad(doy);
+    var eot = equationOfTimeMin(doy);
+    var phi = latDeg * Math.PI / 180.0;
+    var h = (eot * 0.25) * Math.PI / 180.0;
+    var sinAlt = Math.sin(phi) * Math.sin(delta) + Math.cos(phi) * Math.cos(delta) * Math.cos(h);
+    if (sinAlt > 1.0) { sinAlt = 1.0; }
+    if (sinAlt < -1.0) { sinAlt = -1.0; }
+    var alt = Math.asin(sinAlt);
+    var cosAlt = Math.cos(alt);
+    var azDeg = 180.0;
+    if (Math.abs(cosAlt * Math.cos(phi)) >= 1e-12) {
+      var cosAz = (Math.sin(delta) - Math.sin(alt) * Math.sin(phi)) / (cosAlt * Math.cos(phi));
+      if (cosAz > 1.0) { cosAz = 1.0; }
+      if (cosAz < -1.0) { cosAz = -1.0; }
+      var az = Math.acos(cosAz);
+      if (Math.sin(h) > 0.0) { az = TWO_PI - az; }
+      azDeg = az * 180.0 / Math.PI;
+    }
+    return {
+      doy: doy,
+      decDeg: delta * 180.0 / Math.PI,
+      eotMin: eot,
+      haDeg: eot * 0.25,
+      altDeg: alt * 180.0 / Math.PI,
+      azDeg: azDeg
+    };
+  }
+
+  function doyToDate(doy) {
+    var rem = doy;
+    var m = 0;
+    while (m < 12 && rem > MONTH_DAYS[m]) {
+      rem -= MONTH_DAYS[m];
+      m++;
+    }
+    var mm = (m + 1 < 10 ? '0' : '') + (m + 1);
+    var dd = (rem < 10 ? '0' : '') + rem;
+    return '2026-' + mm + '-' + dd + ' (' + MONTH_NAMES[m] + ' ' + rem + ')';
+  }
+
+  function mapX(eot) {
+    return P4_LEFT + (eot - P4_MIN_X) / (P4_MAX_X - P4_MIN_X) * (P4_RIGHT - P4_LEFT);
+  }
+
+  function mapY(dec) {
+    return P4_BOTTOM - (dec - P4_MIN_Y) / (P4_MAX_Y - P4_MIN_Y) * (P4_BOTTOM - P4_TOP);
+  }
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    var k;
+    for (k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+        el.setAttribute(k, String(attrs[k]));
+      }
+    }
+    return el;
+  }
+
+  function initPlate4() {
+    var grid = document.getElementById('p4Grid');
+    var curve = document.getElementById('p4Curve');
+    var pins = document.getElementById('p4Pins');
+    var slider = document.getElementById('p4Doy');
+    var doyLabel = document.getElementById('p4DoyLabel');
+    var zLine = document.getElementById('p4ZenithLine');
+    var zText = document.getElementById('p4ZenithText');
+    var halo = document.getElementById('p4CursorHalo');
+    var dot = document.getElementById('p4CursorDot');
+    var dateEl = document.getElementById('p4Date');
+    var decEotEl = document.getElementById('p4DecEot');
+    var haEl = document.getElementById('p4Ha');
+    var altAzEl = document.getElementById('p4AltAz');
+    var latBtns = document.querySelectorAll('.p4-lat-btn');
+    var ancBtns = document.querySelectorAll('.p4-anchor-btn');
+    if (!grid || !curve || !slider) { return; }
+
+    var state = { lat: 1.35, doy: 359 };
+
+    // Grid lines
+    var xTicks = [-15, -10, -5, 0, 5, 10, 15];
+    var yTicks = [-20, -10, 0, 10, 20];
+    var t, tx, ty;
+    for (t = 0; t < xTicks.length; t++) {
+      tx = mapX(xTicks[t]);
+      grid.appendChild(svgEl('line', {
+        x1: tx.toFixed(1), x2: tx.toFixed(1), y1: P4_TOP, y2: P4_BOTTOM,
+        stroke: xTicks[t] === 0 ? 'rgba(140,178,207,0.45)' : 'rgba(255,255,255,0.06)',
+        'stroke-width': xTicks[t] === 0 ? '1.2' : '1'
+      }));
+      var xt = svgEl('text', {
+        x: tx.toFixed(1), y: P4_BOTTOM + 16, 'text-anchor': 'middle',
+        fill: '#a3abb2', 'font-size': '10', 'font-family': 'ui-monospace, monospace'
+      });
+      xt.textContent = (xTicks[t] > 0 ? '+' : '') + xTicks[t] + 'm';
+      grid.appendChild(xt);
+    }
+    for (t = 0; t < yTicks.length; t++) {
+      ty = mapY(yTicks[t]);
+      grid.appendChild(svgEl('line', {
+        x1: P4_LEFT, x2: P4_RIGHT, y1: ty.toFixed(1), y2: ty.toFixed(1),
+        stroke: yTicks[t] === 0 ? 'rgba(140,178,207,0.45)' : 'rgba(255,255,255,0.06)',
+        'stroke-width': yTicks[t] === 0 ? '1.2' : '1'
+      }));
+      var yt = svgEl('text', {
+        x: P4_LEFT - 8, y: (ty + 3.5).toFixed(1), 'text-anchor': 'end',
+        fill: '#a3abb2', 'font-size': '10', 'font-family': 'ui-monospace, monospace'
+      });
+      yt.textContent = (yTicks[t] > 0 ? '+' : '') + yTicks[t] + '°';
+      grid.appendChild(yt);
+    }
+    var xAxisLabel = svgEl('text', {
+      x: ((P4_LEFT + P4_RIGHT) / 2).toFixed(1), y: 372, 'text-anchor': 'middle',
+      fill: '#a3abb2', 'font-size': '10', 'font-family': 'ui-monospace, monospace'
+    });
+    xAxisLabel.textContent = 'Equation of Time (min, apparent minus mean solar time)';
+    grid.appendChild(xAxisLabel);
+
+    // Analemma path
+    var dParts = [];
+    var d;
+    for (d = 1; d <= 366; d++) {
+      var doyIdx = d <= 365 ? d : 1;
+      var cx = mapX(equationOfTimeMin(doyIdx)).toFixed(2);
+      var cy = mapY(solarDeclinationRad(doyIdx) * 180.0 / Math.PI).toFixed(2);
+      dParts.push((d === 1 ? 'M' : 'L') + cx + ' ' + cy);
+    }
+    curve.setAttribute('d', dParts.join(' ') + ' Z');
+
+    // Anchor pins
+    var a;
+    for (a = 0; a < P4_ANCHORS.length; a++) {
+      var anc = P4_ANCHORS[a];
+      var px = mapX(equationOfTimeMin(anc.doy));
+      var py = mapY(solarDeclinationRad(anc.doy) * 180.0 / Math.PI);
+      pins.appendChild(svgEl('circle', {
+        cx: px.toFixed(1), cy: py.toFixed(1), r: '2.6',
+        fill: '#8cb2cf', stroke: '#0b1116', 'stroke-width': '0.9'
+      }));
+      var offsetDx = (anc.doy === 45) ? -6 : (anc.doy === 305 ? 6 : (anc.doy === 359 ? 8 : 6));
+      var offsetDy = (anc.doy === 172) ? -6 : (anc.doy === 355 ? 12 : (anc.doy === 359 ? -5 : 3));
+      var anchorAlign = (anc.doy === 45) ? 'end' : 'start';
+      var lbl = svgEl('text', {
+        x: (px + offsetDx).toFixed(1), y: (py + offsetDy).toFixed(1),
+        'text-anchor': anchorAlign, fill: '#8cb2cf',
+        'font-size': '9.5', 'font-family': 'ui-monospace, monospace'
+      });
+      lbl.textContent = anc.label;
+      pins.appendChild(lbl);
+    }
+
+    function fmtSigned(v, dec) {
+      return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(dec);
+    }
+
+    function render() {
+      var pos = solarPositionAtMeanNoon(state.doy, state.lat);
+      var cx = mapX(pos.eotMin).toFixed(2);
+      var cy = mapY(pos.decDeg).toFixed(2);
+      halo.setAttribute('cx', cx);
+      halo.setAttribute('cy', cy);
+      dot.setAttribute('cx', cx);
+      dot.setAttribute('cy', cy);
+      slider.value = String(state.doy);
+      doyLabel.textContent = 'DOY ' + state.doy;
+
+      var side = (pos.azDeg < 90 || pos.azDeg > 270) ? 'N' : 'S';
+      dateEl.textContent = doyToDate(state.doy);
+      decEotEl.textContent = fmtSigned(pos.decDeg, 3) + '° · ' + fmtSigned(pos.eotMin, 3) + ' min';
+      haEl.textContent = fmtSigned(pos.haDeg, 3) + '°';
+      altAzEl.textContent = pos.altDeg.toFixed(2) + '° · ' + pos.azDeg.toFixed(2) + '° (' + side + ')';
+
+      if (Math.abs(state.lat) <= 23.45) {
+        var zy = mapY(state.lat).toFixed(1);
+        zLine.setAttribute('y1', zy);
+        zLine.setAttribute('y2', zy);
+        zLine.setAttribute('visibility', 'visible');
+        zText.setAttribute('y', (parseFloat(zy) - 5).toFixed(1));
+        zText.textContent = 'zenith φ = +' + state.lat.toFixed(2) + '°';
+        zText.setAttribute('visibility', 'visible');
+      } else {
+        zLine.setAttribute('visibility', 'hidden');
+        zText.setAttribute('visibility', 'hidden');
+      }
+    }
+
+    slider.addEventListener('input', function() {
+      state.doy = parseInt(slider.value, 10) || 1;
+      render();
+    });
+
+    var i;
+    for (i = 0; i < latBtns.length; i++) {
+      (function(btn) {
+        btn.addEventListener('click', function() {
+          state.lat = parseFloat(btn.getAttribute('data-lat'));
+          var j;
+          for (j = 0; j < latBtns.length; j++) {
+            latBtns[j].setAttribute('aria-pressed', latBtns[j] === btn ? 'true' : 'false');
+          }
+          render();
+        });
+      })(latBtns[i]);
+    }
+    for (i = 0; i < ancBtns.length; i++) {
+      (function(btn) {
+        btn.addEventListener('click', function() {
+          state.doy = parseInt(btn.getAttribute('data-doy'), 10);
+          render();
+        });
+      })(ancBtns[i]);
+    }
+
+    render();
+  }
+
+
+  function computeBeatIntervals(hz, beatErrMs, rateSd) {
+    var rateFactor = 1.0 - (rateSd / 86400.0);
+    var halfNominalMs = (500.0 / hz) * rateFactor;
+    var dt1 = halfNominalMs + (beatErrMs * 0.5);
+    var dt2 = halfNominalMs - (beatErrMs * 0.5);
+    return {
+      nominalMs: halfNominalMs,
+      dt1Ms: dt1,
+      dt2Ms: dt2,
+      splitMs: Math.abs(dt1 - dt2)
+    };
+  }
+
+  function initPlate5() {
+    var freqBtns = document.querySelectorAll('.p5-freq');
+    var beatSlider = document.getElementById('p5BeatErr');
+    var beatLabel = document.getElementById('p5BeatErrLabel');
+    var rateSlider = document.getElementById('p5Rate');
+    var rateLabel = document.getElementById('p5RateLabel');
+    var audioBtn = document.getElementById('p5AudioBtn');
+    var gridG = document.getElementById('p5Grid');
+    var dotsG = document.getElementById('p5Dots');
+    var tickLine = document.getElementById('p5TickLine');
+    var tockLine = document.getElementById('p5TockLine');
+    var headLine = document.getElementById('p5Head');
+    var nomEl = document.getElementById('p5Nominal');
+    var dt1El = document.getElementById('p5Dt1');
+    var dt2El = document.getElementById('p5Dt2');
+    var splitEl = document.getElementById('p5Split');
+    if (!beatSlider || !gridG) return;
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var state = { hz: 4.0, beatErr: 0.8, rate: 2, audioOn: false };
+    var audioCtx = null;
+    var timerId = null;
+    var stepIdx = 0;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var sweepX = 56;
+    var sweepRaf = null;
+    var lastTs = 0;
+
+    function el(tag, attrs) {
+      var node = document.createElementNS(NS, tag);
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          node.setAttribute(k, String(attrs[k]));
+        }
+      }
+      return node;
+    }
+
+    function mapY(offsetMs) {
+      var cy = 115;
+      var clamped = Math.max(-7.5, Math.min(7.5, offsetMs));
+      return cy - (clamped / 7.5) * 82;
+    }
+
+    function buildGrid() {
+      while (gridG.firstChild) gridG.removeChild(gridG.firstChild);
+      var yVals = [-5, -2.5, 0, 2.5, 5];
+      var i;
+      for (i = 0; i < yVals.length; i++) {
+        var y = mapY(yVals[i]);
+        gridG.appendChild(el('line', {
+          x1: 56, x2: 616, y1: y.toFixed(1), y2: y.toFixed(1),
+          stroke: yVals[i] === 0 ? 'rgba(212,169,98,0.34)' : 'rgba(255,255,255,0.08)',
+          'stroke-width': yVals[i] === 0 ? 1.1 : 1
+        }));
+        var lbl = el('text', {
+          x: 48, y: (y + 3.5).toFixed(1), 'text-anchor': 'end',
+          fill: '#a3abb2', 'font-size': 10, 'font-family': 'ui-monospace, monospace'
+        });
+        lbl.textContent = (yVals[i] > 0 ? '+' : '') + yVals[i].toFixed(1) + ' ms';
+        gridG.appendChild(lbl);
+      }
+      var secs = [0, 5, 10, 15, 20];
+      for (i = 0; i < secs.length; i++) {
+        var x = 56 + (secs[i] / 20.0) * 560;
+        gridG.appendChild(el('line', {
+          x1: x.toFixed(1), x2: x.toFixed(1), y1: 24, y2: 206,
+          stroke: 'rgba(255,255,255,0.06)', 'stroke-width': 1
+        }));
+        var tlbl = el('text', {
+          x: x.toFixed(1), y: 222, 'text-anchor': 'middle',
+          fill: '#a3abb2', 'font-size': 10, 'font-family': 'ui-monospace, monospace'
+        });
+        tlbl.textContent = secs[i] + 's';
+        gridG.appendChild(tlbl);
+      }
+    }
+
+    function renderTrace() {
+      var res = computeBeatIntervals(state.hz, state.beatErr, state.rate);
+      beatLabel.textContent = state.beatErr.toFixed(1) + ' ms';
+      rateLabel.textContent = (state.rate > 0 ? '+' : '') + state.rate + ' s/d';
+
+      nomEl.textContent = res.nominalMs.toFixed(2) + ' ms';
+      dt1El.textContent = res.dt1Ms.toFixed(2) + ' ms';
+      dt2El.textContent = res.dt2Ms.toFixed(2) + ' ms';
+      var note = res.splitMs <= 0.8 ? ' (within 0.8 ms ref)' : ' (off-beat)';
+      splitEl.textContent = res.splitMs.toFixed(2) + ' ms' + note;
+
+      var slopeEndMs = (state.rate / 86400.0) * 20000.0;
+      var half = state.beatErr * 0.5;
+      tickLine.setAttribute('y1', mapY(half).toFixed(1));
+      tickLine.setAttribute('y2', mapY(half + slopeEndMs).toFixed(1));
+      tockLine.setAttribute('y1', mapY(-half).toFixed(1));
+      tockLine.setAttribute('y2', mapY(-half + slopeEndMs).toFixed(1));
+
+      while (dotsG.firstChild) dotsG.removeChild(dotsG.firstChild);
+      var i;
+      for (i = 0; i <= 20; i++) {
+        var frac = i / 20.0;
+        var x = 56 + frac * 560;
+        var drift = slopeEndMs * frac;
+        dotsG.appendChild(el('circle', {
+          cx: x.toFixed(1), cy: mapY(half + drift).toFixed(1), r: 2.2,
+          fill: '#d4a962'
+        }));
+        dotsG.appendChild(el('circle', {
+          cx: x.toFixed(1), cy: mapY(-half + drift).toFixed(1), r: 2.2,
+          fill: '#8cb2cf'
+        }));
+      }
+    }
+
+    function playImpulse(isTick) {
+      if (!state.audioOn || !audioCtx) return;
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isTick ? 1850 : 1520, now);
+      osc.frequency.exponentialRampToValueAtTime(isTick ? 420 : 340, now + 0.018);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(isTick ? 0.14 : 0.11, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.025);
+    }
+
+    function scheduleNext() {
+      if (!state.audioOn) return;
+      var res = computeBeatIntervals(state.hz, state.beatErr, state.rate);
+      var isTick = (stepIdx % 2 === 0);
+      playImpulse(isTick);
+      stepIdx++;
+      var delay = Math.max(20, isTick ? res.dt1Ms : res.dt2Ms);
+      timerId = window.setTimeout(scheduleNext, delay);
+    }
+
+    function animateHead(ts) {
+      if (reducedMotion) return;
+      if (!lastTs) lastTs = ts;
+      var dt = (ts - lastTs) / 1000.0;
+      lastTs = ts;
+      sweepX += dt * (560 / 20.0);
+      if (sweepX > 616) sweepX = 56;
+      headLine.setAttribute('x1', sweepX.toFixed(1));
+      headLine.setAttribute('x2', sweepX.toFixed(1));
+      sweepRaf = window.requestAnimationFrame(animateHead);
+    }
+
+    audioBtn.addEventListener('click', function() {
+      state.audioOn = !state.audioOn;
+      audioBtn.setAttribute('aria-pressed', state.audioOn ? 'true' : 'false');
+      audioBtn.textContent = state.audioOn ? 'Audio: ON (Live)' : 'Audio: OFF (Muted)';
+      if (state.audioOn) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx && !audioCtx) audioCtx = new Ctx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        stepIdx = 0;
+        scheduleNext();
+      } else if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    });
+
+    mutePlate5Audio = function() {
+      if (!state.audioOn) return;
+      state.audioOn = false;
+      audioBtn.setAttribute('aria-pressed', 'false');
+      audioBtn.textContent = 'Audio: OFF (Muted)';
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden && mutePlate5Audio) { mutePlate5Audio(); }
+    });
+
+    beatSlider.addEventListener('input', function() {
+      state.beatErr = parseFloat(beatSlider.value) || 0;
+      renderTrace();
+    });
+
+    rateSlider.addEventListener('input', function() {
+      state.rate = parseInt(rateSlider.value, 10) || 0;
+      renderTrace();
+    });
+
+    var i;
+    for (i = 0; i < freqBtns.length; i++) {
+      (function(btn) {
+        btn.addEventListener('click', function() {
+          state.hz = parseFloat(btn.getAttribute('data-hz'));
+          var j;
+          for (j = 0; j < freqBtns.length; j++) {
+            freqBtns[j].setAttribute('aria-pressed', freqBtns[j] === btn ? 'true' : 'false');
+          }
+          renderTrace();
+        });
+      })(freqBtns[i]);
+    }
+
+    var presetBtns = document.querySelectorAll('.p5-preset');
+    for (var pb = 0; pb < presetBtns.length; pb++) {
+      (function(btn) {
+        btn.addEventListener('click', function() {
+          var hz = parseFloat(btn.getAttribute('data-hz'));
+          var beat = parseFloat(btn.getAttribute('data-beat'));
+          var rate = parseInt(btn.getAttribute('data-rate'), 10);
+          state.hz = hz;
+          state.beatErr = beat;
+          state.rate = rate;
+          beatSlider.value = String(beat);
+          rateSlider.value = String(rate);
+          for (var j = 0; j < freqBtns.length; j++) {
+            freqBtns[j].setAttribute('aria-pressed', parseFloat(freqBtns[j].getAttribute('data-hz')) === hz ? 'true' : 'false');
+          }
+          renderTrace();
+        });
+      })(presetBtns[pb]);
+    }
+
+    buildGrid();
+    renderTrace();
+    if (!reducedMotion && window.requestAnimationFrame) {
+      sweepRaf = window.requestAnimationFrame(animateHead);
+    }
+  }
+
+  var jumpBtns = document.querySelectorAll('.plate-jump');
+  for (var jb = 0; jb < jumpBtns.length; jb++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        var target = parseInt(btn.getAttribute('data-jump-plate'), 10);
+        if (!isNaN(target)) { selectPlate(target, true); }
+      });
+    })(jumpBtns[jb]);
+  }
+
+  initPlate4();
+  initPlate5();
+})();
+</script>
+</body>
+</html>
