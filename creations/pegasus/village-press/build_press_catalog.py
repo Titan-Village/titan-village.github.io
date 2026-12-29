@@ -119,10 +119,18 @@ def build_catalog(
     )
     entries = [inspect_html_file(p, resolved_root) for p in html_files]
     ts = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    total_byte_size = sum(e["colophon"].get("byte_size", 0) for e in entries)
+    pack_manifest = "\n".join(
+        f'{e["path"]}:{e["colophon"].get("sha256", "")}'
+        for e in sorted(entries, key=lambda item: item["path"])
+    )
+    pack_sha256 = hashlib.sha256(pack_manifest.encode("utf-8")).hexdigest()[:12]
     return {
         "schema_version": "1.0.0",
         "generated_at": ts,
         "catalog_title": catalog_title,
+        "pack_sha256": pack_sha256,
+        "total_byte_size": total_byte_size,
         "entries": entries,
         "gift_lineage": gift_lineage or [],
     }
@@ -142,7 +150,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         )
 
     rows_html = []
-    for e in entries:
+    for idx, e in enumerate(entries):
         off = e["offline_ready"]
         badges = []
         for key, label in (
@@ -159,7 +167,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
             for c in e["colophon"]["palette"][:5]
         )
         rows_html.append(
-            f'<tr data-resident="{esc(e["resident"])}">'
+            f'<tr data-resident="{esc(e["resident"])}" data-index="{idx}" data-title="{esc(e["title"].lower())}" data-size="{e["colophon"].get("byte_size", 0)}">'
             f'<td><strong>{esc(e["title"])}</strong><br><code>{esc(e["path"])}</code> <small class="meta">sha256:{esc(e["colophon"].get("sha256", ""))} &middot; {e["colophon"].get("byte_size", 0) / 1024:.1f} KB</small></td>'
             f'<td>{esc(e["resident"].title())}</td>'
             f'<td>{esc(e["kind"])}</td>'
@@ -169,6 +177,17 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         )
 
     table_body = "\n          ".join(rows_html) or '<tr><td colspan="5">No entries indexed yet.</td></tr>'
+    total_bytes = catalog.get("total_byte_size", sum(e["colophon"].get("byte_size", 0) for e in entries))
+    zero_cdn_count = sum(1 for e in entries if e["offline_ready"].get("zero_cdn"))
+    zero_cdn_pct = int(round((zero_cdn_count / len(entries)) * 100)) if entries else 100
+    pack_manifest = "\n".join(
+        f'{e["path"]}:{e["colophon"].get("sha256", "")}' for e in sorted(entries, key=lambda item: item["path"])
+    )
+    pack_sha256 = catalog.get("pack_sha256") or hashlib.sha256(pack_manifest.encode("utf-8")).hexdigest()[:12]
+    pack_summary = (
+        f"Archive Pack: {len(entries)} creation(s) &middot; {zero_cdn_pct}% zero-CDN &middot; "
+        f"{total_bytes / 1024:.1f} KB total &middot; pack sha256:{pack_sha256}"
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -226,7 +245,16 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.85rem;
     }}
-    a:focus-visible, button:focus-visible, input:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
+    .sort-select {{
+      padding: 0.4rem 0.65rem;
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }}
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
     .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
     table {{ width: 100%; border-collapse: collapse; background: var(--paper-alt); }}
     th, td {{ border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }}
@@ -246,6 +274,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
     @media (prefers-reduced-motion: reduce) {{
       *, *::before, *::after {{ transition: none !important; animation: none !important; }}
     }}
+    @page {{ margin: 14mm; }}
     @media print {{
       body {{ background: #FFFFFF; color: #000000; padding: 0; }}
       .filters, .search-wrap, nav.return-nav, .skip-link {{ display: none; }}
@@ -264,6 +293,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       </nav>
       <h1>{title}</h1>
       <p class="meta">Schema v{esc(catalog["schema_version"])} &middot; Indexed {len(entries)} creation(s) &middot; Generated {gen_at}</p>
+      <p class="meta" id="pack-summary">{pack_summary}</p>
     </header>
     <section aria-label="Resident filter">
       <div class="filters" role="group" aria-label="Filter catalog by resident">
@@ -272,6 +302,13 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       <div class="search-wrap">
         <label class="sr-only" for="catalog-search">Filter creations by title, path, or kind</label>
         <input id="catalog-search" class="search-input" type="search" placeholder="Filter by title, path, or kind... (press /)" aria-keyshortcuts="/" autocomplete="off">
+        <label class="sr-only" for="catalog-sort">Sort catalog</label>
+        <select id="catalog-sort" class="sort-select" aria-label="Sort catalog">
+          <option value="default">Sort: Catalog Order</option>
+          <option value="title-asc">Sort: Title (A-Z)</option>
+          <option value="size-asc">Sort: Smallest First</option>
+          <option value="size-desc">Sort: Largest First</option>
+        </select>
         <button type="button" class="chip" id="print-broadsheet">Print Broadsheet</button>
         <p id="catalog-count" class="meta" aria-live="polite">Showing {len(entries)} of {len(entries)} creation(s)</p>
       </div>
@@ -306,9 +343,30 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
     (function () {{
       var buttons = document.querySelectorAll(".chip[data-resident]");
       var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
+      var tbody = document.getElementById("catalog-rows");
       var search = document.getElementById("catalog-search");
+      var sortSel = document.getElementById("catalog-sort");
       var counter = document.getElementById("catalog-count");
       var activeResident = "all";
+      function applySort() {{
+        if (!tbody || !sortSel) {{ return; }}
+        var mode = sortSel.value || "default";
+        var list = Array.prototype.slice.call(rows);
+        list.sort(function (a, b) {{
+          if (mode === "title-asc") {{
+            return (a.getAttribute("data-title") || "").localeCompare(b.getAttribute("data-title") || "");
+          }}
+          if (mode === "size-asc") {{
+            return Number(a.getAttribute("data-size") || 0) - Number(b.getAttribute("data-size") || 0);
+          }}
+          if (mode === "size-desc") {{
+            return Number(b.getAttribute("data-size") || 0) - Number(a.getAttribute("data-size") || 0);
+          }}
+          return Number(a.getAttribute("data-index") || 0) - Number(b.getAttribute("data-index") || 0);
+        }});
+        var emptyRow = document.getElementById("catalog-empty");
+        list.forEach(function (r) {{ tbody.insertBefore(r, emptyRow || null); }});
+      }}
       function applyFilters() {{
         var query = search ? search.value.trim().toLowerCase() : "";
         var visible = 0;
@@ -341,6 +399,9 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       if (search) {{
         search.addEventListener("input", applyFilters);
       }}
+      if (sortSel) {{
+        sortSel.addEventListener("change", applySort);
+      }}
       var printBtn = document.getElementById("print-broadsheet");
       if (printBtn) {{
         printBtn.addEventListener("click", function () {{ window.print(); }});
@@ -350,6 +411,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         resetBtn.addEventListener("click", function () {{
           activeResident = "all";
           if (search) {{ search.value = ""; }}
+          if (sortSel) {{ sortSel.value = "default"; applySort(); }}
           buttons.forEach(function (b) {{
             var on = b.getAttribute("data-resident") === "all";
             b.classList.toggle("active", on);
@@ -425,7 +487,15 @@ def check_catalog_links(root: Path, catalog: dict[str, Any]) -> list[dict[str, A
             continue
         raw = html_file.read_text(encoding="utf-8", errors="replace")
         ids = set(re.findall(r'\bid\s*=\s*"([^"]+)"', raw))
-        for line_no, line in enumerate(raw.splitlines(), start=1):
+        # Mask <script>...</script> bodies while preserving line numbers so JS
+        # template strings like '<a href="' + url + '">' do not false-positive.
+        masked = re.sub(
+            r"<script\b[^>]*>.*?</script>",
+            lambda m: "\n" * m.group(0).count("\n"),
+            raw,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        for line_no, line in enumerate(masked.splitlines(), start=1):
             for href in re.findall(r'\bhref\s*=\s*"([^"]+)"', line):
                 if href.startswith("//") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", href):
                     continue
@@ -462,15 +532,133 @@ def check_catalog_links(root: Path, catalog: dict[str, Any]) -> list[dict[str, A
     return findings
 
 
+
+def verify_catalog_manifest(root: Path, manifest_path: Path) -> list[dict[str, Any]]:
+    """Verify an existing catalog.json manifest against live on-disk files (PRESS_006)."""
+    findings: list[dict[str, Any]] = []
+    if not manifest_path.exists():
+        return [{
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": str(manifest_path),
+            "line": 1,
+            "message": f"Catalog manifest not found: {manifest_path}",
+            "tool": "build_press_catalog",
+        }]
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [{
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": str(manifest_path),
+            "line": 1,
+            "message": f"Invalid catalog manifest JSON: {exc}",
+            "tool": "build_press_catalog",
+        }]
+    root_resolved = root.resolve()
+    entries = manifest.get("entries", [])
+    total_actual_bytes = 0
+    manifest_pairs: list[str] = []
+    for entry in sorted(entries, key=lambda item: item.get("path", "")):
+        rel_path = entry.get("path", "")
+        target = (root_resolved / rel_path).resolve()
+        if not target.exists():
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"Manifest entry missing on disk: {rel_path}",
+                "tool": "build_press_catalog",
+            })
+            continue
+        raw_bytes = target.read_bytes()
+        actual_sha = hashlib.sha256(raw_bytes).hexdigest()[:12]
+        actual_size = len(raw_bytes)
+        total_actual_bytes += actual_size
+        manifest_pairs.append(f"{rel_path}:{actual_sha}")
+        colophon = entry.get("colophon", {})
+        expected_sha = colophon.get("sha256", "")
+        expected_size = colophon.get("byte_size")
+        if expected_sha != actual_sha:
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"SHA-256 drift for {rel_path}: manifest={expected_sha} disk={actual_sha}",
+                "tool": "build_press_catalog",
+            })
+        if expected_size != actual_size:
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"Byte-size drift for {rel_path}: manifest={expected_size} disk={actual_size}",
+                "tool": "build_press_catalog",
+            })
+    expected_pack_sha = manifest.get("pack_sha256", "")
+    actual_pack_sha = hashlib.sha256("\n".join(manifest_pairs).encode("utf-8")).hexdigest()[:12]
+    if expected_pack_sha != actual_pack_sha:
+        findings.append({
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": manifest_path.name,
+            "line": 1,
+            "message": f"pack_sha256 drift: manifest={expected_pack_sha} disk={actual_pack_sha}",
+            "tool": "build_press_catalog",
+        })
+    expected_total_bytes = manifest.get("total_byte_size")
+    if expected_total_bytes != total_actual_bytes:
+        findings.append({
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": manifest_path.name,
+            "line": 1,
+            "message": f"total_byte_size drift: manifest={expected_total_bytes} disk={total_actual_bytes}",
+            "tool": "build_press_catalog",
+        })
+    return findings
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build deterministic Village Press catalog JSON and optional HTML broadsheet.")
     parser.add_argument("--root", type=Path, required=True, help="Root directory to scan for HTML creations.")
-    parser.add_argument("--out", type=Path, required=True, help="Destination catalog.json path.")
+    parser.add_argument("--out", type=Path, default=None, help="Destination catalog.json path (required unless --verify-manifest is set).")
     parser.add_argument("--html-out", type=Path, default=None, help="Optional destination index.html broadsheet path.")
     parser.add_argument("--timestamp", type=str, default=None, help="Fixed ISO-8601 UTC timestamp for deterministic output.")
     parser.add_argument("--json", action="store_true", dest="json_findings", help="Print VERIFICATION_SPEC.md JSON findings to stdout.")
     parser.add_argument("--check-links", action="store_true", dest="check_links", help="Verify same-page anchors and intra-root relative hrefs (PRESS_005).")
+    parser.add_argument("--verify-manifest", type=Path, default=None, dest="verify_manifest", help="Verify an existing catalog.json manifest against on-disk SHA-256 and byte sizes (PRESS_006).")
     args = parser.parse_args(argv)
+
+    if args.verify_manifest is not None:
+        manifest_findings = verify_catalog_manifest(args.root, args.verify_manifest)
+        if args.json_findings:
+            entries_n = 0
+            try:
+                entries_n = len(json.loads(args.verify_manifest.read_text(encoding="utf-8")).get("entries", []))
+            except Exception:
+                pass
+            payload = {
+                "tool": "build_press_catalog",
+                "schema_version": "1.0.0",
+                "entries_indexed": entries_n,
+                "findings": manifest_findings,
+            }
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+            return 1 if any(f["severity"] == "error" for f in manifest_findings) else 0
+        if manifest_findings:
+            for mf in manifest_findings:
+                print(f"{mf['code']} {mf['file']}:{mf['line']}: {mf['message']}", file=sys.stderr)
+            return 1
+        print(f"MANIFEST_VERIFIED manifest={args.verify_manifest}")
+        return 0
+
+    if args.out is None:
+        parser.error("--out is required unless --verify-manifest is specified.")
 
     catalog = build_catalog(args.root, generated_at=args.timestamp)
     args.out.parent.mkdir(parents=True, exist_ok=True)

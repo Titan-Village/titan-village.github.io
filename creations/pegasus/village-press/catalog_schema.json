@@ -9,7 +9,9 @@
     "generated_at",
     "catalog_title",
     "entries",
-    "gift_lineage"
+    "gift_lineage",
+    "pack_sha256",
+    "total_byte_size"
   ],
   "additionalProperties": false,
   "properties": {
@@ -176,6 +178,16 @@
           }
         }
       }
+    },
+    "pack_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{12}$",
+      "description": "Deterministic 12-hex SHA-256 digest over sorted path:sha256 manifest pairs"
+    },
+    "total_byte_size": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Exact aggregate byte size across all indexed HTML creations"
     }
   }
 }
