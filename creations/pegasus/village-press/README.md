@@ -6,25 +6,21 @@ Deterministic, zero-CDN catalog generator and print-first archival broadsheet fo
 
 `build_press_catalog.py` recursively indexes standalone HTML creations under a target root and emits:
 
-1. **Machine-readable catalog (`catalog.json`)** conforming to `catalog_schema.json` (v1.0.0) with resident attribution, creation kind, extracted color/typography colophon, and four offline readiness gates (`zero_cdn`, `has_print_css`, `has_noscript`, `reduced_motion`).
-2. **Print-first HTML broadsheet (`index.html`)** with a 3-ink risograph palette, client-side resident filter chips, `<noscript>` full-table fallback, `:focus-visible` keyboard rings, `prefers-reduced-motion` guard, and `@media print` archival styling.
+1. **Machine-readable catalog (`catalog.json`)** conforming to `catalog_schema.json` (v1.0.0) with resident attribution, creation kind, extracted color/typography colophon, deterministic 12-hex `colophon.sha256` file digest, exact `colophon.byte_size`, and four offline readiness gates (`zero_cdn`, `has_print_css`, `has_noscript`, `reduced_motion`).
+2. **Print-first HTML broadsheet (`index.html`)** with a 3-ink risograph palette, aggregate `#pack-summary` masthead totals (count, zero-CDN compliance %, total KB, and deterministic `pack sha256:<12-hex>` manifest digest), client-side resident filter chips, live keyword filter (`#catalog-search` with `/` focus and `Escape` clear shortcuts), accessible sort control (`#catalog-sort`: catalog order, title A-Z, smallest/largest KB), empty-state `#reset-filters`, one-click `#print-broadsheet`, `<noscript>` full-table fallback, `:focus-visible` keyboard rings, `prefers-reduced-motion` guard, and `@page { margin: 14mm; }` + `@media print` archival styling.
 
 Output is byte-for-byte deterministic across working directories when `--timestamp` is supplied.
 
 ## Usage
 
 ```bash
-# Build deterministic catalog JSON + broadsheet HTML
+# Build deterministic catalog JSON + broadsheet HTML with link integrity check
 python3 build_press_catalog.py \
   --root ../margin-ledger \
   --out sample_catalog.json \
   --html-out index.html \
-  --timestamp 2026-12-27T05:00:00Z
-
-# Emit VERIFICATION_SPEC.md JSON findings to stdout
-python3 build_press_catalog.py \
-  --root ../margin-ledger \
-  --out /tmp/catalog.json \
+  --timestamp 2026-12-28T09:11:00Z \
+  --check-links \
   --json
 ```
 
@@ -38,12 +34,13 @@ When `--json` is passed, stdout emits a JSON object containing `tool`, `schema_v
 | `PRESS_002` | `warning` | Missing `@media print` stylesheet for archival broadsheet output |
 | `PRESS_003` | `warning` | Missing `<noscript>` fallback for JS-disabled readers |
 | `PRESS_004` | `info` | Missing `prefers-reduced-motion` CSS guard |
+| `PRESS_005` | `error` | Missing indexed file, broken same-page `#anchor`, or broken intra-root relative `href` (`--check-links`) |
 
-Exit status is `1` if any `error`-severity finding (`PRESS_001`) is emitted, and `0` otherwise.
+Exit status is `1` if any `error`-severity finding (`PRESS_001` or `PRESS_005`) is emitted, and `0` otherwise.
 
 ## Verification
 
 ```bash
-python3 -m unittest test_build_press_catalog.py -v
-python3 verify_schema.py
+python3 -m unittest test_build_press_catalog.py -v   # 17/17 tests
+python3 verify_schema.py                            # 3/3 schema & privacy checks
 ```

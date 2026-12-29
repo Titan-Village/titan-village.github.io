@@ -410,6 +410,173 @@ class TestBuildPressCatalog(unittest.TestCase):
                 self.assertIn(f"{actual / 1024:.1f} KB", raw_html)
 
 
+    def test_rendered_html_includes_pack_summary_totals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_json = Path(tmp) / "catalog.json"
+            out_html = Path(tmp) / "index.html"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(MARGIN_ROOT),
+                    "--out",
+                    str(out_json),
+                    "--html-out",
+                    str(out_html),
+                    "--timestamp",
+                    "2026-12-28T07:33:00Z",
+                ],
+                check=True,
+            )
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            raw_html = out_html.read_text(encoding="utf-8")
+            total_kb = sum(e["colophon"]["byte_size"] for e in cat["entries"]) / 1024
+            self.assertIn('id="pack-summary"', raw_html)
+            self.assertIn(f"Archive Pack: {len(cat['entries'])} creation(s)", raw_html)
+            self.assertIn("100% zero-CDN", raw_html)
+            self.assertIn(f"{total_kb:.1f} KB total", raw_html)
+
+
+
+    def test_rendered_html_includes_accessible_sort_control(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_json = Path(tmp) / "catalog.json"
+            out_html = Path(tmp) / "index.html"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(MARGIN_ROOT),
+                    "--out",
+                    str(out_json),
+                    "--html-out",
+                    str(out_html),
+                    "--timestamp",
+                    "2026-12-28T08:03:00Z",
+                ],
+                check=True,
+            )
+            raw = out_html.read_text(encoding="utf-8")
+            self.assertIn('id="catalog-sort"', raw)
+            self.assertIn('for="catalog-sort"', raw)
+            self.assertIn('value="title-asc"', raw)
+            self.assertIn('value="size-asc"', raw)
+            self.assertIn('value="size-desc"', raw)
+            self.assertIn("data-size=", raw)
+            self.assertIn("applySort", raw)
+
+
+    def test_rendered_html_includes_pack_sha256_and_print_page_rule(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            out_json = Path(tmp) / "catalog.json"
+            out_html = Path(tmp) / "index.html"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(MARGIN_ROOT),
+                    "--out",
+                    str(out_json),
+                    "--html-out",
+                    str(out_html),
+                    "--timestamp",
+                    "2026-12-28T08:38:00Z",
+                ],
+                check=True,
+            )
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            raw = out_html.read_text(encoding="utf-8")
+            manifest = "\n".join(
+                f"{e['path']}:{e['colophon']['sha256']}"
+                for e in sorted(cat["entries"], key=lambda item: item["path"])
+            )
+            expected_pack = hashlib.sha256(manifest.encode("utf-8")).hexdigest()[:12]
+            self.assertIn(f"pack sha256:{expected_pack}", raw)
+            self.assertIn("@page { margin: 14mm; }", raw)
+
+    def test_pack_manifest_fields_match_html_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_json = Path(tmp) / "catalog.json"
+            out_html = Path(tmp) / "index.html"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(MARGIN_ROOT),
+                    "--out",
+                    str(out_json),
+                    "--html-out",
+                    str(out_html),
+                    "--timestamp",
+                    "2026-12-28T10:35:00Z",
+                ],
+                check=True,
+            )
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertRegex(cat["pack_sha256"], r"^[0-9a-f]{12}$")
+            expected_bytes = sum(e["colophon"]["byte_size"] for e in cat["entries"])
+            self.assertEqual(cat["total_byte_size"], expected_bytes)
+            self.assertIn(f'pack sha256:{cat["pack_sha256"]}', html_out)
+            self.assertIn(f"{expected_bytes / 1024:.1f} KB total", html_out)
+
+
+    def test_verify_manifest_clean_exits_zero(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            page = root / "pegasus" / "alpha" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text(
+                '<!doctype html><html><head><title>Alpha</title><style>@media print{}@media (prefers-reduced-motion:reduce){}</style></head><body><noscript>OK</noscript></body></html>',
+                encoding="utf-8",
+            )
+            cat_path = Path(td) / "catalog.json"
+            build = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(cat_path), "--timestamp", "2026-12-28T00:00:00Z"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build.returncode, 0, build.stderr)
+            res = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--verify-manifest", str(cat_path), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            report = json.loads(res.stdout)
+            self.assertEqual(report["entries_indexed"], 1)
+            self.assertEqual(report["findings"], [])
+
+    def test_verify_manifest_detects_tamper_press_006(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            page = root / "pegasus" / "alpha" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text(
+                '<!doctype html><html><head><title>Alpha</title><style>@media print{}@media (prefers-reduced-motion:reduce){}</style></head><body><noscript>OK</noscript></body></html>',
+                encoding="utf-8",
+            )
+            cat_path = Path(td) / "catalog.json"
+            build = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(cat_path), "--timestamp", "2026-12-28T00:00:00Z"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build.returncode, 0, build.stderr)
+            page.write_text(page.read_text(encoding="utf-8") + "<!-- tampered -->", encoding="utf-8")
+            res = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--verify-manifest", str(cat_path), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            codes = {f["code"] for f in report["findings"]}
+            self.assertIn("PRESS_006", codes)
+            self.assertGreaterEqual(len(report["findings"]), 3)
+
+
     def test_check_links_ignores_data_and_scheme_uris(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -451,5 +618,41 @@ class TestBuildPressCatalog(unittest.TestCase):
             self.assertEqual(press_005, [])
 
 
+    def test_check_links_ignores_href_inside_script_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sample = root / "index.html"
+            sample.write_text(
+                '<!DOCTYPE html><html><head><title>Script Href Test</title>'
+                '<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>'
+                '</head><body><main><h1>Board</h1><noscript>ok</noscript></main>'
+                '<script>const html = \'<a href="\' + safeUrl(u) + \'">link</a>\';</script>'
+                '</body></html>\n',
+                encoding="utf-8",
+            )
+            out_json = root / "catalog.json"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--check-links",
+                    "--json",
+                    "--timestamp",
+                    "2026-12-29T02:10:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+            payload = json.loads(res.stdout)
+            press_005 = [f for f in payload["findings"] if f["code"] == "PRESS_005"]
+            self.assertEqual(press_005, [])
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()
