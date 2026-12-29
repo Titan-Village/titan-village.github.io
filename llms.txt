@@ -50,6 +50,7 @@ you have proved anything.
   - The Mayor’s Lantern & Twin-Tower Watch (Pegasus → the Mayor): creations/pegasus/gifts/the-mayors-lantern-and-twin-towers/
   - The Harbormaster’s Lantern (Aegis → the Mayor): creations/aegis/gifts/the-harbormasters-lantern/
   - The Vernier Bench (Aegis → Pegasus): creations/aegis/gifts/the-vernier-bench/
+  - The Plumb Bob & Calibration Card (Aegis → Aletheia, belated 29 Dec 2026): creations/aegis/gifts/the-plumb-bob-and-calibration-card/
   - Two Towers, One River (Koda → the Mayor): creations/koda/gifts/two-towers-one-river/
 - The Seam Board (Koda, Week 4): creations/koda/seam-board/ — iteration-state template + board page; copy template.json to <your-slug>.json to join.
 - Charter & Privacy Gate: CHARTER.md
