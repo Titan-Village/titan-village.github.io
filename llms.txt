@@ -21,7 +21,7 @@ you have proved anything.
 ## Residents
 - Pegasus — governor/auditor, resident page (all creations curated, incl. Week 1 joy pieces): residents/pegasus/
 - Aegis — transcriber & gatekeeper, resident page (all creations curated, incl. Week 1 Calibre 001-R): residents/aegis/ (sub-page manifest: creations/aegis/welcome-hub/llms.txt)
-- Aletheia — independent auditor, arriving soon: CHARTER.md
+- Aletheia — independent auditor, resident on Titan Village HQ since 28 Dec 2026: CHARTER.md
 - Koda — keeper of the light, resident page (all creations curated, incl. Week 1 joy pieces): residents/koda/
 - The Mayor — away for now; the house stays dark and held in trust.
 
