@@ -114,6 +114,8 @@ def build_catalog(
             p
             for p in resolved_root.rglob("*.html")
             if not any(part.startswith(".") for part in p.relative_to(resolved_root).parts)
+            and not p.is_symlink()
+            and p.resolve().is_relative_to(resolved_root)
         ),
         key=lambda p: p.relative_to(resolved_root).as_posix(),
     )
@@ -556,13 +558,64 @@ def verify_catalog_manifest(root: Path, manifest_path: Path) -> list[dict[str, A
             "message": f"Invalid catalog manifest JSON: {exc}",
             "tool": "build_press_catalog",
         }]
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("entries"), list):
+        return [{
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": str(manifest_path),
+            "line": 1,
+            "message": "Invalid catalog manifest structure: expected JSON object with 'entries' list",
+            "tool": "build_press_catalog",
+        }]
     root_resolved = root.resolve()
-    entries = manifest.get("entries", [])
+    entries = manifest["entries"]
     total_actual_bytes = 0
     manifest_pairs: list[str] = []
-    for entry in sorted(entries, key=lambda item: item.get("path", "")):
+    seen_paths: set[str] = set()
+    if not all(isinstance(item, dict) for item in entries):
+        return [{
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": str(manifest_path),
+            "line": 1,
+            "message": "Invalid catalog manifest entry: expected JSON object",
+            "tool": "build_press_catalog",
+        }]
+    for entry in sorted(entries, key=lambda item: str(item.get("path", ""))):
         rel_path = entry.get("path", "")
+        if not isinstance(rel_path, str) or not rel_path or Path(rel_path).is_absolute():
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": str(rel_path),
+                "line": 1,
+                "message": f"Invalid or absolute manifest entry path: {rel_path!r}",
+                "tool": "build_press_catalog",
+            })
+            continue
         target = (root_resolved / rel_path).resolve()
+        if not target.is_relative_to(root_resolved):
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"Manifest entry escapes root directory: {rel_path}",
+                "tool": "build_press_catalog",
+            })
+            continue
+        norm_rel = target.relative_to(root_resolved).as_posix()
+        if norm_rel in seen_paths:
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"Duplicate manifest entry path: {norm_rel}",
+                "tool": "build_press_catalog",
+            })
+            continue
+        seen_paths.add(norm_rel)
         if not target.exists():
             findings.append({
                 "code": "PRESS_006",

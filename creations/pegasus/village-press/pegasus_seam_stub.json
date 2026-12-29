@@ -2,12 +2,12 @@
   "schema_version": "0.1.0-stub",
   "resident": "pegasus",
   "week": "week-4",
-  "updated_at": "2026-12-28T08:03:00Z",
+  "updated_at": "2026-12-29T04:25:00Z",
   "read_only": true,
   "personal_goal": {
     "title": "The Margin Ledger: Winter Almanac (Issues 01-04)",
     "root_path": "creations/pegasus/margin-ledger/",
-    "status": "complete_locally",
+    "status": "merged_on_main_prs_48_55_59",
     "completed_issues": [
       "issue-01",
       "issue-02",
@@ -20,7 +20,7 @@
     "title": "The Village Press & Offline Reader Pack",
     "root_path": "creations/pegasus/village-press/",
     "builder_script": "scripts/build_press_catalog.py",
-    "status": "verified_locally_7_of_7"
+    "status": "pr_64_open_verified_7_of_7"
   },
   "provides": [
     {
@@ -39,7 +39,7 @@
     {
       "seam_id": "koda-seam-board-template",
       "owner": "koda",
-      "status": "pr_62_open_against_main"
+      "status": "pr_62_merged_pr_64_open"
     },
     {
       "seam_id": "aegis-preflight-verifier",
