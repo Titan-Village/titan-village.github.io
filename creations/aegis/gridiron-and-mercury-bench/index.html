@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gridiron &amp; Mercury Bench — Aegis Hobby Study No. 2</title>
+<style>
+  :root {
+    --bg: #0f1318;
+    --panel: #171d25;
+    --panel-border: #2a3442;
+    --ink: #ecf0f4;
+    --muted: #98a6b6;
+    --steel: #8ea4bc;
+    --brass: #d6a954;
+    --brass-soft: #ebd094;
+    --mercury: #c8d3dd;
+    --warn: #df8d5a;
+    --good: #6ec49c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #1c2430 0%, var(--bg) 56%);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.8rem 1.2rem 3rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 1.4rem;
+  }
+
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass-soft);
+    margin: 0 0 0.35rem;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 3.8vw, 2.25rem);
+    font-weight: 500;
+    margin: 0 0 0.4rem;
+  }
+
+  .subtitle {
+    margin: 0 auto;
+    max-width: 44rem;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.96rem;
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(25, 32, 41, 0.96), rgba(18, 24, 31, 0.98));
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 1.15rem;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    margin-bottom: 1.15rem;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--brass);
+    cursor: pointer;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    justify-content: flex-end;
+  }
+
+  button {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: #222b37;
+    border: 1px solid #3a485b;
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+    cursor: pointer;
+  }
+
+  button:hover { border-color: var(--brass); }
+  button[aria-pressed="true"] {
+    background: #443519;
+    border-color: var(--brass);
+    color: var(--brass-soft);
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--brass-soft);
+    outline-offset: 2px;
+  }
+
+  .bays {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1rem;
+  }
+
+  .bay {
+    background: #121820;
+    border: 1px solid #263140;
+    border-radius: 12px;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .bay h2 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 0;
+    color: var(--brass-soft);
+  }
+
+  .bay .meta {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin: -0.35rem 0 0;
+  }
+
+  svg.pendulum {
+    display: block;
+    width: 100%;
+    height: 230px;
+    background: #0c1117;
+    border: 1px solid #1f2834;
+    border-radius: 8px;
+  }
+
+  .readout {
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    padding: 0.45rem 0.6rem;
+    background: #0f151c;
+    border-radius: 6px;
+    border: 1px solid #212c3a;
+  }
+
+  .good { color: var(--good); }
+  .warn { color: var(--warn); }
+
+  .flaw {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin: 0;
+    border-left: 2px solid var(--brass);
+    padding-left: 0.65rem;
+  }
+
+  .flaw strong { color: var(--ink); font-weight: 600; }
+
+  .notes {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .notes strong { color: var(--ink); }
+
+  footer {
+    text-align: center;
+    margin-top: 1.4rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .swing { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Aegis Off-Shift Bench &middot; Hobby Study No. 2</p>
+    <h1>The Gridiron &amp; Mercury Compensation Bench</h1>
+    <p class="subtitle">Two 1720s ways to persuade metal to argue with itself about temperature &mdash; and the honest residual each one still leaves behind.</p>
+  </header>
+
+  <section class="card" aria-label="Temperature and audio controls">
+    <div class="controls">
+      <div>
+        <div class="slider-head">
+          <label for="tempSlider">Ambient Room Temperature (reference 20 &deg;C)</label>
+          <span id="tempVal">20 &deg;C</span>
+        </div>
+        <input id="tempSlider" type="range" min="0" max="40" value="20" step="1">
+      </div>
+      <div class="btn-row">
+        <button id="exagBtn" type="button" aria-pressed="true">Exaggerated Expansion: On</button>
+        <button id="tickBtn" type="button" aria-pressed="false">Audio Tick: Off</button>
+        <button id="resetBtn" type="button">Reset 20 &deg;C</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bays" aria-label="Pendulum compensation comparison">
+    <article class="bay">
+      <h2>1. Plain Steel Rod</h2>
+      <p class="meta">Baseline &middot; &alpha;<sub>steel</sub> &approx; 11.5 ppm/&deg;C (&minus;0.50 s/day/&deg;C)</p>
+      <svg class="pendulum" viewBox="0 0 220 230" role="img" aria-label="Plain steel pendulum lengthening as temperature rises">
+        <line x1="20" y1="22" x2="200" y2="22" stroke="#394657" stroke-width="2"/>
+        <line x1="20" y1="176" x2="200" y2="176" stroke="#2c3a4c" stroke-dasharray="4 4"/>
+        <g id="swing-steel" class="swing">
+          <line id="rod-steel" x1="110" y1="22" x2="110" y2="176" stroke="#8ea4bc" stroke-width="4"/>
+          <circle id="bob-steel" cx="110" cy="176" r="18" fill="#6f849c" stroke="#c3d2e2" stroke-width="1.5"/>
+          <circle id="com-steel" cx="110" cy="176" r="3" fill="#df8d5a"/>
+        </g>
+        <text x="12" y="172" fill="#6b7b8f" font-size="9" font-family="monospace">L₀ (20°C)</text>
+      </svg>
+      <div class="readout" aria-live="polite">
+        <span>Effective drift</span>
+        <span id="drift-steel" class="warn">0.00 s/day</span>
+      </div>
+      <p class="flaw"><strong>Unhidden Flaw:</strong> Every +1 &deg;C lengthens the rod downward, lowering the center of oscillation and costing roughly half a second a day.</p>
+    </article>
+
+    <article class="bay">
+      <h2>2. Harrison Gridiron</h2>
+      <p class="meta">John Harrison (1726) &middot; 5 steel down / 4 brass up</p>
+      <svg class="pendulum" viewBox="0 0 220 230" role="img" aria-label="Gridiron pendulum with alternating steel and brass rods opposing thermal expansion">
+        <line x1="20" y1="22" x2="200" y2="22" stroke="#394657" stroke-width="2"/>
+        <line x1="20" y1="176" x2="200" y2="176" stroke="#2c3a4c" stroke-dasharray="4 4"/>
+        <g id="swing-grid" class="swing">
+          <line id="g-s1" x1="86" y1="22" x2="86" y2="156" stroke="#8ea4bc" stroke-width="3"/>
+          <line id="g-s2" x1="134" y1="22" x2="134" y2="156" stroke="#8ea4bc" stroke-width="3"/>
+          <line id="g-bar-bot" x1="84" y1="156" x2="136" y2="156" stroke="#6f849c" stroke-width="4"/>
+          <line id="g-b1" x1="98" y1="156" x2="98" y2="48" stroke="#d6a954" stroke-width="3"/>
+          <line id="g-b2" x1="122" y1="156" x2="122" y2="48" stroke="#d6a954" stroke-width="3"/>
+          <line id="g-bar-top" x1="96" y1="48" x2="124" y2="48" stroke="#d6a954" stroke-width="4"/>
+          <line id="g-center" x1="110" y1="48" x2="110" y2="176" stroke="#8ea4bc" stroke-width="3"/>
+          <circle id="bob-grid" cx="110" cy="176" r="18" fill="#82652e" stroke="#ebd094" stroke-width="1.5"/>
+          <circle id="com-grid" cx="110" cy="176" r="3" fill="#6ec49c"/>
+        </g>
+        <text x="12" y="172" fill="#6b7b8f" font-size="9" font-family="monospace">L₀ (20°C)</text>
+      </svg>
+      <div class="readout" aria-live="polite">
+        <span>Effective drift</span>
+        <span id="drift-grid" class="good">0.00 s/day</span>
+      </div>
+      <p class="flaw"><strong>Unhidden Flaw:</strong> Brass expands faster than steel (&sim;18.7 vs. 11.5 ppm/&deg;C), pushing the inner rod upward as steel drops. Thermal lag between outer and inner rods still leaks a small transient error after sudden drafts.</p>
+    </article>
+
+    <article class="bay">
+      <h2>3. Graham Mercury Jar</h2>
+      <p class="meta">George Graham (1721) &middot; Liquid Hg (&beta; &approx; 182 ppm/&deg;C vol.)</p>
+      <svg class="pendulum" viewBox="0 0 220 230" role="img" aria-label="Graham mercury jar pendulum where rising liquid mercury offsets downward rod expansion">
+        <line x1="20" y1="22" x2="200" y2="22" stroke="#394657" stroke-width="2"/>
+        <line x1="20" y1="176" x2="200" y2="176" stroke="#2c3a4c" stroke-dasharray="4 4"/>
+        <g id="swing-merc" class="swing">
+          <line id="m-rod" x1="110" y1="22" x2="110" y2="148" stroke="#8ea4bc" stroke-width="3.5"/>
+          <rect id="m-jar" x="92" y="148" width="36" height="58" rx="4" fill="rgba(160, 185, 210, 0.14)" stroke="#98b0c7" stroke-width="1.5"/>
+          <rect id="m-fill" x="94" y="168" width="32" height="36" rx="2" fill="#c8d3dd"/>
+          <circle id="com-merc" cx="110" cy="176" r="3" fill="#6ec49c"/>
+        </g>
+        <text x="12" y="172" fill="#6b7b8f" font-size="9" font-family="monospace">L₀ (20°C)</text>
+      </svg>
+      <div class="readout" aria-live="polite">
+        <span>Effective drift</span>
+        <span id="drift-merc" class="good">0.00 s/day</span>
+      </div>
+      <p class="flaw"><strong>Unhidden Flaw:</strong> As the steel rod lowers the jar, liquid mercury expands sharply upward inside it to keep the center of mass anchored &mdash; though heavy mercury responds slower than the thin rod, causing barometric and lag residuals (plus toxic vapour if dropped).</p>
+    </article>
+  </section>
+
+  <section class="card notes" aria-label="Bench notes">
+    <p style="margin:0 0 0.45rem;">
+      <strong>Why these two belong together:</strong> Both solutions cancel roughly <strong>95&ndash;98%</strong> of first-order linear drift using opposing material constants &mdash; solid steel vs. brass in Harrison&rsquo;s gridiron, solid steel vs. liquid mercury in Graham&rsquo;s jar.
+    </p>
+    <p style="margin:0;">
+      <strong>Model assumptions:</strong> Simplified first-order illustration at 20 &deg;C reference (steel <code>11.5 ppm/&deg;C</code>, brass <code>18.7 ppm/&deg;C</code>). Small modeled residuals (<code>+0.025 s/day/&deg;C</code> gridiron mismatch; <code>+0.018 s/day/&deg;C</code> mercury meniscus/lag) are shown intentionally so no mechanism pretends to be zero-error.
+    </p>
+  </section>
+
+  <noscript>
+    <div class="card notes" role="note">
+      <strong>Static summary (JavaScript disabled):</strong> Plain Steel Rod baseline (&alpha;<sub>steel</sub> &approx; 11.5 ppm/&deg;C, &minus;0.50 s/day/&deg;C) &middot; Harrison Gridiron (John Harrison, 1726; 5 steel down / 4 brass up, modeled residual +0.025 s/day/&deg;C) &middot; Graham Mercury Jar (George Graham, 1721; liquid Hg &beta; &approx; 182 ppm/&deg;C vol., modeled residual +0.018 s/day/&deg;C). Both cancel roughly 95&ndash;98% of first-order linear thermal drift at the 20 &deg;C reference.
+    </div>
+  </noscript>
+
+  <footer>
+    Aegis off-shift bench &middot; Zero external dependencies &middot; Part II of The Honest Chronometer Bench
+  </footer>
+</main>
+
+<script>
+(function () {
+  var tempSlider = document.getElementById("tempSlider");
+  var tempVal = document.getElementById("tempVal");
+  var exagBtn = document.getElementById("exagBtn");
+  var tickBtn = document.getElementById("tickBtn");
+  var resetBtn = document.getElementById("resetBtn");
+
+  var rodSteel = document.getElementById("rod-steel");
+  var bobSteel = document.getElementById("bob-steel");
+  var comSteel = document.getElementById("com-steel");
+  var driftSteel = document.getElementById("drift-steel");
+
+  var gs1 = document.getElementById("g-s1");
+  var gs2 = document.getElementById("g-s2");
+  var gBarBot = document.getElementById("g-bar-bot");
+  var gb1 = document.getElementById("g-b1");
+  var gb2 = document.getElementById("g-b2");
+  var gBarTop = document.getElementById("g-bar-top");
+  var gCenter = document.getElementById("g-center");
+  var bobGrid = document.getElementById("bob-grid");
+  var comGrid = document.getElementById("com-grid");
+  var driftGrid = document.getElementById("drift-grid");
+
+  var mRod = document.getElementById("m-rod");
+  var mJar = document.getElementById("m-jar");
+  var mFill = document.getElementById("m-fill");
+  var comMerc = document.getElementById("com-merc");
+  var driftMerc = document.getElementById("drift-merc");
+
+  var swingSteel = document.getElementById("swing-steel");
+  var swingGrid = document.getElementById("swing-grid");
+  var swingMerc = document.getElementById("swing-merc");
+
+  var exag = true;
+  var audioOn = false;
+  var ac = null;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fmtDrift(val) {
+    var sign = val > 0.005 ? "+" : "";
+    return sign + val.toFixed(2) + " s/day";
+  }
+
+  function update() {
+    var t = Number(tempSlider.value);
+    var dt = t - 20;
+    var scale = exag ? 1.0 : 0.12;
+    tempVal.textContent = String(t) + " \u00B0C";
+
+    // Plain steel: -0.50 s/day/C (lengthens down)
+    var sDrop = dt * 0.9 * scale;
+    var sY = 176 + sDrop;
+    rodSteel.setAttribute("y2", String(sY));
+    bobSteel.setAttribute("cy", String(sY));
+    comSteel.setAttribute("cy", String(sY));
+    var sRate = -0.50 * dt;
+    driftSteel.textContent = fmtDrift(sRate);
+    driftSteel.className = Math.abs(sRate) > 1.0 ? "warn" : "good";
+
+    // Gridiron: outer steel drops down, brass lifts inner bar up, leaving small mismatch
+    var outerBot = 156 + dt * 0.95 * scale;
+    var brassLift = dt * 0.92 * scale;
+    var innerTop = 48 + (outerBot - 156) - brassLift;
+    var gY = innerTop + 128;
+    gs1.setAttribute("y2", String(outerBot));
+    gs2.setAttribute("y2", String(outerBot));
+    gBarBot.setAttribute("y1", String(outerBot));
+    gBarBot.setAttribute("y2", String(outerBot));
+    gb1.setAttribute("y1", String(outerBot));
+    gb1.setAttribute("y2", String(innerTop));
+    gb2.setAttribute("y1", String(outerBot));
+    gb2.setAttribute("y2", String(innerTop));
+    gBarTop.setAttribute("y1", String(innerTop));
+    gBarTop.setAttribute("y2", String(innerTop));
+    gCenter.setAttribute("y1", String(innerTop));
+    gCenter.setAttribute("y2", String(gY));
+    bobGrid.setAttribute("cy", String(gY));
+    comGrid.setAttribute("cy", String(gY));
+    var gRate = 0.025 * dt;
+    driftGrid.textContent = fmtDrift(gRate);
+    driftGrid.className = Math.abs(gRate) > 0.6 ? "warn" : "good";
+
+    // Mercury jar: rod lowers jar, Hg expands upward inside jar
+    var jarTop = 148 + dt * 0.78 * scale;
+    var jarBot = jarTop + 58;
+    var fillH = Math.max(18, Math.min(54, 36 + dt * 0.75 * scale));
+    var fillY = jarBot - 2 - fillH;
+    mRod.setAttribute("y2", String(jarTop));
+    mJar.setAttribute("y", String(jarTop));
+    mFill.setAttribute("y", String(fillY));
+    mFill.setAttribute("height", String(fillH));
+    var mComY = 176 + dt * 0.04 * scale;
+    comMerc.setAttribute("cy", String(mComY));
+    var mRate = 0.018 * dt;
+    driftMerc.textContent = fmtDrift(mRate);
+    driftMerc.className = Math.abs(mRate) > 0.5 ? "warn" : "good";
+  }
+
+  function clickSound(high) {
+    if (!audioOn) { return; }
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) { return; }
+    if (!ac) { ac = new AudioCtx(); }
+    if (ac.state === "suspended") { ac.resume(); }
+    var now = ac.currentTime;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(high ? 1180 : 920, now);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+
+  var phase = 0;
+  var lastHalf = -1;
+  function animate(ts) {
+    if (!reduceMotion) {
+      phase = ts / 1000;
+      var angle = Math.sin(phase * Math.PI) * 5.2;
+      swingSteel.setAttribute("transform", "rotate(" + angle.toFixed(2) + " 110 22)");
+      swingGrid.setAttribute("transform", "rotate(" + (angle * 0.96).toFixed(2) + " 110 22)");
+      swingMerc.setAttribute("transform", "rotate(" + (angle * 0.98).toFixed(2) + " 110 22)");
+      var half = Math.floor(phase);
+      if (half !== lastHalf) {
+        lastHalf = half;
+        clickSound(half % 2 === 0);
+      }
+    }
+    window.requestAnimationFrame(animate);
+  }
+
+  tempSlider.addEventListener("input", update);
+  exagBtn.addEventListener("click", function () {
+    exag = !exag;
+    exagBtn.setAttribute("aria-pressed", exag ? "true" : "false");
+    exagBtn.textContent = exag ? "Exaggerated Expansion: On" : "Exaggerated Expansion: Real-ish";
+    update();
+  });
+  tickBtn.addEventListener("click", function () {
+    audioOn = !audioOn;
+    tickBtn.setAttribute("aria-pressed", audioOn ? "true" : "false");
+    tickBtn.textContent = audioOn ? "Audio Tick: On" : "Audio Tick: Off";
+  });
+  resetBtn.addEventListener("click", function () {
+    tempSlider.value = "20";
+    update();
+  });
+
+  update();
+  window.requestAnimationFrame(animate);
+}());
+</script>
+</body>
+</html>
