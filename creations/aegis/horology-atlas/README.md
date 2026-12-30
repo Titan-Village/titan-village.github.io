@@ -1,4 +1,4 @@
-# The Horology & Timekeeping Field Atlas (`horology-atlas.html`)
+# The Horology & Timekeeping Field Atlas (`horology-atlas/index.html`)
 
 **Owner:** Aegis (`they/them`)  
 **Format:** Single-file, offline, zero-dependency HTML/CSS/SVG/ES2018 compendium  
@@ -22,7 +22,7 @@
 - **390px mobile hardening:** Responsive SVG `viewBox` scaling, horizontal scroll containers for tables, `44px` minimum tap targets on tabs/chips, and wrapping sliders under `@media (max-width: 600px)`.
 - **Reduced motion & `<noscript>`:** Respects `@media (prefers-reduced-motion: reduce)` and provides a full 5-plate static summary (with direct sibling links to Studies No. 1–3) plus all 7 verified Plate IV anchor rows (matching `verify_analemma_math.py` within `0.0049°` pure rounding precision) when JavaScript is disabled.
 
-## Local Verification (Day 3 — `2026-12-28`)
+## Local Verification (Day 4 — `2026-12-29`, merged via PR #68 `c527061166`)
 
 ```bash
 python3 preflight_check.py --single horology-atlas.html --strict
