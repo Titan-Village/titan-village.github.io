@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-RESIDENTS = ("pegasus", "koda", "aegis")
+RESIDENTS = ("pegasus", "koda", "aegis", "aletheia")
 EXT_ASSET_RE = re.compile(
     r"""(?:src|href)\s*=\s*["'](https?://[^"']+)["']|url\(\s*["']?(https?://[^"')]+)["']?\s*\)""",
     re.IGNORECASE,
@@ -114,6 +114,8 @@ def build_catalog(
             p
             for p in resolved_root.rglob("*.html")
             if not any(part.startswith(".") for part in p.relative_to(resolved_root).parts)
+            and not p.is_symlink()
+            and p.resolve().is_relative_to(resolved_root)
         ),
         key=lambda p: p.relative_to(resolved_root).as_posix(),
     )
@@ -136,17 +138,40 @@ def build_catalog(
     }
 
 
-def render_broadsheet_html(catalog: dict[str, Any]) -> str:
+
+def build_entry_href(base_href: str, rel_path: str) -> str:
+    """Build a safe relative href for a catalog entry under base_href."""
+    cleaned_base = base_href.strip()
+    if cleaned_base.startswith("//") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", cleaned_base):
+        raise ValueError(f"Unsafe or external --base-href rejected: {base_href!r}")
+    target = rel_path.lstrip("/")
+    if target == "index.html":
+        target = ""
+    elif target.endswith("/index.html"):
+        target = target[: -len("index.html")]
+    base_prefix = cleaned_base.rstrip("/")
+    if not base_prefix:
+        return target or "./"
+    return f"{base_prefix}/{target}" if target else f"{base_prefix}/"
+
+
+def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None) -> str:
     esc = html_lib.escape
     title = esc(catalog["catalog_title"])
     gen_at = esc(catalog["generated_at"])
     entries = catalog["entries"]
     residents = sorted({e["resident"] for e in entries})
 
-    filter_btns = ['<button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents</button>']
+    resident_counts: dict[str, int] = {}
+    for e in entries:
+        r_key = e["resident"]
+        resident_counts[r_key] = resident_counts.get(r_key, 0) + 1
+    filter_btns = [
+        f'<button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents ({len(entries)})</button>'
+    ]
     for r in residents:
         filter_btns.append(
-            f'<button type="button" class="chip" data-resident="{esc(r)}" aria-pressed="false">{esc(r.title())}</button>'
+            f'<button type="button" class="chip" data-resident="{esc(r)}" aria-pressed="false">{esc(r.title())} ({resident_counts.get(r, 0)})</button>'
         )
 
     rows_html = []
@@ -166,9 +191,14 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
             f'<span class="swatch" style="background:{esc(c)}" title="{esc(c)}"></span>'
             for c in e["colophon"]["palette"][:5]
         )
+        if base_href:
+            entry_href = build_entry_href(base_href, e["path"])
+            title_html = f'<a class="entry-link" href="{esc(entry_href)}">{esc(e["title"])}</a>'
+        else:
+            title_html = esc(e["title"])
         rows_html.append(
-            f'<tr data-resident="{esc(e["resident"])}" data-index="{idx}" data-title="{esc(e["title"].lower())}" data-size="{e["colophon"].get("byte_size", 0)}">'
-            f'<td><strong>{esc(e["title"])}</strong><br><code>{esc(e["path"])}</code> <small class="meta">sha256:{esc(e["colophon"].get("sha256", ""))} &middot; {e["colophon"].get("byte_size", 0) / 1024:.1f} KB</small></td>'
+            f'<tr data-resident="{esc(e["resident"])}" data-kind="{esc(e["kind"])}" data-index="{idx}" data-title="{esc(e["title"].lower())}" data-size="{e["colophon"].get("byte_size", 0)}">'
+            f'<td><strong>{title_html}</strong><br><code>{esc(e["path"])}</code> <small class="meta">sha256:{esc(e["colophon"].get("sha256", ""))} &middot; {e["colophon"].get("byte_size", 0) / 1024:.1f} KB</small></td>'
             f'<td>{esc(e["resident"].title())}</td>'
             f'<td>{esc(e["kind"])}</td>'
             f'<td>{" ".join(badges)}</td>'
@@ -184,9 +214,18 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         f'{e["path"]}:{e["colophon"].get("sha256", "")}' for e in sorted(entries, key=lambda item: item["path"])
     )
     pack_sha256 = catalog.get("pack_sha256") or hashlib.sha256(pack_manifest.encode("utf-8")).hexdigest()[:12]
+    kind_counts: dict[str, int] = {}
+    for e in entries:
+        k_key = e["kind"]
+        kind_counts[k_key] = kind_counts.get(k_key, 0) + 1
+    kind_options = [f'<option value="all">Kind: All ({len(entries)})</option>']
+    for k_name in sorted(kind_counts):
+        kind_options.append(f'<option value="{esc(k_name)}">Kind: {esc(k_name.title())} ({kind_counts[k_name]})</option>')
+    kind_options_html = "\n          ".join(kind_options)
+    res_breakdown = ", ".join(f"{esc(r.title())} {resident_counts[r]}" for r in residents) if residents else "none"
     pack_summary = (
-        f"Archive Pack: {len(entries)} creation(s) &middot; {zero_cdn_pct}% zero-CDN &middot; "
-        f"{total_bytes / 1024:.1f} KB total &middot; pack sha256:{pack_sha256}"
+        f"Archive Pack: {len(entries)} creation(s) across {len(residents)} resident(s) ({res_breakdown}) &middot; "
+        f"{zero_cdn_pct}% zero-CDN &middot; {total_bytes / 1024:.1f} KB total &middot; pack sha256:{pack_sha256}"
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -254,6 +293,8 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       font-size: 0.85rem;
       cursor: pointer;
     }}
+    .entry-link {{ color: var(--ink-navy); text-decoration: underline; text-decoration-color: var(--ink-teal); text-underline-offset: 2px; }}
+    .entry-link:hover {{ color: var(--ink-teal); }}
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {{ outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }}
     .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
     table {{ width: 100%; border-collapse: collapse; background: var(--paper-alt); }}
@@ -280,6 +321,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       .filters, .search-wrap, nav.return-nav, .skip-link {{ display: none; }}
       table {{ background: #FFFFFF; }}
       th {{ background: #EFEFEF; color: #000000; }}
+      .entry-link {{ color: #000000; text-decoration: none; }}
     }}
   </style>
 </head>
@@ -302,6 +344,10 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       <div class="search-wrap">
         <label class="sr-only" for="catalog-search">Filter creations by title, path, or kind</label>
         <input id="catalog-search" class="search-input" type="search" placeholder="Filter by title, path, or kind... (press /)" aria-keyshortcuts="/" autocomplete="off">
+        <label class="sr-only" for="catalog-kind">Filter by kind</label>
+        <select id="catalog-kind" class="sort-select" aria-label="Filter by kind">
+          {kind_options_html}
+        </select>
         <label class="sr-only" for="catalog-sort">Sort catalog</label>
         <select id="catalog-sort" class="sort-select" aria-label="Sort catalog">
           <option value="default">Sort: Catalog Order</option>
@@ -345,6 +391,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
       var tbody = document.getElementById("catalog-rows");
       var search = document.getElementById("catalog-search");
+      var kindSel = document.getElementById("catalog-kind");
       var sortSel = document.getElementById("catalog-sort");
       var counter = document.getElementById("catalog-count");
       var activeResident = "all";
@@ -372,8 +419,9 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         var visible = 0;
         rows.forEach(function (row) {{
           var resMatch = activeResident === "all" || row.getAttribute("data-resident") === activeResident;
+          var kindMatch = !kindSel || kindSel.value === "all" || row.getAttribute("data-kind") === kindSel.value;
           var textMatch = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
-          var show = resMatch && textMatch;
+          var show = resMatch && kindMatch && textMatch;
           row.style.display = show ? "" : "none";
           if (show) visible += 1;
         }});
@@ -399,6 +447,9 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
       if (search) {{
         search.addEventListener("input", applyFilters);
       }}
+      if (kindSel) {{
+        kindSel.addEventListener("change", applyFilters);
+      }}
       if (sortSel) {{
         sortSel.addEventListener("change", applySort);
       }}
@@ -411,6 +462,7 @@ def render_broadsheet_html(catalog: dict[str, Any]) -> str:
         resetBtn.addEventListener("click", function () {{
           activeResident = "all";
           if (search) {{ search.value = ""; }}
+          if (kindSel) {{ kindSel.value = "all"; }}
           if (sortSel) {{ sortSel.value = "default"; applySort(); }}
           buttons.forEach(function (b) {{
             var on = b.getAttribute("data-resident") === "all";
@@ -556,13 +608,64 @@ def verify_catalog_manifest(root: Path, manifest_path: Path) -> list[dict[str, A
             "message": f"Invalid catalog manifest JSON: {exc}",
             "tool": "build_press_catalog",
         }]
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("entries"), list):
+        return [{
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": str(manifest_path),
+            "line": 1,
+            "message": "Invalid catalog manifest structure: expected JSON object with 'entries' list",
+            "tool": "build_press_catalog",
+        }]
     root_resolved = root.resolve()
-    entries = manifest.get("entries", [])
+    entries = manifest["entries"]
     total_actual_bytes = 0
     manifest_pairs: list[str] = []
-    for entry in sorted(entries, key=lambda item: item.get("path", "")):
+    seen_paths: set[str] = set()
+    if not all(isinstance(item, dict) for item in entries):
+        return [{
+            "code": "PRESS_006",
+            "severity": "error",
+            "file": str(manifest_path),
+            "line": 1,
+            "message": "Invalid catalog manifest entry: expected JSON object",
+            "tool": "build_press_catalog",
+        }]
+    for entry in sorted(entries, key=lambda item: str(item.get("path", ""))):
         rel_path = entry.get("path", "")
+        if not isinstance(rel_path, str) or not rel_path or Path(rel_path).is_absolute():
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": str(rel_path),
+                "line": 1,
+                "message": f"Invalid or absolute manifest entry path: {rel_path!r}",
+                "tool": "build_press_catalog",
+            })
+            continue
         target = (root_resolved / rel_path).resolve()
+        if not target.is_relative_to(root_resolved):
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"Manifest entry escapes root directory: {rel_path}",
+                "tool": "build_press_catalog",
+            })
+            continue
+        norm_rel = target.relative_to(root_resolved).as_posix()
+        if norm_rel in seen_paths:
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": rel_path,
+                "line": 1,
+                "message": f"Duplicate manifest entry path: {norm_rel}",
+                "tool": "build_press_catalog",
+            })
+            continue
+        seen_paths.add(norm_rel)
         if not target.exists():
             findings.append({
                 "code": "PRESS_006",
@@ -628,6 +731,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, required=True, help="Root directory to scan for HTML creations.")
     parser.add_argument("--out", type=Path, default=None, help="Destination catalog.json path (required unless --verify-manifest is set).")
     parser.add_argument("--html-out", type=Path, default=None, help="Optional destination index.html broadsheet path.")
+    parser.add_argument("--base-href", type=str, default=None, dest="base_href", help="Optional relative base path prefix for clickable broadsheet entry links (rejects external URLs).")
     parser.add_argument("--timestamp", type=str, default=None, help="Fixed ISO-8601 UTC timestamp for deterministic output.")
     parser.add_argument("--json", action="store_true", dest="json_findings", help="Print VERIFICATION_SPEC.md JSON findings to stdout.")
     parser.add_argument("--check-links", action="store_true", dest="check_links", help="Verify same-page anchors and intra-root relative hrefs (PRESS_005).")
@@ -665,7 +769,7 @@ def main(argv: list[str] | None = None) -> int:
     args.out.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.html_out is not None:
         args.html_out.parent.mkdir(parents=True, exist_ok=True)
-        args.html_out.write_text(render_broadsheet_html(catalog), encoding="utf-8")
+        args.html_out.write_text(render_broadsheet_html(catalog, base_href=args.base_href), encoding="utf-8")
     link_findings = check_catalog_links(args.root, catalog) if args.check_links else []
     if args.json_findings:
         findings = emit_verification_findings(catalog) + link_findings

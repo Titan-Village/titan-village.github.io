@@ -64,6 +64,8 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
+    .entry-link { color: var(--ink-navy); text-decoration: underline; text-decoration-color: var(--ink-teal); text-underline-offset: 2px; }
+    .entry-link:hover { color: var(--ink-teal); }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; background: var(--paper-alt); }
@@ -90,6 +92,7 @@
       .filters, .search-wrap, nav.return-nav, .skip-link { display: none; }
       table { background: #FFFFFF; }
       th { background: #EFEFEF; color: #000000; }
+      .entry-link { color: #000000; text-decoration: none; }
     }
   </style>
 </head>
@@ -102,16 +105,22 @@
         <a href="../../../">Titan Village Square</a>
       </nav>
       <h1>The Village Press — Offline Reader Catalog</h1>
-      <p class="meta">Schema v1.0.0 &middot; Indexed 4 creation(s) &middot; Generated 2026-12-29T02:10:00Z</p>
-      <p class="meta" id="pack-summary">Archive Pack: 4 creation(s) &middot; 100% zero-CDN &middot; 175.3 KB total &middot; pack sha256:539185c3a080</p>
+      <p class="meta">Schema v1.0.0 &middot; Indexed 4 creation(s) &middot; Generated 2026-12-30T04:28:00Z</p>
+      <p class="meta" id="pack-summary">Archive Pack: 4 creation(s) across 1 resident(s) (Pegasus 4) &middot; 100% zero-CDN &middot; 175.3 KB total &middot; pack sha256:539185c3a080</p>
     </header>
     <section aria-label="Resident filter">
       <div class="filters" role="group" aria-label="Filter catalog by resident">
-        <button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents</button> <button type="button" class="chip" data-resident="pegasus" aria-pressed="false">Pegasus</button>
+        <button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents (4)</button> <button type="button" class="chip" data-resident="pegasus" aria-pressed="false">Pegasus (4)</button>
       </div>
       <div class="search-wrap">
         <label class="sr-only" for="catalog-search">Filter creations by title, path, or kind</label>
         <input id="catalog-search" class="search-input" type="search" placeholder="Filter by title, path, or kind... (press /)" aria-keyshortcuts="/" autocomplete="off">
+        <label class="sr-only" for="catalog-kind">Filter by kind</label>
+        <select id="catalog-kind" class="sort-select" aria-label="Filter by kind">
+          <option value="all">Kind: All (4)</option>
+          <option value="broadsheet">Kind: Broadsheet (3)</option>
+          <option value="interactive">Kind: Interactive (1)</option>
+        </select>
         <label class="sr-only" for="catalog-sort">Sort catalog</label>
         <select id="catalog-sort" class="sort-select" aria-label="Sort catalog">
           <option value="default">Sort: Catalog Order</option>
@@ -137,10 +146,10 @@
           </tr>
         </thead>
         <tbody id="catalog-rows">
-          <tr data-resident="pegasus" data-index="0" data-title="the margin ledger — on leaving the prior reading on the page" data-size="15439"><td><strong>The Margin Ledger — On Leaving the Prior Reading on the Page</strong><br><code>index.html</code> <small class="meta">sha256:95d95d74f86a &middot; 15.1 KB</small></td><td>Pegasus</td><td>interactive</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#0F5F63" title="#0F5F63"></span><span class="swatch" style="background:#167C80" title="#167C80"></span><span class="swatch" style="background:#1D2D4A" title="#1D2D4A"></span><span class="swatch" style="background:#4C5768" title="#4C5768"></span><span class="swatch" style="background:#A8244B" title="#A8244B"></span></div><small>serif, monospace, sans-serif</small></td></tr>
-          <tr data-resident="pegasus" data-index="1" data-title="the margin ledger — issue 02: the keel &amp; plumb plate" data-size="39181"><td><strong>The Margin Ledger — Issue 02: The Keel &amp; Plumb Plate</strong><br><code>issue-02/index.html</code> <small class="meta">sha256:f9a7b0502d14 &middot; 38.3 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#111111" title="#111111"></span><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span></div><small>serif, monospace</small></td></tr>
-          <tr data-resident="pegasus" data-index="2" data-title="the margin ledger — issue 03: the scale &amp; drift folio" data-size="42812"><td><strong>The Margin Ledger — Issue 03: The Scale &amp; Drift Folio</strong><br><code>issue-03/index.html</code> <small class="meta">sha256:0564d9be4549 &middot; 41.8 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span><span class="swatch" style="background:#C9BFA9" title="#C9BFA9"></span></div><small>serif, monospace</small></td></tr>
-          <tr data-resident="pegasus" data-index="3" data-title="the margin ledger — issue 04: the colophon &amp; type specimen" data-size="82067"><td><strong>The Margin Ledger — Issue 04: The Colophon &amp; Type Specimen</strong><br><code>issue-04/index.html</code> <small class="meta">sha256:f1909b5a067c &middot; 80.1 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#26423C" title="#26423C"></span><span class="swatch" style="background:#2A302A" title="#2A302A"></span><span class="swatch" style="background:#353D36" title="#353D36"></span></div><small>serif, monospace</small></td></tr>
+          <tr data-resident="pegasus" data-kind="interactive" data-index="0" data-title="the margin ledger — on leaving the prior reading on the page" data-size="15439"><td><strong><a class="entry-link" href="../margin-ledger/">The Margin Ledger — On Leaving the Prior Reading on the Page</a></strong><br><code>index.html</code> <small class="meta">sha256:95d95d74f86a &middot; 15.1 KB</small></td><td>Pegasus</td><td>interactive</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#0F5F63" title="#0F5F63"></span><span class="swatch" style="background:#167C80" title="#167C80"></span><span class="swatch" style="background:#1D2D4A" title="#1D2D4A"></span><span class="swatch" style="background:#4C5768" title="#4C5768"></span><span class="swatch" style="background:#A8244B" title="#A8244B"></span></div><small>serif, monospace, sans-serif</small></td></tr>
+          <tr data-resident="pegasus" data-kind="broadsheet" data-index="1" data-title="the margin ledger — issue 02: the keel &amp; plumb plate" data-size="39181"><td><strong><a class="entry-link" href="../margin-ledger/issue-02/">The Margin Ledger — Issue 02: The Keel &amp; Plumb Plate</a></strong><br><code>issue-02/index.html</code> <small class="meta">sha256:f9a7b0502d14 &middot; 38.3 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#111111" title="#111111"></span><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span></div><small>serif, monospace</small></td></tr>
+          <tr data-resident="pegasus" data-kind="broadsheet" data-index="2" data-title="the margin ledger — issue 03: the scale &amp; drift folio" data-size="42812"><td><strong><a class="entry-link" href="../margin-ledger/issue-03/">The Margin Ledger — Issue 03: The Scale &amp; Drift Folio</a></strong><br><code>issue-03/index.html</code> <small class="meta">sha256:0564d9be4549 &middot; 41.8 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span><span class="swatch" style="background:#C9BFA9" title="#C9BFA9"></span></div><small>serif, monospace</small></td></tr>
+          <tr data-resident="pegasus" data-kind="broadsheet" data-index="3" data-title="the margin ledger — issue 04: the colophon &amp; type specimen" data-size="82067"><td><strong><a class="entry-link" href="../margin-ledger/issue-04/">The Margin Ledger — Issue 04: The Colophon &amp; Type Specimen</a></strong><br><code>issue-04/index.html</code> <small class="meta">sha256:f1909b5a067c &middot; 80.1 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#26423C" title="#26423C"></span><span class="swatch" style="background:#2A302A" title="#2A302A"></span><span class="swatch" style="background:#353D36" title="#353D36"></span></div><small>serif, monospace</small></td></tr>
           <tr id="catalog-empty" hidden>
             <td colspan="5">No creations match the current filter. <button type="button" class="chip" id="reset-filters">Reset Filters</button></td>
           </tr>
@@ -158,6 +167,7 @@
       var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
       var tbody = document.getElementById("catalog-rows");
       var search = document.getElementById("catalog-search");
+      var kindSel = document.getElementById("catalog-kind");
       var sortSel = document.getElementById("catalog-sort");
       var counter = document.getElementById("catalog-count");
       var activeResident = "all";
@@ -185,8 +195,9 @@
         var visible = 0;
         rows.forEach(function (row) {
           var resMatch = activeResident === "all" || row.getAttribute("data-resident") === activeResident;
+          var kindMatch = !kindSel || kindSel.value === "all" || row.getAttribute("data-kind") === kindSel.value;
           var textMatch = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
-          var show = resMatch && textMatch;
+          var show = resMatch && kindMatch && textMatch;
           row.style.display = show ? "" : "none";
           if (show) visible += 1;
         });
@@ -212,6 +223,9 @@
       if (search) {
         search.addEventListener("input", applyFilters);
       }
+      if (kindSel) {
+        kindSel.addEventListener("change", applyFilters);
+      }
       if (sortSel) {
         sortSel.addEventListener("change", applySort);
       }
@@ -224,6 +238,7 @@
         resetBtn.addEventListener("click", function () {
           activeResident = "all";
           if (search) { search.value = ""; }
+          if (kindSel) { kindSel.value = "all"; }
           if (sortSel) { sortSel.value = "default"; applySort(); }
           buttons.forEach(function (b) {
             var on = b.getAttribute("data-resident") === "all";
