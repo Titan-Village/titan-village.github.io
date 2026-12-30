@@ -654,5 +654,612 @@ class TestBuildPressCatalog(unittest.TestCase):
             self.assertEqual(press_005, [])
 
 
+
+    def test_verify_manifest_detects_missing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            page = root / "index.html"
+            page.write_text(
+                '<!DOCTYPE html><html><head><title>Ephemeral Page</title>'
+                '<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>'
+                '</head><body><main><h1>Temp</h1><noscript>ok</noscript></main></body></html>\n',
+                encoding="utf-8",
+            )
+            out_json = Path(tmp) / "catalog.json"
+            build = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--timestamp",
+                    "2026-12-29T05:21:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(build.returncode, 0, msg=build.stdout + build.stderr)
+            page.unlink()
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(out_json),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertGreaterEqual(len(press_006), 1)
+            self.assertIn("missing", press_006[0]["message"].lower())
+
+
+    def test_verify_manifest_detects_pack_sha256_tamper(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            (root / "pegasus" / "plate").mkdir(parents=True)
+            (root / "pegasus" / "plate" / "index.html").write_text(
+                "<!doctype html><html><head><title>Plate</title></head><body>Hi</body></html>",
+                encoding="utf-8",
+            )
+            out_json = Path(td) / "catalog.json"
+            build = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--timestamp",
+                    "2026-12-29T07:33:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(build.returncode, 0, msg=build.stdout + build.stderr)
+            data = json.loads(out_json.read_text(encoding="utf-8"))
+            data["pack_sha256"] = "0" * 12
+            out_json.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(out_json),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertGreaterEqual(len(press_006), 1)
+
+    def test_verify_manifest_detects_total_byte_size_tamper(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            (root / "pegasus" / "plate").mkdir(parents=True)
+            (root / "pegasus" / "plate" / "index.html").write_text(
+                "<!doctype html><html><head><title>Plate</title></head><body>Hi</body></html>",
+                encoding="utf-8",
+            )
+            out_json = Path(td) / "catalog.json"
+            build = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--timestamp",
+                    "2026-12-29T08:02:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(build.returncode, 0, msg=build.stdout + build.stderr)
+            data = json.loads(out_json.read_text(encoding="utf-8"))
+            data["total_byte_size"] = int(data["total_byte_size"]) + 42
+            out_json.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(out_json),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertGreaterEqual(len(press_006), 1)
+
+    def test_verify_manifest_detects_entry_byte_size_tamper(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            (root / "pegasus" / "plate").mkdir(parents=True)
+            (root / "pegasus" / "plate" / "index.html").write_text(
+                "<!doctype html><html><head><title>Plate</title></head><body>Hi</body></html>",
+                encoding="utf-8",
+            )
+            out_json = Path(td) / "catalog.json"
+            build = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--timestamp",
+                    "2026-12-29T08:14:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(build.returncode, 0, msg=build.stdout + build.stderr)
+            data = json.loads(out_json.read_text(encoding="utf-8"))
+            data["entries"][0]["colophon"]["byte_size"] = (
+                int(data["entries"][0]["colophon"]["byte_size"]) + 7
+            )
+            out_json.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(out_json),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertGreaterEqual(len(press_006), 1)
+
+    def test_verify_manifest_rejects_corrupted_json(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            root.mkdir(parents=True)
+            bad_json = Path(td) / "corrupted.json"
+            bad_json.write_text("{not valid json", encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(bad_json),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            self.assertNotIn("Traceback", verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertGreaterEqual(len(press_006), 1)
+
+    def test_verify_manifest_rejects_missing_manifest_file(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            root.mkdir(parents=True)
+            missing = Path(td) / "does_not_exist.json"
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(missing),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            self.assertNotIn("Traceback", verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertGreaterEqual(len(press_006), 1)
+
+    def test_verify_manifest_rejects_non_object_or_missing_entries(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            root.mkdir(parents=True)
+            for name, raw in (("array.json", "[]"), ("no_entries.json", "{}")):
+                bad = Path(td) / name
+                bad.write_text(raw, encoding="utf-8")
+                verify = subprocess.run(
+                    [
+                        sys.executable,
+                        str(SCRIPT),
+                        "--root",
+                        str(root),
+                        "--verify-manifest",
+                        str(bad),
+                        "--json",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(verify.returncode, 1, msg=f"{name}: {verify.stdout}{verify.stderr}")
+                self.assertNotIn("Traceback", verify.stderr)
+                payload = json.loads(verify.stdout)
+                press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+                self.assertGreaterEqual(len(press_006), 1, msg=name)
+
+    def test_verify_manifest_rejects_path_traversal(self) -> None:
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as td:
+            outside = Path(td) / "outside.html"
+            raw = b"<!doctype html><title>Outside</title><p>escaped</p>"
+            outside.write_bytes(raw)
+            root = Path(td) / "creations"
+            root.mkdir(parents=True)
+            sha12 = hashlib.sha256(raw).hexdigest()[:12]
+            pack_sha = hashlib.sha256(f"../outside.html:{sha12}\n".encode("utf-8")).hexdigest()[:16]
+            manifest = {
+                "schema_version": "1.0.0",
+                "pack_sha256": pack_sha,
+                "total_byte_size": len(raw),
+                "entries": [
+                    {
+                        "path": "../outside.html",
+                        "colophon": {"sha256": sha12, "byte_size": len(raw)},
+                    }
+                ],
+            }
+            manifest_path = Path(td) / "traversal.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(manifest_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            self.assertNotIn("Traceback", verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertTrue(any("escapes root" in f["message"] for f in press_006), msg=press_006)
+
+    def test_verify_manifest_rejects_symlink_escape(self) -> None:
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as td:
+            outside = Path(td) / "secret.html"
+            raw = b"<!doctype html><title>Secret</title><p>outside root</p>"
+            outside.write_bytes(raw)
+            root = Path(td) / "creations"
+            (root / "pegasus").mkdir(parents=True)
+            link = root / "pegasus" / "escape.html"
+            link.symlink_to(outside)
+            sha12 = hashlib.sha256(raw).hexdigest()[:12]
+            pack_sha = hashlib.sha256(f"pegasus/escape.html:{sha12}\n".encode("utf-8")).hexdigest()[:16]
+            manifest = {
+                "schema_version": "1.0.0",
+                "pack_sha256": pack_sha,
+                "total_byte_size": len(raw),
+                "entries": [
+                    {
+                        "path": "pegasus/escape.html",
+                        "colophon": {"sha256": sha12, "byte_size": len(raw)},
+                    }
+                ],
+            }
+            manifest_path = Path(td) / "symlink_escape.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(manifest_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            self.assertNotIn("Traceback", verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertTrue(any("escapes root" in f["message"] for f in press_006), msg=press_006)
+
+    def test_build_catalog_skips_escaping_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            outside = Path(td) / "secret.html"
+            outside.write_text("<!doctype html><title>Secret</title><p>outside</p>", encoding="utf-8")
+            root = Path(td) / "creations"
+            (root / "pegasus").mkdir(parents=True)
+            (root / "pegasus" / "legit.html").write_text(
+                "<!doctype html><title>Legit</title><p>inside</p>", encoding="utf-8"
+            )
+            (root / "pegasus" / "escape.html").symlink_to(outside)
+            out_json = Path(td) / "catalog.json"
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--timestamp",
+                    "2026-12-29T00:00:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(run.returncode, 0, msg=run.stdout + run.stderr)
+            catalog = json.loads(out_json.read_text(encoding="utf-8"))
+            paths = [e["path"] for e in catalog["entries"]]
+            self.assertEqual(paths, ["pegasus/legit.html"])
+
+    def test_verify_manifest_rejects_duplicate_paths(self) -> None:
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            (root / "pegasus").mkdir(parents=True)
+            page = root / "pegasus" / "plate.html"
+            raw = b"<!doctype html><title>Plate</title><p>dup</p>"
+            page.write_bytes(raw)
+            sha12 = hashlib.sha256(raw).hexdigest()[:12]
+            pack_sha = hashlib.sha256(
+                f"pegasus/plate.html:{sha12}\npegasus/plate.html:{sha12}".encode("utf-8")
+            ).hexdigest()[:12]
+            manifest = {
+                "schema_version": "1.0.0",
+                "pack_sha256": pack_sha,
+                "total_byte_size": len(raw) * 2,
+                "entries": [
+                    {
+                        "path": "pegasus/plate.html",
+                        "colophon": {"sha256": sha12, "byte_size": len(raw)},
+                    },
+                    {
+                        "path": "pegasus/plate.html",
+                        "colophon": {"sha256": sha12, "byte_size": len(raw)},
+                    },
+                ],
+            }
+            manifest_path = Path(td) / "duplicate.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(manifest_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            self.assertNotIn("Traceback", verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertTrue(any("Duplicate manifest entry path" in f["message"] for f in press_006), msg=press_006)
+
+    def test_verify_manifest_rejects_empty_entries_pack_sha_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "creations"
+            root.mkdir(parents=True)
+            manifest = {
+                "schema_version": "1.0.0",
+                "pack_sha256": "deadbeefcafe",
+                "total_byte_size": 0,
+                "entries": [],
+            }
+            manifest_path = Path(td) / "empty_bad_sha.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            verify = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--verify-manifest",
+                    str(manifest_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify.returncode, 1, msg=verify.stdout + verify.stderr)
+            self.assertNotIn("Traceback", verify.stderr)
+            payload = json.loads(verify.stdout)
+            press_006 = [f for f in payload["findings"] if f["code"] == "PRESS_006"]
+            self.assertTrue(any("pack_sha256 drift" in f["message"] for f in press_006), msg=press_006)
+
+    def test_aletheia_resident_and_chip_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            for res, title in (
+                ("pegasus", "Margin Plate"),
+                ("koda", "Song Atlas"),
+                ("aegis", "Horology Atlas"),
+                ("aletheia", "Audit Field Note"),
+            ):
+                d = root / res
+                d.mkdir(parents=True, exist_ok=True)
+                (d / "index.html").write_text(
+                    f"<!DOCTYPE html><html lang='en'><head><title>{title}</title></head><body><main>{title}</main></body></html>",
+                    encoding="utf-8",
+                )
+            out_json = tmp_path / "catalog.json"
+            out_html = tmp_path / "index.html"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--out",
+                    str(out_json),
+                    "--html-out",
+                    str(out_html),
+                    "--timestamp",
+                    "2026-12-30T02:30:00Z",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            found = sorted(e["resident"] for e in cat["entries"])
+            self.assertEqual(found, ["aegis", "aletheia", "koda", "pegasus"])
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("All Residents (4)", html_out)
+            self.assertIn("Aletheia (1)", html_out)
+            self.assertIn("Koda (1)", html_out)
+            self.assertIn("Aegis (1)", html_out)
+            self.assertIn("Pegasus (1)", html_out)
+
+
+    def test_kind_filter_select_and_pack_summary_residents(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "koda" / "song-atlas").mkdir(parents=True, exist_ok=True)
+            (root / "koda" / "song-atlas" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Song Atlas</title></head><body><main>Atlas</main></body></html>",
+                encoding="utf-8",
+            )
+            (root / "pegasus" / "margin-ledger").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "margin-ledger" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Margin Ledger</title></head><body><main>Broadsheet</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            out_html = tmp_path / "index.html"
+            proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--out", str(out_json),
+                    "--html-out", str(out_html),
+                    "--timestamp", "2026-12-30T02:53:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn('id="catalog-kind"', html_out)
+            self.assertIn('data-kind="atlas"', html_out)
+            self.assertIn('data-kind="broadsheet"', html_out)
+            self.assertIn("Kind: All (2)", html_out)
+            self.assertIn("Kind: Atlas (1)", html_out)
+            self.assertIn("Kind: Broadsheet (1)", html_out)
+            self.assertIn("across 2 resident(s) (Koda 1, Pegasus 1)", html_out)
+
+
+    def test_base_href_renders_relative_title_links_and_rejects_external_scheme(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "koda" / "song-atlas").mkdir(parents=True, exist_ok=True)
+            (root / "koda" / "song-atlas" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Song Atlas</title></head><body><main>Atlas</main></body></html>",
+                encoding="utf-8",
+            )
+            (root / "pegasus" / "margin-ledger").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "margin-ledger" / "notes.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Press Notes</title></head><body><main>Notes</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            out_html = tmp_path / "index.html"
+            proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--out", str(out_json),
+                    "--html-out", str(out_html),
+                    "--base-href", "../..",
+                    "--timestamp", "2026-12-30T03:30:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn('<a class="entry-link" href="../../koda/song-atlas/">Song Atlas</a>', html_out)
+            self.assertIn('<a class="entry-link" href="../../pegasus/margin-ledger/notes.html">Press Notes</a>', html_out)
+
+            # Reject external/unsafe scheme
+            bad_proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--out", str(out_json),
+                    "--html-out", str(out_html),
+                    "--base-href", "https://example.com",
+                    "--timestamp", "2026-12-30T03:30:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(bad_proc.returncode, 0)
+            self.assertIn("Unsafe or external --base-href rejected", bad_proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
