@@ -11,7 +11,8 @@
     "entries",
     "gift_lineage",
     "pack_sha256",
-    "total_byte_size"
+    "total_byte_size",
+    "offline_summary"
   ],
   "additionalProperties": false,
   "properties": {
@@ -157,6 +158,7 @@
               "pegasus",
               "koda",
               "aegis",
+              "aletheia",
               "village"
             ]
           },
@@ -166,6 +168,7 @@
               "pegasus",
               "koda",
               "aegis",
+              "aletheia",
               "village"
             ]
           },
@@ -189,6 +192,51 @@
       "type": "integer",
       "minimum": 0,
       "description": "Exact aggregate byte size across all indexed HTML creations"
+    },
+    "offline_summary": {
+      "type": "object",
+      "description": "Machine-readable aggregate offline-readiness, resident, and kind counts for the catalog pack",
+      "required": [
+        "entry_count",
+        "zero_cdn_count",
+        "print_ready_count",
+        "full_offline_count",
+        "resident_counts",
+        "kind_counts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "zero_cdn_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "print_ready_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "full_offline_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resident_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "kind_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
     }
   }
 }
