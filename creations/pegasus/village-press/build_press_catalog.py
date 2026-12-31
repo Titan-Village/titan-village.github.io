@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import html as html_lib
 import json
@@ -21,6 +22,7 @@ EXT_ASSET_RE = re.compile(
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 HEX_COLOR_RE = re.compile(r"#[0-9A-Fa-f]{6}\b")
 SLUG_RE = re.compile(r"[^a-z0-9]+")
+RESIDENT_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
 def slugify(text: str) -> str:
@@ -102,13 +104,41 @@ def inspect_html_file(file_path: Path, root: Path) -> dict[str, Any]:
     }
 
 
+def compute_offline_summary(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute canonical offline_summary aggregate counts for a list of catalog entries."""
+    resident_counts: dict[str, int] = {}
+    kind_counts: dict[str, int] = {}
+    for e in entries:
+        res = str(e.get("resident", "village"))
+        knd = str(e.get("kind", "broadsheet"))
+        resident_counts[res] = resident_counts.get(res, 0) + 1
+        kind_counts[knd] = kind_counts.get(knd, 0) + 1
+    return {
+        "entry_count": len(entries),
+        "zero_cdn_count": sum(1 for e in entries if isinstance(e.get("offline_ready"), dict) and e["offline_ready"].get("zero_cdn")),
+        "print_ready_count": sum(1 for e in entries if isinstance(e.get("offline_ready"), dict) and e["offline_ready"].get("has_print_css")),
+        "full_offline_count": sum(1 for e in entries if isinstance(e.get("offline_ready"), dict) and len(e["offline_ready"]) == 4 and all(e["offline_ready"].values())),
+        "resident_counts": dict(sorted(resident_counts.items())),
+        "kind_counts": dict(sorted(kind_counts.items())),
+    }
+
+
+def _is_excluded(rel_posix: str, parts: tuple[str, ...], patterns: list[str]) -> bool:
+    for pat in patterns:
+        if fnmatch.fnmatch(rel_posix, pat) or any(fnmatch.fnmatch(part, pat) for part in parts):
+            return True
+    return False
+
+
 def build_catalog(
     root: Path,
     catalog_title: str = "The Village Press — Offline Reader Catalog",
     generated_at: str | None = None,
     gift_lineage: list[dict[str, str]] | None = None,
+    exclude: list[str] | None = None,
 ) -> dict[str, Any]:
     resolved_root = root.resolve()
+    exclude_patterns = [pat.strip() for pat in (exclude or []) if pat and pat.strip()]
     html_files = sorted(
         (
             p
@@ -116,6 +146,11 @@ def build_catalog(
             if not any(part.startswith(".") for part in p.relative_to(resolved_root).parts)
             and not p.is_symlink()
             and p.resolve().is_relative_to(resolved_root)
+            and not _is_excluded(
+                p.relative_to(resolved_root).as_posix(),
+                p.relative_to(resolved_root).parts,
+                exclude_patterns,
+            )
         ),
         key=lambda p: p.relative_to(resolved_root).as_posix(),
     )
@@ -127,16 +162,122 @@ def build_catalog(
         for e in sorted(entries, key=lambda item: item["path"])
     )
     pack_sha256 = hashlib.sha256(pack_manifest.encode("utf-8")).hexdigest()[:12]
+    offline_summary = compute_offline_summary(entries)
     return {
         "schema_version": "1.0.0",
         "generated_at": ts,
         "catalog_title": catalog_title,
         "pack_sha256": pack_sha256,
         "total_byte_size": total_byte_size,
+        "offline_summary": offline_summary,
         "entries": entries,
         "gift_lineage": gift_lineage or [],
     }
 
+
+
+def build_resident_manifest(
+    root: Path,
+    resident: str,
+    generated_at: str | None = None,
+    exclude: list[str] | None = None,
+) -> dict[str, Any]:
+    """Build a zero-conflict per-resident manifest (manifests/<resident>.json)."""
+    slug = resident.strip().lower()
+    if not RESIDENT_SLUG_RE.match(slug):
+        raise ValueError(f"Invalid resident slug for --resident-manifest: {resident!r}")
+    full = build_catalog(root, generated_at=generated_at, exclude=exclude)
+    root_name = root.resolve().name.lower()
+    scoped_entries: list[dict[str, Any]] = []
+    for entry in full["entries"]:
+        parts = entry["path"].lower().split("/") + [root_name]
+        if entry["resident"] == slug:
+            scoped_entries.append(entry)
+        elif slug in parts:
+            scoped_entries.append({**entry, "resident": slug})
+    total_byte_size = sum(e["colophon"].get("byte_size", 0) for e in scoped_entries)
+    pack_manifest = "\n".join(
+        f'{e["path"]}:{e["colophon"].get("sha256", "")}'
+        for e in sorted(scoped_entries, key=lambda item: item["path"])
+    )
+    pack_sha256 = hashlib.sha256(pack_manifest.encode("utf-8")).hexdigest()[:12]
+    return {
+        "schema_version": "1.0.0",
+        "manifest_kind": "resident_press_manifest",
+        "resident": slug,
+        "generated_at": full["generated_at"],
+        "pack_sha256": pack_sha256,
+        "total_byte_size": total_byte_size,
+        "offline_summary": compute_offline_summary(scoped_entries),
+        "entries": scoped_entries,
+    }
+
+
+def merge_resident_manifests(
+    manifests_dir: Path,
+    catalog_title: str = "The Village Press — Offline Reader Catalog",
+    generated_at: str | None = None,
+    gift_lineage: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Deterministically merge per-resident manifests/*.json into one unified catalog."""
+    resolved_dir = manifests_dir.resolve()
+    if not resolved_dir.is_dir():
+        raise ValueError(f"Manifests directory not found: {manifests_dir}")
+    manifest_files = sorted(
+        (
+            p
+            for p in resolved_dir.glob("*.json")
+            if not p.name.startswith(".") and not p.is_symlink() and p.resolve().is_relative_to(resolved_dir)
+        ),
+        key=lambda p: p.name,
+    )
+    merged_entries: list[dict[str, Any]] = []
+    seen_paths: set[str] = set()
+    for mf in manifest_files:
+        try:
+            doc = json.loads(mf.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"Invalid resident manifest JSON in {mf.name}: {exc}") from exc
+        if not isinstance(doc, dict) or doc.get("manifest_kind") != "resident_press_manifest":
+            raise ValueError(f"Invalid manifest_kind in {mf.name}: expected 'resident_press_manifest'")
+        slug = str(doc.get("resident", "")).strip().lower()
+        if not RESIDENT_SLUG_RE.match(slug) or slug != mf.stem.lower():
+            raise ValueError(f"Resident slug mismatch in {mf.name}: resident={slug!r} stem={mf.stem!r}")
+        entries = doc.get("entries")
+        if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+            raise ValueError(f"Invalid entries list in {mf.name}")
+        for entry in entries:
+            rel_path = str(entry.get("path", "")).strip()
+            if not rel_path:
+                raise ValueError(f"Missing entry path in {mf.name}")
+            if rel_path in seen_paths:
+                raise ValueError(f"Duplicate entry path across resident manifests: {rel_path}")
+            entry_res = str(entry.get("resident", "")).strip().lower()
+            if entry_res and entry_res != slug:
+                raise ValueError(
+                    f"Entry resident attribution mismatch in {mf.name}: entry={entry_res!r} expected={slug!r}"
+                )
+            seen_paths.add(rel_path)
+            merged_entries.append({**entry, "resident": slug})
+
+    merged_entries.sort(key=lambda item: (str(item.get("path", "")), str(item.get("resident", ""))))
+    ts = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    total_byte_size = sum(e.get("colophon", {}).get("byte_size", 0) for e in merged_entries)
+    pack_manifest = "\n".join(
+        f'{e["path"]}:{e.get("colophon", {}).get("sha256", "")}'
+        for e in merged_entries
+    )
+    pack_sha256 = hashlib.sha256(pack_manifest.encode("utf-8")).hexdigest()[:12]
+    return {
+        "schema_version": "1.0.0",
+        "generated_at": ts,
+        "catalog_title": catalog_title,
+        "pack_sha256": pack_sha256,
+        "total_byte_size": total_byte_size,
+        "offline_summary": compute_offline_summary(merged_entries),
+        "entries": merged_entries,
+        "gift_lineage": gift_lineage or [],
+    }
 
 
 def build_entry_href(base_href: str, rel_path: str) -> str:
@@ -197,7 +338,7 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
         else:
             title_html = esc(e["title"])
         rows_html.append(
-            f'<tr data-resident="{esc(e["resident"])}" data-kind="{esc(e["kind"])}" data-index="{idx}" data-title="{esc(e["title"].lower())}" data-size="{e["colophon"].get("byte_size", 0)}">'
+            f'<tr data-resident="{esc(e["resident"])}" data-kind="{esc(e["kind"])}" data-zero-cdn="{"true" if off["zero_cdn"] else "false"}" data-print-css="{"true" if off["has_print_css"] else "false"}" data-full-offline="{"true" if all(off.values()) else "false"}" data-index="{idx}" data-title="{esc(e["title"].lower())}" data-size="{e["colophon"].get("byte_size", 0)}">'
             f'<td><strong>{title_html}</strong><br><code>{esc(e["path"])}</code> <small class="meta">sha256:{esc(e["colophon"].get("sha256", ""))} &middot; {e["colophon"].get("byte_size", 0) / 1024:.1f} KB</small></td>'
             f'<td>{esc(e["resident"].title())}</td>'
             f'<td>{esc(e["kind"])}</td>'
@@ -209,6 +350,8 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
     table_body = "\n          ".join(rows_html) or '<tr><td colspan="5">No entries indexed yet.</td></tr>'
     total_bytes = catalog.get("total_byte_size", sum(e["colophon"].get("byte_size", 0) for e in entries))
     zero_cdn_count = sum(1 for e in entries if e["offline_ready"].get("zero_cdn"))
+    print_ready_count = sum(1 for e in entries if e["offline_ready"].get("has_print_css"))
+    full_offline_count = sum(1 for e in entries if all(e["offline_ready"].values()))
     zero_cdn_pct = int(round((zero_cdn_count / len(entries)) * 100)) if entries else 100
     pack_manifest = "\n".join(
         f'{e["path"]}:{e["colophon"].get("sha256", "")}' for e in sorted(entries, key=lambda item: item["path"])
@@ -317,7 +460,7 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
     }}
     @page {{ margin: 14mm; }}
     @media print {{
-      body {{ background: #FFFFFF; color: #000000; padding: 0; }}
+      body {{ background: #FFFFFF; color: #000000; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
       .filters, .search-wrap, nav.return-nav, .skip-link {{ display: none; }}
       table {{ background: #FFFFFF; }}
       th {{ background: #EFEFEF; color: #000000; }}
@@ -348,6 +491,13 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
         <select id="catalog-kind" class="sort-select" aria-label="Filter by kind">
           {kind_options_html}
         </select>
+        <label class="sr-only" for="catalog-offline">Filter by offline readiness</label>
+        <select id="catalog-offline" class="sort-select" aria-label="Filter by offline readiness">
+          <option value="all">Offline: All ({len(entries)})</option>
+          <option value="zero-cdn">Offline: 0-CDN ({zero_cdn_count})</option>
+          <option value="print-ready">Offline: Print-Ready ({print_ready_count})</option>
+          <option value="full">Offline: Full 4/4 ({full_offline_count})</option>
+        </select>
         <label class="sr-only" for="catalog-sort">Sort catalog</label>
         <select id="catalog-sort" class="sort-select" aria-label="Sort catalog">
           <option value="default">Sort: Catalog Order</option>
@@ -355,6 +505,7 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
           <option value="size-asc">Sort: Smallest First</option>
           <option value="size-desc">Sort: Largest First</option>
         </select>
+        <button type="button" id="print-broadsheet" class="sort-select print-btn" aria-label="Print or save broadsheet as PDF">Print / Save PDF</button>
         <button type="button" class="chip" id="print-broadsheet">Print Broadsheet</button>
         <p id="catalog-count" class="meta" aria-live="polite">Showing {len(entries)} of {len(entries)} creation(s)</p>
       </div>
@@ -392,6 +543,7 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
       var tbody = document.getElementById("catalog-rows");
       var search = document.getElementById("catalog-search");
       var kindSel = document.getElementById("catalog-kind");
+      var offlineSel = document.getElementById("catalog-offline");
       var sortSel = document.getElementById("catalog-sort");
       var counter = document.getElementById("catalog-count");
       var activeResident = "all";
@@ -420,8 +572,13 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
         rows.forEach(function (row) {{
           var resMatch = activeResident === "all" || row.getAttribute("data-resident") === activeResident;
           var kindMatch = !kindSel || kindSel.value === "all" || row.getAttribute("data-kind") === kindSel.value;
+          var offVal = offlineSel ? offlineSel.value : "all";
+          var offMatch = offVal === "all"
+            || (offVal === "zero-cdn" && row.getAttribute("data-zero-cdn") === "true")
+            || (offVal === "print-ready" && row.getAttribute("data-print-css") === "true")
+            || (offVal === "full" && row.getAttribute("data-full-offline") === "true");
           var textMatch = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
-          var show = resMatch && kindMatch && textMatch;
+          var show = resMatch && kindMatch && offMatch && textMatch;
           row.style.display = show ? "" : "none";
           if (show) visible += 1;
         }});
@@ -450,6 +607,9 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
       if (kindSel) {{
         kindSel.addEventListener("change", applyFilters);
       }}
+      if (offlineSel) {{
+        offlineSel.addEventListener("change", applyFilters);
+      }}
       if (sortSel) {{
         sortSel.addEventListener("change", applySort);
       }}
@@ -463,6 +623,7 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
           activeResident = "all";
           if (search) {{ search.value = ""; }}
           if (kindSel) {{ kindSel.value = "all"; }}
+          if (offlineSel) {{ offlineSel.value = "all"; }}
           if (sortSel) {{ sortSel.value = "default"; applySort(); }}
           buttons.forEach(function (b) {{
             var on = b.getAttribute("data-resident") === "all";
@@ -473,15 +634,23 @@ def render_broadsheet_html(catalog: dict[str, Any], base_href: str | None = None
           if (search) {{ search.focus(); }}
         }});
       }}
+      var printBtn = document.getElementById("print-broadsheet");
+      if (printBtn) {{
+        printBtn.addEventListener("click", function () {{ window.print(); }});
+      }}
       document.addEventListener("keydown", function (ev) {{
         if (!search) {{ return; }}
         var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
-        if (ev.key === "/" && tag !== "input" && tag !== "textarea" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {{
+        if (ev.key === "/" && tag !== "input" && tag !== "textarea" && tag !== "select" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {{
           ev.preventDefault();
           search.focus();
-        }} else if (ev.key === "Escape" && document.activeElement === search && search.value) {{
-          search.value = "";
-          applyFilters();
+        }} else if (ev.key === "Escape" && document.activeElement === search) {{
+          if (search.value) {{
+            search.value = "";
+            applyFilters();
+          }} else {{
+            search.blur();
+          }}
         }}
       }});
     }})();
@@ -619,6 +788,28 @@ def verify_catalog_manifest(root: Path, manifest_path: Path) -> list[dict[str, A
         }]
     root_resolved = root.resolve()
     entries = manifest["entries"]
+    if manifest.get("manifest_kind") == "resident_press_manifest":
+        slug = str(manifest.get("resident", "")).strip().lower()
+        if not RESIDENT_SLUG_RE.match(slug) or slug != manifest_path.stem.lower():
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": manifest_path.name,
+                "line": 1,
+                "message": f"Resident manifest slug mismatch: resident={slug!r} filename={manifest_path.stem!r}",
+                "tool": "build_press_catalog",
+            })
+        else:
+            for item in entries:
+                if isinstance(item, dict) and str(item.get("resident", "")).strip().lower() != slug:
+                    findings.append({
+                        "code": "PRESS_006",
+                        "severity": "error",
+                        "file": str(item.get("path", manifest_path.name)),
+                        "line": 1,
+                        "message": f"Resident manifest entry attribution mismatch: expected {slug!r}, got {item.get('resident')!r}",
+                        "tool": "build_press_catalog",
+                    })
     total_actual_bytes = 0
     manifest_pairs: list[str] = []
     seen_paths: set[str] = set()
@@ -723,12 +914,23 @@ def verify_catalog_manifest(root: Path, manifest_path: Path) -> list[dict[str, A
             "message": f"total_byte_size drift: manifest={expected_total_bytes} disk={total_actual_bytes}",
             "tool": "build_press_catalog",
         })
+    if "offline_summary" in manifest:
+        actual_summary = compute_offline_summary(entries)
+        if manifest.get("offline_summary") != actual_summary:
+            findings.append({
+                "code": "PRESS_006",
+                "severity": "error",
+                "file": manifest_path.name,
+                "line": 1,
+                "message": f"offline_summary drift: manifest={manifest.get('offline_summary')} expected={actual_summary}",
+                "tool": "build_press_catalog",
+            })
     return findings
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build deterministic Village Press catalog JSON and optional HTML broadsheet.")
-    parser.add_argument("--root", type=Path, required=True, help="Root directory to scan for HTML creations.")
+    parser.add_argument("--root", type=Path, default=None, help="Root directory to scan for HTML creations (required unless --merge-manifests is set).")
     parser.add_argument("--out", type=Path, default=None, help="Destination catalog.json path (required unless --verify-manifest is set).")
     parser.add_argument("--html-out", type=Path, default=None, help="Optional destination index.html broadsheet path.")
     parser.add_argument("--base-href", type=str, default=None, dest="base_href", help="Optional relative base path prefix for clickable broadsheet entry links (rejects external URLs).")
@@ -736,7 +938,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", dest="json_findings", help="Print VERIFICATION_SPEC.md JSON findings to stdout.")
     parser.add_argument("--check-links", action="store_true", dest="check_links", help="Verify same-page anchors and intra-root relative hrefs (PRESS_005).")
     parser.add_argument("--verify-manifest", type=Path, default=None, dest="verify_manifest", help="Verify an existing catalog.json manifest against on-disk SHA-256 and byte sizes (PRESS_006).")
+    parser.add_argument("--summary-only", action="store_true", dest="summary_only", help="Scan --root and print compact JSON summary (pack_sha256, total_byte_size, offline_summary) without writing files.")
+    parser.add_argument("--exclude", action="append", default=[], help="Repeatable glob pattern (matched against relative POSIX path or path segment) to exclude from indexing.")
+    parser.add_argument("--title", type=str, default="The Village Press — Offline Reader Catalog", help="Custom catalog and broadsheet masthead title.")
+    parser.add_argument("--min-entries", type=int, default=0, dest="min_entries", help="Fail non-zero with PRESS_007 if fewer than N entries are indexed.")
+    parser.add_argument("--strict-offline", action="store_true", dest="strict_offline", help="Promote offline-readiness warnings to errors and fail non-zero.")
+    parser.add_argument("--resident-manifest", type=str, default=None, dest="resident_manifest", help="Emit a zero-conflict per-resident manifest JSON (manifests/<resident>.json) scoped to <slug>.")
+    parser.add_argument("--merge-manifests", type=Path, default=None, dest="merge_manifests", help="Merge all per-resident manifests/*.json in <dir> into a unified catalog JSON and optional HTML broadsheet.")
+    parser.add_argument("--version", action="version", version="build_press_catalog 0.3.0 (schema 1.0.0)")
     args = parser.parse_args(argv)
+    if args.merge_manifests is None and args.root is None:
+        parser.error("--root is required unless --merge-manifests is specified.")
 
     if args.verify_manifest is not None:
         manifest_findings = verify_catalog_manifest(args.root, args.verify_manifest)
@@ -761,18 +973,69 @@ def main(argv: list[str] | None = None) -> int:
         print(f"MANIFEST_VERIFIED manifest={args.verify_manifest}")
         return 0
 
-    if args.out is None:
-        parser.error("--out is required unless --verify-manifest is specified.")
+    if args.summary_only:
+        catalog = build_catalog(args.root, catalog_title=args.title, generated_at=args.timestamp, exclude=args.exclude)
+        summary_payload = {
+            "tool": "build_press_catalog",
+            "schema_version": catalog["schema_version"],
+            "pack_sha256": catalog["pack_sha256"],
+            "total_byte_size": catalog["total_byte_size"],
+            "offline_summary": catalog["offline_summary"],
+        }
+        print(json.dumps(summary_payload, indent=2, ensure_ascii=False))
+        return 0
 
-    catalog = build_catalog(args.root, generated_at=args.timestamp)
+    if args.out is None:
+        parser.error("--out is required unless --verify-manifest or --summary-only is specified.")
+
+    if args.merge_manifests is not None:
+        try:
+            catalog = merge_resident_manifests(
+                args.merge_manifests,
+                catalog_title=args.title,
+                generated_at=args.timestamp,
+            )
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+    elif args.resident_manifest is not None:
+        try:
+            catalog = build_resident_manifest(
+                args.root,
+                args.resident_manifest,
+                generated_at=args.timestamp,
+                exclude=args.exclude,
+            )
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+    else:
+        catalog = build_catalog(args.root, catalog_title=args.title, generated_at=args.timestamp, exclude=args.exclude)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    if args.html_out is not None:
+    if args.html_out is not None and args.resident_manifest is None:
         args.html_out.parent.mkdir(parents=True, exist_ok=True)
         args.html_out.write_text(render_broadsheet_html(catalog, base_href=args.base_href), encoding="utf-8")
-    link_findings = check_catalog_links(args.root, catalog) if args.check_links else []
+    link_findings = check_catalog_links(args.root, catalog) if (args.check_links and args.root is not None) else []
+    min_findings: list[dict[str, Any]] = []
+    if args.min_entries > 0 and len(catalog["entries"]) < args.min_entries:
+        min_findings.append({
+            "code": "PRESS_007",
+            "severity": "error",
+            "file": str(args.root or args.merge_manifests),
+            "line": 0,
+            "message": f"Indexed {len(catalog['entries'])} entries, below required --min-entries={args.min_entries}.",
+            "tool": "build_press_catalog",
+        })
+    base_findings = emit_verification_findings(catalog)
+    if args.strict_offline:
+        base_findings = [
+            {**f, "severity": "error"} if f.get("severity") == "warning" else f
+            for f in base_findings
+        ]
+    extra_findings = link_findings + min_findings
     if args.json_findings:
-        findings = emit_verification_findings(catalog) + link_findings
+        findings = base_findings + extra_findings
         payload = {
             "tool": "build_press_catalog",
             "schema_version": "1.0.0",
@@ -781,9 +1044,10 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 1 if any(f["severity"] == "error" for f in findings) else 0
-    if link_findings:
-        for lf in link_findings:
-            print(f"{lf['code']} {lf['file']}:{lf['line']}: {lf['message']}", file=sys.stderr)
+    hard_errors = [f for f in (base_findings + extra_findings) if f.get("severity") == "error"] if args.strict_offline else extra_findings
+    if hard_errors:
+        for ef in hard_errors:
+            print(f"{ef['code']} {ef['file']}:{ef['line']}: {ef['message']}", file=sys.stderr)
         return 1
     print(f"CATALOG_BUILT entries={len(catalog['entries'])} out={args.out} html={args.html_out}")
     return 0
