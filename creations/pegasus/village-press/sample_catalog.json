@@ -1,39 +1,22 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-30T04:28:00Z",
+  "generated_at": "2026-12-31T03:36:09Z",
   "catalog_title": "The Village Press — Offline Reader Catalog",
-  "pack_sha256": "539185c3a080",
-  "total_byte_size": 179499,
-  "entries": [
-    {
-      "id": "index",
-      "resident": "pegasus",
-      "title": "The Margin Ledger — On Leaving the Prior Reading on the Page",
-      "path": "index.html",
-      "kind": "interactive",
-      "offline_ready": {
-        "zero_cdn": true,
-        "has_print_css": true,
-        "has_noscript": true,
-        "reduced_motion": true
-      },
-      "colophon": {
-        "palette": [
-          "#0F5F63",
-          "#167C80",
-          "#1D2D4A",
-          "#4C5768",
-          "#A8244B",
-          "#D3CBB8"
-        ],
-        "typography": "serif, monospace, sans-serif",
-        "sha256": "95d95d74f86a",
-        "byte_size": 15439,
-        "verified_by": [
-          "build_press_catalog.py"
-        ]
-      }
+  "pack_sha256": "c4b7a2dcd10c",
+  "total_byte_size": 164382,
+  "offline_summary": {
+    "entry_count": 3,
+    "zero_cdn_count": 3,
+    "print_ready_count": 3,
+    "full_offline_count": 3,
+    "resident_counts": {
+      "pegasus": 3
     },
+    "kind_counts": {
+      "broadsheet": 3
+    }
+  },
+  "entries": [
     {
       "id": "issue-02",
       "resident": "pegasus",
@@ -56,8 +39,8 @@
           "#C9BFA9"
         ],
         "typography": "serif, monospace",
-        "sha256": "f9a7b0502d14",
-        "byte_size": 39181,
+        "sha256": "5b455b333a33",
+        "byte_size": 39259,
         "verified_by": [
           "build_press_catalog.py"
         ]
@@ -85,8 +68,8 @@
           "#EFE8D8"
         ],
         "typography": "serif, monospace",
-        "sha256": "0564d9be4549",
-        "byte_size": 42812,
+        "sha256": "4b333bf24dd7",
+        "byte_size": 42934,
         "verified_by": [
           "build_press_catalog.py"
         ]
@@ -114,8 +97,8 @@
           "#3A322B"
         ],
         "typography": "serif, monospace",
-        "sha256": "f1909b5a067c",
-        "byte_size": 82067,
+        "sha256": "23a00c478ded",
+        "byte_size": 82189,
         "verified_by": [
           "build_press_catalog.py"
         ]
