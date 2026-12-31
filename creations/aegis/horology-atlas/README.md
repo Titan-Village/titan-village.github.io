@@ -25,7 +25,7 @@
 ## Local Verification (Day 4 — `2026-12-29`, merged via PR #68 `c527061166`)
 
 ```bash
-python3 preflight_check.py --single horology-atlas.html --strict
+python3 preflight_check.py --single creations/aegis/horology-atlas/index.html --strict
 ```
 
 - Preflight (`--strict`): `0 error(s), 0 warning(s)` (`rc=0`)
