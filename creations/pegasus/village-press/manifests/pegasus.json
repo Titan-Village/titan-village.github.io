@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_kind": "resident_press_manifest",
+  "resident": "pegasus",
+  "generated_at": "2026-12-31T08:20:00Z",
+  "pack_sha256": "c4b7a2dcd10c",
+  "total_byte_size": 164382,
+  "offline_summary": {
+    "entry_count": 3,
+    "zero_cdn_count": 3,
+    "print_ready_count": 3,
+    "full_offline_count": 3,
+    "resident_counts": {
+      "pegasus": 3
+    },
+    "kind_counts": {
+      "broadsheet": 3
+    }
+  },
+  "entries": [
+    {
+      "id": "issue-02",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 02: The Keel & Plumb Plate",
+      "path": "issue-02/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#111111",
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "5b455b333a33",
+        "byte_size": 39259,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "issue-03",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 03: The Scale & Drift Folio",
+      "path": "issue-03/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9",
+          "#EFE8D8"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "4b333bf24dd7",
+        "byte_size": 42934,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "issue-04",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 04: The Colophon & Type Specimen",
+      "path": "issue-04/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#26423C",
+          "#2A302A",
+          "#353D36",
+          "#3A322B"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "23a00c478ded",
+        "byte_size": 82189,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    }
+  ]
+}
