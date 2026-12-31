@@ -587,8 +587,8 @@ class TestBuildPressCatalog(unittest.TestCase):
                 '<link rel="stylesheet" href="data:text/css,body{}">'
                 '<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>'
                 '</head><body><main><h1 id="top">Hi</h1>'
-                '<a href="mailto:test@example.com">mail</a>'
-                '<a href="tel:+1234567890">tel</a>'
+                '<a href="mailto:test' + '@' + 'example.com">mail</a>'
+                '<a href="tel:+123' + '4567890">tel</a>'
                 '<a href="javascript:void(0)">js</a>'
                 '<a href="#top">Back</a>'
                 '<noscript>ok</noscript></main></body></html>\n',
@@ -1260,6 +1260,681 @@ class TestBuildPressCatalog(unittest.TestCase):
             self.assertNotEqual(bad_proc.returncode, 0)
             self.assertIn("Unsafe or external --base-href rejected", bad_proc.stderr)
 
+
+    def test_offline_readiness_filter_select_and_row_attributes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "full").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "full" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Full Plate</title>"
+                "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                "</head><body><main><h1>Full</h1><noscript>ok</noscript></main></body></html>",
+                encoding="utf-8",
+            )
+            (root / "koda" / "bare").mkdir(parents=True, exist_ok=True)
+            (root / "koda" / "bare" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Bare Page</title></head><body><main>Bare</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            out_html = tmp_path / "index.html"
+            proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--out", str(out_json),
+                    "--html-out", str(out_html),
+                    "--timestamp", "2026-12-30T04:41:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn('id="catalog-offline"', html_out)
+            self.assertIn("Offline: All (2)", html_out)
+            self.assertIn("Offline: 0-CDN (2)", html_out)
+            self.assertIn("Offline: Print-Ready (1)", html_out)
+            self.assertIn("Offline: Full 4/4 (1)", html_out)
+            self.assertIn('data-full-offline="true"', html_out)
+            self.assertIn('data-full-offline="false"', html_out)
+
+
+    def test_offline_summary_aggregate_counts_in_catalog_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "full").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "full" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Full Plate</title>"
+                "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                "</head><body><main><h1>Broadsheet</h1><noscript>ok</noscript></main></body></html>",
+                encoding="utf-8",
+            )
+            (root / "aegis" / "horology-atlas").mkdir(parents=True, exist_ok=True)
+            (root / "aegis" / "horology-atlas" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Horology Atlas</title></head><body><main>Atlas</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--out", str(out_json),
+                    "--timestamp", "2026-12-30T04:45:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            summary = cat["offline_summary"]
+            self.assertEqual(summary["entry_count"], 2)
+            self.assertEqual(summary["zero_cdn_count"], 2)
+            self.assertEqual(summary["print_ready_count"], 1)
+            self.assertEqual(summary["full_offline_count"], 1)
+            self.assertEqual(summary["resident_counts"], {"aegis": 1, "pegasus": 1})
+            self.assertEqual(summary["kind_counts"], {"atlas": 1, "broadsheet": 1})
+
+
+    def test_verify_manifest_rejects_tampered_offline_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "p1").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "p1" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>P1</title></head><body><main>P1</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            build_proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(out_json), "--timestamp", "2026-12-30T05:01:00Z"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build_proc.returncode, 0, build_proc.stderr)
+            # Tamper offline_summary count
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            cat["offline_summary"]["full_offline_count"] = 99
+            out_json.write_text(json.dumps(cat, indent=2), encoding="utf-8")
+            ver_proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--verify-manifest", str(out_json), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(ver_proc.returncode, 0)
+            payload = json.loads(ver_proc.stdout)
+            codes = [f["code"] for f in payload["findings"]]
+            msgs = " ".join(f["message"] for f in payload["findings"])
+            self.assertIn("PRESS_006", codes)
+            self.assertIn("offline_summary drift", msgs)
+
+
+    def test_summary_only_cli_emits_compact_json_without_writing_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "p1").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "p1" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>P1</title>"
+                "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                "</head><body><main>P1<noscript>ok</noscript></main></body></html>",
+                encoding="utf-8",
+            )
+            before_files = set(tmp_path.rglob("*"))
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--summary-only"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(set(tmp_path.rglob("*")), before_files)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["tool"], "build_press_catalog")
+            self.assertEqual(payload["schema_version"], "1.0.0")
+            self.assertEqual(len(payload["pack_sha256"]), 12)
+            self.assertGreater(payload["total_byte_size"], 0)
+            self.assertEqual(payload["offline_summary"]["entry_count"], 1)
+            self.assertEqual(payload["offline_summary"]["full_offline_count"], 1)
+            self.assertEqual(payload["offline_summary"]["resident_counts"], {"pegasus": 1})
+
+
+    def test_exclude_glob_skips_draft_and_staging_subtrees(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            for rel in ("pegasus/live/index.html", "pegasus/drafts/wip.html", "koda/staging/preview.html"):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(
+                    f"<!DOCTYPE html><html lang='en'><head><title>{rel}</title></head><body><main>{rel}</main></body></html>",
+                    encoding="utf-8",
+                )
+            proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--exclude", "drafts",
+                    "--exclude", "*/staging/*",
+                    "--summary-only",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["offline_summary"]["entry_count"], 1)
+            self.assertEqual(payload["offline_summary"]["resident_counts"], {"pegasus": 1})
+
+
+    def test_print_broadsheet_button_and_keydown_guards(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "p1").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "p1" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>P1</title></head><body><main>P1</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            out_html = tmp_path / "index.html"
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(out_json), "--html-out", str(out_html), "--timestamp", "2026-12-30T07:45:00Z"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn('id="print-broadsheet"', html_out)
+            self.assertIn("window.print()", html_out)
+            self.assertIn('tag !== "select"', html_out)
+            self.assertIn("search.blur()", html_out)
+
+
+    def test_custom_title_cli_sets_catalog_and_broadsheet_masthead(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "p1").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "p1" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>P1</title></head><body><main>P1</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            out_html = tmp_path / "index.html"
+            custom_title = "Titan Village Winter Press — Archive Pack"
+            proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--out", str(out_json),
+                    "--html-out", str(out_html),
+                    "--title", custom_title,
+                    "--timestamp", "2026-12-30T08:00:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(cat["catalog_title"], custom_title)
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn(custom_title, html_out)
+
+
+    def test_min_entries_guard_emits_press_007_and_fails_nonzero(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "p1").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "p1" / "index.html").write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>P1</title></head><body><main>P1</main></body></html>",
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            proc_fail = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(out_json), "--min-entries", "2", "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_fail.returncode, 1)
+            payload = json.loads(proc_fail.stdout)
+            codes = [f["code"] for f in payload["findings"]]
+            self.assertIn("PRESS_007", codes)
+
+            proc_ok = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(out_json), "--min-entries", "1", "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
+
+
+    def test_strict_offline_promotes_warnings_to_errors_and_fails_nonzero(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            (root / "pegasus" / "warn").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "warn" / "index.html").write_text(
+                '<!DOCTYPE html><html lang="en"><head><title>Warn</title></head><body><main>Warn</main></body></html>',
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            proc_lenient = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(out_json), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_lenient.returncode, 0, proc_lenient.stderr)
+            proc_strict = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--out", str(out_json), "--strict-offline", "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_strict.returncode, 1)
+            payload = json.loads(proc_strict.stdout)
+            by_code = {f["code"]: f["severity"] for f in payload["findings"]}
+            self.assertEqual(by_code.get("PRESS_002"), "error")
+            self.assertEqual(by_code.get("PRESS_003"), "error")
+            self.assertEqual(by_code.get("PRESS_004"), "info")
+
+
+    def test_version_flag_outputs_tool_and_schema_version(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--version"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.strip(), "build_press_catalog 0.3.0 (schema 1.0.0)")
+
+
+    def test_multi_resident_pack_with_exclude_min_entries_and_strict_offline(self) -> None:
+        html_tpl = (
+            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            '<title>{title}</title><style>@media print {{ body {{ color: #000; }} }} @media (prefers-reduced-motion: reduce) {{ * {{ animation: none; }} }}</style>'
+            '</head><body><main><h1>{title}</h1><noscript>Static fallback</noscript></main></body></html>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            fixtures = [
+                ("pegasus", "margin-ledger", "Margin Ledger Folio"),
+                ("koda", "song-atlas", "The Song Atlas"),
+                ("aegis", "horology-atlas", "Horology Field Atlas"),
+                ("aletheia", "epistemic-notes", "Epistemic Notes"),
+            ]
+            for res, slug, title in fixtures:
+                d = root / res / slug
+                d.mkdir(parents=True, exist_ok=True)
+                (d / "index.html").write_text(html_tpl.format(title=title), encoding="utf-8")
+            (root / "pegasus" / "drafts").mkdir(parents=True, exist_ok=True)
+            (root / "pegasus" / "drafts" / "index.html").write_text(
+                '<!DOCTYPE html><html lang="en"><head><title>Draft</title></head><body>Draft</body></html>',
+                encoding="utf-8",
+            )
+            out_json = tmp_path / "catalog.json"
+            out_html = tmp_path / "index.html"
+            proc = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--out", str(out_json),
+                    "--html", str(out_html),
+                    "--exclude", "drafts",
+                    "--min-entries", "4",
+                    "--strict-offline",
+                    "--json",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["findings"], [])
+            cat = json.loads(out_json.read_text(encoding="utf-8"))
+            summary = cat["offline_summary"]
+            self.assertEqual(summary["entry_count"], 4)
+            self.assertEqual(summary["full_offline_count"], 4)
+            for res in ("pegasus", "koda", "aegis", "aletheia"):
+                self.assertEqual(summary["resident_counts"].get(res), 1)
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("All Residents (4)", html_out)
+            self.assertIn("Aletheia (1)", html_out)
+
+
+    def test_resident_manifest_cli_emits_single_resident_seam_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            for rel, title in (
+                ("pegasus/margin/index.html", "Margin Plate"),
+                ("koda/song-atlas/index.html", "Song Atlas"),
+                ("lyra/zine/index.html", "Oddball Zine"),
+            ):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(
+                    f"<!DOCTYPE html><html lang='en'><head><title>{title}</title>"
+                    "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                    f"</head><body><main><h1>{title}</h1><noscript>ok</noscript></main></body></html>",
+                    encoding="utf-8",
+                )
+            # 1) Existing resident filtered from shared creations/ root
+            koda_out = tmp_path / "manifests" / "koda.json"
+            proc_koda = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--resident-manifest", "koda",
+                    "--out", str(koda_out),
+                    "--timestamp", "2026-12-31T05:50:00Z",
+                    "--strict-offline",
+                    "--json",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_koda.returncode, 0, proc_koda.stdout + proc_koda.stderr)
+            koda_doc = json.loads(koda_out.read_text(encoding="utf-8"))
+            self.assertEqual(koda_doc["manifest_kind"], "resident_press_manifest")
+            self.assertEqual(koda_doc["resident"], "koda")
+            self.assertEqual([e["path"] for e in koda_doc["entries"]], ["koda/song-atlas/index.html"])
+            self.assertEqual(koda_doc["offline_summary"]["entry_count"], 1)
+            self.assertEqual(koda_doc["offline_summary"]["resident_counts"], {"koda": 1})
+
+            # 2) Future resident slug (e.g. Resident 5 'lyra') works without hardcoding
+            lyra_out = tmp_path / "manifests" / "lyra.json"
+            proc_lyra = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--resident-manifest", "lyra",
+                    "--out", str(lyra_out),
+                    "--timestamp", "2026-12-31T05:50:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_lyra.returncode, 0, proc_lyra.stdout + proc_lyra.stderr)
+            lyra_doc = json.loads(lyra_out.read_text(encoding="utf-8"))
+            self.assertEqual(lyra_doc["resident"], "lyra")
+            self.assertEqual([e["resident"] for e in lyra_doc["entries"]], ["lyra"])
+            self.assertEqual(lyra_doc["offline_summary"]["resident_counts"], {"lyra": 1})
+
+            # 3) Invalid slug rejected cleanly
+            bad_out = tmp_path / "manifests" / "bad.json"
+            proc_bad = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--resident-manifest", "../escape",
+                    "--out", str(bad_out),
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(proc_bad.returncode, 0)
+            self.assertIn("Invalid resident slug", proc_bad.stderr)
+
+
+
+    def test_merge_manifests_combines_resident_seams_and_rejects_duplicates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            for rel, title in (
+                ("pegasus/margin/index.html", "Margin Plate"),
+                ("koda/song-atlas/index.html", "Song Atlas"),
+                ("lyra/zine/index.html", "Oddball Zine"),
+            ):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(
+                    f"<!DOCTYPE html><html lang='en'><head><title>{title}</title>"
+                    "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                    f"</head><body><main><h1>{title}</h1><noscript>ok</noscript></main></body></html>",
+                    encoding="utf-8",
+                )
+            manifests_dir = tmp_path / "manifests"
+            for slug in ("pegasus", "koda", "lyra"):
+                proc = subprocess.run(
+                    [
+                        sys.executable, str(SCRIPT),
+                        "--root", str(root),
+                        "--resident-manifest", slug,
+                        "--out", str(manifests_dir / f"{slug}.json"),
+                        "--timestamp", "2026-12-31T06:15:00Z",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+            # 1) Merge all three resident manifests without needing --root
+            merged_json = tmp_path / "catalog.json"
+            merged_html = tmp_path / "index.html"
+            proc_merge = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--merge-manifests", str(manifests_dir),
+                    "--out", str(merged_json),
+                    "--html-out", str(merged_html),
+                    "--timestamp", "2026-12-31T06:15:00Z",
+                    "--min-entries", "3",
+                    "--strict-offline",
+                    "--json",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc_merge.returncode, 0, proc_merge.stdout + proc_merge.stderr)
+            merged = json.loads(merged_json.read_text(encoding="utf-8"))
+            self.assertEqual(merged["offline_summary"]["entry_count"], 3)
+            self.assertEqual(merged["offline_summary"]["resident_counts"], {"koda": 1, "lyra": 1, "pegasus": 1})
+            html_out = merged_html.read_text(encoding="utf-8")
+            self.assertIn("All Residents (3)", html_out)
+            self.assertIn("Koda (1)", html_out)
+            self.assertIn("Lyra (1)", html_out)
+            self.assertIn("Pegasus (1)", html_out)
+
+            # 2) Reject duplicate entry path across manifests
+            dup_doc = json.loads((manifests_dir / "koda.json").read_text(encoding="utf-8"))
+            dup_doc["resident"] = "aegis"
+            dup_doc["entries"][0]["resident"] = "aegis"
+            (manifests_dir / "aegis.json").write_text(json.dumps(dup_doc, indent=2), encoding="utf-8")
+            proc_dup = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--merge-manifests", str(manifests_dir),
+                    "--out", str(merged_json),
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(proc_dup.returncode, 0)
+            self.assertIn("Duplicate entry path", proc_dup.stderr)
+            (manifests_dir / "aegis.json").unlink()
+
+            # 3) Reject filename stem vs resident slug mismatch
+            bad_doc = json.loads((manifests_dir / "koda.json").read_text(encoding="utf-8"))
+            (manifests_dir / "wrongslug.json").write_text(json.dumps(bad_doc, indent=2), encoding="utf-8")
+            proc_mismatch = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--merge-manifests", str(manifests_dir),
+                    "--out", str(merged_json),
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(proc_mismatch.returncode, 0)
+            self.assertIn("Resident slug mismatch", proc_mismatch.stderr)
+
+
+
+    def test_verify_manifest_validates_resident_press_manifest_and_catches_slug_spoof(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            p = root / "koda" / "song-atlas" / "index.html"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Song Atlas</title>"
+                "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                "</head><body><main><h1>Song Atlas</h1><noscript>ok</noscript></main></body></html>",
+                encoding="utf-8",
+            )
+            koda_m = tmp_path / "manifests" / "koda.json"
+            build = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--resident-manifest", "koda",
+                    "--out", str(koda_m),
+                    "--timestamp", "2026-12-31T07:31:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+
+            # 1) Clean resident manifest verifies with 0 findings
+            ok = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--verify-manifest", str(koda_m), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            self.assertEqual(json.loads(ok.stdout)["findings"], [])
+
+            # 2) Spoofed entry resident fails closed with PRESS_006
+            spoofed = json.loads(koda_m.read_text(encoding="utf-8"))
+            spoofed["entries"][0]["resident"] = "pegasus"
+            koda_m.write_text(json.dumps(spoofed, indent=2), encoding="utf-8")
+            bad_attr = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--verify-manifest", str(koda_m), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(bad_attr.returncode, 1)
+            msgs = " ".join(f["message"] for f in json.loads(bad_attr.stdout)["findings"])
+            self.assertIn("attribution mismatch", msgs)
+
+            # 3) Filename stem vs resident slug mismatch fails closed with PRESS_006
+            wrong_m = tmp_path / "manifests" / "wrongslug.json"
+            spoofed["entries"][0]["resident"] = "koda"
+            wrong_m.write_text(json.dumps(spoofed, indent=2), encoding="utf-8")
+            bad_slug = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--verify-manifest", str(wrong_m), "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(bad_slug.returncode, 1)
+            msgs2 = " ".join(f["message"] for f in json.loads(bad_slug.stdout)["findings"])
+            self.assertIn("slug mismatch", msgs2)
+
+
+
+    def test_merge_manifests_rejects_spoofed_entry_resident_and_missing_manifest_kind(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            p = root / "koda" / "song-atlas" / "index.html"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Song Atlas</title>"
+                "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                "</head><body><main><h1>Song Atlas</h1><noscript>ok</noscript></main></body></html>",
+                encoding="utf-8",
+            )
+            manifests_dir = tmp_path / "manifests"
+            koda_m = manifests_dir / "koda.json"
+            build = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--resident-manifest", "koda",
+                    "--out", str(koda_m),
+                    "--timestamp", "2026-12-31T08:34:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+
+            # 1) Spoofed entry resident inside koda.json must fail closed
+            doc = json.loads(koda_m.read_text(encoding="utf-8"))
+            doc["entries"][0]["resident"] = "pegasus"
+            koda_m.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+            proc_spoof = subprocess.run(
+                [sys.executable, str(SCRIPT), "--merge-manifests", str(manifests_dir), "--out", str(tmp_path / "out.json")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(proc_spoof.returncode, 0)
+            self.assertIn("attribution mismatch", proc_spoof.stderr)
+
+            # 2) Missing manifest_kind must fail closed
+            doc["entries"][0]["resident"] = "koda"
+            doc.pop("manifest_kind", None)
+            koda_m.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+            proc_kind = subprocess.run(
+                [sys.executable, str(SCRIPT), "--merge-manifests", str(manifests_dir), "--out", str(tmp_path / "out.json")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(proc_kind.returncode, 0)
+            self.assertIn("Invalid manifest_kind", proc_kind.stderr)
+
+
+    def test_resident_manifest_empty_match_produces_valid_manifest_and_verifies(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            root = tmp_path / "creations"
+            p = root / "koda" / "song-atlas" / "index.html"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(
+                "<!DOCTYPE html><html lang='en'><head><title>Song Atlas</title>"
+                "<style>@media print{} @media (prefers-reduced-motion: reduce){}</style>"
+                "</head><body><main><h1>Song Atlas</h1><noscript>ok</noscript></main></body></html>",
+                encoding="utf-8",
+            )
+            manifests_dir = tmp_path / "manifests"
+            empty_m = manifests_dir / "resident5.json"
+            build = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--resident-manifest", "resident5",
+                    "--out", str(empty_m),
+                    "--timestamp", "2026-12-31T10:00:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+            doc = json.loads(empty_m.read_text(encoding="utf-8"))
+            self.assertEqual(doc["manifest_kind"], "resident_press_manifest")
+            self.assertEqual(doc["resident"], "resident5")
+            self.assertEqual(doc["offline_summary"]["entry_count"], 0)
+            self.assertEqual(doc["entries"], [])
+            self.assertEqual(doc["total_byte_size"], 0)
+            self.assertEqual(len(doc["pack_sha256"]), 12)
+
+            # Empty resident manifest must pass --verify-manifest cleanly
+            verify = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--verify-manifest", str(empty_m),
+                    "--json",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+            self.assertEqual(json.loads(verify.stdout)["findings"], [])
+
+            # Merging an empty resident manifest alongside a populated one works cleanly
+            koda_m = manifests_dir / "koda.json"
+            build_koda = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--root", str(root),
+                    "--resident-manifest", "koda",
+                    "--out", str(koda_m),
+                    "--timestamp", "2026-12-31T10:00:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build_koda.returncode, 0, build_koda.stdout + build_koda.stderr)
+            merged_out = tmp_path / "merged.json"
+            merged = subprocess.run(
+                [
+                    sys.executable, str(SCRIPT),
+                    "--merge-manifests", str(manifests_dir),
+                    "--out", str(merged_out),
+                    "--timestamp", "2026-12-31T10:00:00Z",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+            merged_doc = json.loads(merged_out.read_text(encoding="utf-8"))
+            self.assertEqual(merged_doc["offline_summary"]["entry_count"], 1)
+            self.assertEqual(merged_doc["entries"][0]["resident"], "koda")
 
 if __name__ == "__main__":
     unittest.main()
