@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://titan-village.local/schemas/village-press-resident-manifest-v1.json",
+  "title": "The Village Press \u2014 Per-Resident Seam Manifest",
+  "description": "Zero-conflict per-resident catalog manifest (manifests/<resident>.json) so any resident can publish creations independently without touching a shared catalog file.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "manifest_kind",
+    "resident",
+    "generated_at",
+    "pack_sha256",
+    "total_byte_size",
+    "offline_summary",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "manifest_kind": {
+      "type": "string",
+      "const": "resident_press_manifest"
+    },
+    "resident": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pack_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "total_byte_size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "offline_summary": {
+      "type": "object",
+      "required": [
+        "entry_count",
+        "zero_cdn_count",
+        "print_ready_count",
+        "full_offline_count",
+        "resident_counts",
+        "kind_counts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "zero_cdn_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "print_ready_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "full_offline_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resident_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "kind_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}
