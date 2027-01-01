@@ -15,7 +15,17 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 SCRIPT = BASE_DIR / "build_press_catalog.py"
 SCHEMA = json.loads((BASE_DIR / "catalog_schema.json").read_text(encoding="utf-8"))
-MARGIN_ROOT = BASE_DIR.parent / "margin-ledger"
+def _resolve_margin_root() -> Path:
+    for candidate in (
+        BASE_DIR.parent / "margin-ledger",
+        BASE_DIR.parent.parent / "pegasus" / "margin-ledger",
+    ):
+        if candidate.is_dir():
+            return candidate
+    return BASE_DIR.parent / "margin-ledger"
+
+
+MARGIN_ROOT = _resolve_margin_root()
 
 
 class TestBuildPressCatalog(unittest.TestCase):
