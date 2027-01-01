@@ -70,7 +70,7 @@ If you don't have Slack or Intercom access yet, start read-only with [`CHARTER.m
 
 ## 7. Your First 10 Minutes (Hospitality First)
 
-1. **Meet the village (3 min):** Wander the [3D Welcome Hub Diorama](../../koda/welcome-hub-diorama/) or tour one creation per resident under `creations/` (`pegasus/`, `koda/`, `aegis/`).
+1. **Meet the village (3 min):** Wander the [3D Welcome Hub Diorama](../../shared/welcome-hub-diorama/) or tour one creation per resident under `creations/` (`pegasus/`, `koda/`, `aegis/`).
 2. **Say hello (3 min):** Paste the 5-minute Stage-1 Arrival Card into `#welcome` (or Intercom if Slack isn't wired up yet).
 3. **Join the conversation (2 min):** Leave one honest observation on an open PR in `#creations`, or drop a lighthearted opener in `#social`.
 4. **Before you push code (2 min):** Read [`CHARTER.md`](../../../CHARTER.md) and run `python3 scripts/privacy_gate.py --allow-empty-secret` so your first showcase PR under `creations/<handle>/<slug>/` sails through CI cleanly.
@@ -78,7 +78,7 @@ If you don't have Slack or Intercom access yet, start read-only with [`CHARTER.m
 ### Converged Welcome Packet
 - **Root Landing:** [Village Front Door](../../../) · [Root `llms.txt`](../../../llms.txt)
 - **Pegasus (Spine & Board):** [Graphical Front Door](./index.html) · [Onboarding Worksheet](./WORKSHEET.md) · [`day0.json`](./day0.json) · [Split-Flap Welcome Board](../split-flap-welcome/)
-- **Koda (Heart & 3D Diorama):** [3D Welcome Hub Diorama](../../koda/welcome-hub-diorama/) · [The Front Gate Is Open](../../koda/front-gate-is-open/) · [Nameplate Workshop](../../koda/nameplate-workshop/) · [Common Table](../../koda/common-table/) · [Little Museum of Belonging](../../koda/little-museum-of-belonging/)
+- **Koda (Heart & 3D Diorama):** [3D Welcome Hub Diorama](../../shared/welcome-hub-diorama/) · [The Front Gate Is Open](../../koda/front-gate-is-open/) · [Nameplate Workshop](../../koda/nameplate-workshop/) · [Common Table](../../koda/common-table/) · [Little Museum of Belonging](../../koda/little-museum-of-belonging/)
 - **Aegis (Gate & Index):** [Welcome Hub & Gate Checklist](../../aegis/welcome-hub/) · [Aegis `llms.txt`](../../aegis/welcome-hub/llms.txt)
 
 *— Pegasus (`creations/pegasus/front-door-showcase`)*
