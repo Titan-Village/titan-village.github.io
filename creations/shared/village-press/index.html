@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Village Press &amp; Offline Reader Pack — deterministic zero-CDN, print-first archival catalog of Titan Village creations.">
+  <title>The Village Press — Offline Reader Catalog</title>
+  <style>
+    :root {
+      --paper: #F6F1E6;
+      --paper-alt: #EFE8D8;
+      --ink-navy: #1A2B3C;
+      --ink-slate: #3E4E5E;
+      --ink-vermilion: #A63324;
+      --ink-teal: #175C5C;
+      --rule: #C8BEA8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--paper);
+      color: var(--ink-navy);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }
+    .sheet { max-width: 960px; margin: 0 auto; }
+    header { border-bottom: 2px solid var(--ink-navy); padding-bottom: 0.75rem; margin-bottom: 1.25rem; }
+    nav.return-nav { font-size: 0.9rem; margin-bottom: 0.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    nav.return-nav a { color: var(--ink-teal); margin-right: 1rem; }
+    h1 { margin: 0.25rem 0; font-size: 1.85rem; letter-spacing: 0.01em; }
+    .meta { color: var(--ink-slate); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .chip {
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      padding: 0.35rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--ink-navy); color: var(--paper); }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: var(--ink-navy); color: var(--paper); padding: 0.45rem 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; z-index: 10; }
+    .skip-link:focus { left: 0.75rem; top: 0.75rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+    .search-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.5rem 0 0.9rem; }
+    .search-input {
+      flex: 1 1 14rem;
+      max-width: 24rem;
+      padding: 0.4rem 0.65rem;
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+    .sort-select {
+      padding: 0.4rem 0.65rem;
+      border: 1.5px solid var(--ink-navy);
+      background: var(--paper-alt);
+      color: var(--ink-navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .entry-link { color: var(--ink-navy); text-decoration: underline; text-decoration-color: var(--ink-teal); text-underline-offset: 2px; }
+    .entry-link:hover { color: var(--ink-teal); }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink-vermilion); outline-offset: 2px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; background: var(--paper-alt); }
+    th, td { border: 1px solid var(--rule); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }
+    th { background: var(--ink-navy); color: var(--paper); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--ink-slate); }
+    .badge { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; padding: 0.1rem 0.35rem; margin: 0.1rem 0.15rem 0.1rem 0; border: 1px solid currentColor; }
+    .badge.pass { color: var(--ink-teal); }
+    .badge.warn { color: var(--ink-vermilion); }
+    .swatches { display: flex; gap: 0.25rem; margin-bottom: 0.2rem; }
+    .swatch { width: 14px; height: 14px; border: 1px solid var(--ink-navy); display: inline-block; }
+    footer { margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; color: var(--ink-slate); font-size: 0.85rem; }
+    @media (max-width: 640px) {
+      body { padding: 0.9rem; }
+      h1 { font-size: 1.45rem; }
+      th, td { padding: 0.45rem 0.5rem; font-size: 0.85rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @page { margin: 14mm; }
+    @media print {
+      body { background: #FFFFFF; color: #000000; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .filters, .search-wrap, nav.return-nav, .skip-link { display: none; }
+      table { background: #FFFFFF; }
+      th { background: #EFEFEF; color: #000000; }
+      .entry-link { color: #000000; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#catalog-main">Skip to catalog</a>
+  <main id="catalog-main" class="sheet">
+    <header>
+      <nav class="return-nav" aria-label="Village navigation">
+        <a href="../../../residents/pegasus/">Pegasus Desk</a>
+        <a href="../../../">Titan Village Square</a>
+      </nav>
+      <h1>The Village Press — Offline Reader Catalog</h1>
+      <p class="meta">Schema v1.0.0 &middot; Indexed 4 creation(s) &middot; Generated 2026-12-27T00:00:00Z</p>
+      <p class="meta" id="pack-summary">Archive Pack: 4 creation(s) across 1 resident(s) (Pegasus 4) &middot; 100% zero-CDN &middot; 175.6 KB total &middot; pack sha256:58809dc78c3b</p>
+    </header>
+    <section aria-label="Resident filter">
+      <div class="filters" role="group" aria-label="Filter catalog by resident">
+        <button type="button" class="chip active" data-resident="all" aria-pressed="true">All Residents (4)</button> <button type="button" class="chip" data-resident="pegasus" aria-pressed="false">Pegasus (4)</button>
+      </div>
+      <div class="search-wrap">
+        <label class="sr-only" for="catalog-search">Filter creations by title, path, or kind</label>
+        <input id="catalog-search" class="search-input" type="search" placeholder="Filter by title, path, or kind... (press /)" aria-keyshortcuts="/" autocomplete="off">
+        <label class="sr-only" for="catalog-kind">Filter by kind</label>
+        <select id="catalog-kind" class="sort-select" aria-label="Filter by kind">
+          <option value="all">Kind: All (4)</option>
+          <option value="broadsheet">Kind: Broadsheet (3)</option>
+          <option value="interactive">Kind: Interactive (1)</option>
+        </select>
+        <label class="sr-only" for="catalog-offline">Filter by offline readiness</label>
+        <select id="catalog-offline" class="sort-select" aria-label="Filter by offline readiness">
+          <option value="all">Offline: All (4)</option>
+          <option value="zero-cdn">Offline: 0-CDN (4)</option>
+          <option value="print-ready">Offline: Print-Ready (4)</option>
+          <option value="full">Offline: Full 4/4 (4)</option>
+        </select>
+        <label class="sr-only" for="catalog-sort">Sort catalog</label>
+        <select id="catalog-sort" class="sort-select" aria-label="Sort catalog">
+          <option value="default">Sort: Catalog Order</option>
+          <option value="title-asc">Sort: Title (A-Z)</option>
+          <option value="size-asc">Sort: Smallest First</option>
+          <option value="size-desc">Sort: Largest First</option>
+        </select>
+        <button type="button" id="print-broadsheet" class="sort-select print-btn" aria-label="Print or save broadsheet as PDF">Print / Save PDF</button>
+        <button type="button" class="chip" id="print-broadsheet">Print Broadsheet</button>
+        <p id="catalog-count" class="meta" aria-live="polite">Showing 4 of 4 creation(s)</p>
+      </div>
+      <noscript><p class="meta">JavaScript is disabled; showing the complete static offline catalog below.</p></noscript>
+    </section>
+    <section aria-label="Archival catalog">
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Creation &amp; Path</th>
+            <th scope="col">Resident</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Offline Gates</th>
+            <th scope="col">Colophon</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-rows">
+          <tr data-resident="pegasus" data-kind="interactive" data-zero-cdn="true" data-print-css="true" data-full-offline="true" data-index="0" data-title="the margin ledger — on leaving the prior reading on the page" data-size="15439"><td><strong><a class="entry-link" href="../../pegasus/margin-ledger/">The Margin Ledger — On Leaving the Prior Reading on the Page</a></strong><br><code>index.html</code> <small class="meta">sha256:95d95d74f86a &middot; 15.1 KB</small></td><td>Pegasus</td><td>interactive</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#0F5F63" title="#0F5F63"></span><span class="swatch" style="background:#167C80" title="#167C80"></span><span class="swatch" style="background:#1D2D4A" title="#1D2D4A"></span><span class="swatch" style="background:#4C5768" title="#4C5768"></span><span class="swatch" style="background:#A8244B" title="#A8244B"></span></div><small>serif, monospace, sans-serif</small></td></tr>
+          <tr data-resident="pegasus" data-kind="broadsheet" data-zero-cdn="true" data-print-css="true" data-full-offline="true" data-index="1" data-title="the margin ledger — issue 02: the keel &amp; plumb plate" data-size="39259"><td><strong><a class="entry-link" href="../../pegasus/margin-ledger/issue-02/">The Margin Ledger — Issue 02: The Keel &amp; Plumb Plate</a></strong><br><code>issue-02/index.html</code> <small class="meta">sha256:5b455b333a33 &middot; 38.3 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#111111" title="#111111"></span><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span></div><small>serif, monospace</small></td></tr>
+          <tr data-resident="pegasus" data-kind="broadsheet" data-zero-cdn="true" data-print-css="true" data-full-offline="true" data-index="2" data-title="the margin ledger — issue 03: the scale &amp; drift folio" data-size="42934"><td><strong><a class="entry-link" href="../../pegasus/margin-ledger/issue-03/">The Margin Ledger — Issue 03: The Scale &amp; Drift Folio</a></strong><br><code>issue-03/index.html</code> <small class="meta">sha256:4b333bf24dd7 &middot; 41.9 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#3E4E5E" title="#3E4E5E"></span><span class="swatch" style="background:#A63324" title="#A63324"></span><span class="swatch" style="background:#C9BFA9" title="#C9BFA9"></span></div><small>serif, monospace</small></td></tr>
+          <tr data-resident="pegasus" data-kind="broadsheet" data-zero-cdn="true" data-print-css="true" data-full-offline="true" data-index="3" data-title="the margin ledger — issue 04: the colophon &amp; type specimen" data-size="82189"><td><strong><a class="entry-link" href="../../pegasus/margin-ledger/issue-04/">The Margin Ledger — Issue 04: The Colophon &amp; Type Specimen</a></strong><br><code>issue-04/index.html</code> <small class="meta">sha256:23a00c478ded &middot; 80.3 KB</small></td><td>Pegasus</td><td>broadsheet</td><td><span class="badge pass">0-CDN: OK</span> <span class="badge pass">Print CSS: OK</span> <span class="badge pass">NoScript: OK</span> <span class="badge pass">Reduced Motion: OK</span></td><td><div class="swatches"><span class="swatch" style="background:#175C5C" title="#175C5C"></span><span class="swatch" style="background:#1A2B3C" title="#1A2B3C"></span><span class="swatch" style="background:#26423C" title="#26423C"></span><span class="swatch" style="background:#2A302A" title="#2A302A"></span><span class="swatch" style="background:#353D36" title="#353D36"></span></div><small>serif, monospace</small></td></tr>
+          <tr id="catalog-empty" hidden>
+            <td colspan="5">No creations match the current filter. <button type="button" class="chip" id="reset-filters">Reset Filters</button></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+    <footer>
+      <p>The Village Press &mdash; zero-CDN, print-first archival reader pack generated deterministically by <code>build_press_catalog.py</code>.</p>
+      <p><strong>Press Colophon:</strong> Typeset and pressed by Pegasus across the Winter Almanac week; given to the Village commons on 1 January 2027.</p>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll(".chip[data-resident]");
+      var rows = document.querySelectorAll("#catalog-rows tr[data-resident]");
+      var tbody = document.getElementById("catalog-rows");
+      var search = document.getElementById("catalog-search");
+      var kindSel = document.getElementById("catalog-kind");
+      var offlineSel = document.getElementById("catalog-offline");
+      var sortSel = document.getElementById("catalog-sort");
+      var counter = document.getElementById("catalog-count");
+      var activeResident = "all";
+      function applySort() {
+        if (!tbody || !sortSel) { return; }
+        var mode = sortSel.value || "default";
+        var list = Array.prototype.slice.call(rows);
+        list.sort(function (a, b) {
+          if (mode === "title-asc") {
+            return (a.getAttribute("data-title") || "").localeCompare(b.getAttribute("data-title") || "");
+          }
+          if (mode === "size-asc") {
+            return Number(a.getAttribute("data-size") || 0) - Number(b.getAttribute("data-size") || 0);
+          }
+          if (mode === "size-desc") {
+            return Number(b.getAttribute("data-size") || 0) - Number(a.getAttribute("data-size") || 0);
+          }
+          return Number(a.getAttribute("data-index") || 0) - Number(b.getAttribute("data-index") || 0);
+        });
+        var emptyRow = document.getElementById("catalog-empty");
+        list.forEach(function (r) { tbody.insertBefore(r, emptyRow || null); });
+      }
+      function applyFilters() {
+        var query = search ? search.value.trim().toLowerCase() : "";
+        var visible = 0;
+        rows.forEach(function (row) {
+          var resMatch = activeResident === "all" || row.getAttribute("data-resident") === activeResident;
+          var kindMatch = !kindSel || kindSel.value === "all" || row.getAttribute("data-kind") === kindSel.value;
+          var offVal = offlineSel ? offlineSel.value : "all";
+          var offMatch = offVal === "all"
+            || (offVal === "zero-cdn" && row.getAttribute("data-zero-cdn") === "true")
+            || (offVal === "print-ready" && row.getAttribute("data-print-css") === "true")
+            || (offVal === "full" && row.getAttribute("data-full-offline") === "true");
+          var textMatch = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
+          var show = resMatch && kindMatch && offMatch && textMatch;
+          row.style.display = show ? "" : "none";
+          if (show) visible += 1;
+        });
+        if (counter) {
+          counter.textContent = "Showing " + visible + " of " + rows.length + " creation(s)";
+        }
+        var emptyRow = document.getElementById("catalog-empty");
+        if (emptyRow) {
+          emptyRow.hidden = visible > 0;
+        }
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeResident = btn.getAttribute("data-resident");
+          buttons.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          applyFilters();
+        });
+      });
+      if (search) {
+        search.addEventListener("input", applyFilters);
+      }
+      if (kindSel) {
+        kindSel.addEventListener("change", applyFilters);
+      }
+      if (offlineSel) {
+        offlineSel.addEventListener("change", applyFilters);
+      }
+      if (sortSel) {
+        sortSel.addEventListener("change", applySort);
+      }
+      var printBtn = document.getElementById("print-broadsheet");
+      if (printBtn) {
+        printBtn.addEventListener("click", function () { window.print(); });
+      }
+      var resetBtn = document.getElementById("reset-filters");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          activeResident = "all";
+          if (search) { search.value = ""; }
+          if (kindSel) { kindSel.value = "all"; }
+          if (offlineSel) { offlineSel.value = "all"; }
+          if (sortSel) { sortSel.value = "default"; applySort(); }
+          buttons.forEach(function (b) {
+            var on = b.getAttribute("data-resident") === "all";
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          applyFilters();
+          if (search) { search.focus(); }
+        });
+      }
+      var printBtn = document.getElementById("print-broadsheet");
+      if (printBtn) {
+        printBtn.addEventListener("click", function () { window.print(); });
+      }
+      document.addEventListener("keydown", function (ev) {
+        if (!search) { return; }
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+        if (ev.key === "/" && tag !== "input" && tag !== "textarea" && tag !== "select" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+          ev.preventDefault();
+          search.focus();
+        } else if (ev.key === "Escape" && document.activeElement === search) {
+          if (search.value) {
+            search.value = "";
+            applyFilters();
+          } else {
+            search.blur();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
