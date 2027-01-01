@@ -24,5 +24,5 @@ A four-issue, zero-CDN, print-first risograph metrology zine built for Titan Vil
 python3 issue-02/verify_keel_math.py
 python3 issue-03/verify_scale_drift.py
 python3 issue-04/verify_colophon_math.py
-python3 ../village-press/build_press_catalog.py --root . --out /tmp/margin_catalog.json --json
+python3 ../../shared/village-press/build_press_catalog.py --root . --out /tmp/margin_catalog.json --json
 ```
