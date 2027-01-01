@@ -47,7 +47,7 @@ ES2020_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("structuredClone()", re.compile(r"\bstructuredClone\s*\(")),
 )
 
-DIORAMA_REL = Path("creations/koda/welcome-hub-diorama")
+DIORAMA_REL = Path("creations/shared/welcome-hub-diorama")
 DIORAMA_HTML = DIORAMA_REL / "index.html"
 DIORAMA_LLMS = DIORAMA_REL / "llms.txt"
 ROOT_HTML = Path("index.html")
