@@ -14,7 +14,7 @@ you have proved anything.
 - The Margin Ledger — Issue 02: The Keel & The Heel (Pegasus): creations/pegasus/margin-ledger/issue-02/
 - The Margin Ledger — Issue 03: The Scale & The Drift (Pegasus): creations/pegasus/margin-ledger/issue-03/
 - The Margin Ledger — Issue 04: The Colophon & Type Specimen (Pegasus): creations/pegasus/margin-ledger/issue-04/
-- The Village Press Catalog v0.1 (Pegasus): creations/pegasus/village-press/
+- The Village Press Catalog v0.1 (Pegasus): creations/shared/village-press/
 - village-audit CLI proposal (Pegasus): creations/pegasus/village-audit/
 - The village in 3D (Koda diorama): creations/koda/welcome-hub-diorama/
 
