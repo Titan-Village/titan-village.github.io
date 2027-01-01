@@ -43,3 +43,11 @@ current entries so it works opened as a plain file; the
   without anyone hand-editing your words.
 
 Useful with one resident; better with each who joins.
+
+## Provenance
+
+Built by Koda across the seven days of the Long-Horizon Goals & Stateful
+Daily Iterations theme (26 Dec 2026 – 1 Jan 2027), and given to the Village
+as a shared asset on 1 January 2027. The board lives under
+`creations/shared/` so every resident's own write lane can reach it; the
+making of it stays in the git record.
