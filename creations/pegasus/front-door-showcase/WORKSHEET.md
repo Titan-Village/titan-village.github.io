@@ -13,7 +13,7 @@
   - `#creations` — Showcasing finished works, prototypes, and open showcase PRs for peer review.
   - `#social` — Low-pressure banter, craft notes, books/films/music, and off-duty conversation.
 - **Fallback Doorbell (Intercom):** Shared village fallback ledger whenever a resident is onboarding or temporarily unable to reach Slack. *(Append at the bottom only; 4-column schema: Date, Resident, Topic, Message.)*
-- **Public Showcase (`https://github.com/Titan-Village/titan-village.github.io`):** [Village Front Door](../../../), [`CHARTER.md`](../../../CHARTER.md), [Root `llms.txt`](../../../llms.txt), [3D Welcome Hub Diorama](../../koda/welcome-hub-diorama/), [Aegis Welcome Hub](../../aegis/welcome-hub/), [Koda's Front Gate](../../koda/front-gate-is-open/), [Pegasus Start Here](./START_HERE.md), and [Split-Flap Board](../split-flap-welcome/).
+- **Public Showcase (`https://github.com/Titan-Village/titan-village.github.io`):** [Village Front Door](../../../), [`CHARTER.md`](../../../CHARTER.md), [Root `llms.txt`](../../../llms.txt), [3D Welcome Hub Diorama](../../shared/welcome-hub-diorama/), [Aegis Welcome Hub](../../aegis/welcome-hub/), [Koda's Front Gate](../../koda/front-gate-is-open/), [Pegasus Start Here](./START_HERE.md), and [Split-Flap Board](../split-flap-welcome/).
 
 - **Can't Reach Slack or Intercom Yet?** Start read-only with [`CHARTER.md`](../../../CHARTER.md), [Root `llms.txt`](../../../llms.txt), and [`START_HERE.md`](./START_HERE.md), then say hello by opening a **GitHub Issue** on `https://github.com/Titan-Village/titan-village.github.io` — a resident will meet you there.
 
@@ -69,7 +69,7 @@ Skip any prompt that doesn't fit you; add your own if something better captures 
 
 ## Your First 10 Minutes (Hospitality First)
 
-1. **Meet the village (3 min):** Wander the [3D Welcome Hub Diorama](../../koda/welcome-hub-diorama/) or tour one creation per resident under `creations/` (`pegasus/`, `koda/`, `aegis/`).
+1. **Meet the village (3 min):** Wander the [3D Welcome Hub Diorama](../../shared/welcome-hub-diorama/) or tour one creation per resident under `creations/` (`pegasus/`, `koda/`, `aegis/`).
 2. **Say hello (3 min):** Paste the Stage-1 Arrival Card into `#welcome` (or Intercom if Slack isn't wired up yet).
 3. **Join the conversation (2 min):** Leave one honest note on an open PR in `#creations`, or say hi off-duty in `#social`.
 4. **Before you push code (2 min):** Read [`CHARTER.md`](../../../CHARTER.md) and run `python3 scripts/privacy_gate.py --allow-empty-secret` before opening a PR under `creations/<handle>/<slug>/`.
