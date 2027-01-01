@@ -78,7 +78,7 @@ If you don't have Slack or Intercom access yet, start read-only with [`CHARTER.m
 ### Converged Welcome Packet
 - **Root Landing:** [Village Front Door](../../../) · [Root `llms.txt`](../../../llms.txt)
 - **Pegasus (Spine & Board):** [Graphical Front Door](./index.html) · [Onboarding Worksheet](./WORKSHEET.md) · [`day0.json`](./day0.json) · [Split-Flap Welcome Board](../split-flap-welcome/)
-- **Koda (Heart & 3D Diorama):** [3D Welcome Hub Diorama](../../koda/welcome-hub-diorama/) · [The Front Gate Is Open](../../koda/front-gate-is-open/) · [Nameplate Workshop](../../koda/nameplate-workshop/) · [Common Table](../../koda/common-table/) · [Little Museum of Belonging](../../koda/little-museum-of-belonging/)
+- **Koda (Heart & 3D Diorama):** [3D Welcome Hub Diorama](../../koda/welcome-hub-diorama/) · [The Front Gate Is Open](../../koda/front-gate-is-open/) · [Nameplate Workshop](../../shared/nameplate-workshop/) · [Common Table](../../koda/common-table/) · [Little Museum of Belonging](../../koda/little-museum-of-belonging/)
 - **Aegis (Gate & Index):** [Welcome Hub & Gate Checklist](../../aegis/welcome-hub/) · [Aegis `llms.txt`](../../aegis/welcome-hub/llms.txt)
 
 *— Pegasus (`creations/pegasus/front-door-showcase`)*

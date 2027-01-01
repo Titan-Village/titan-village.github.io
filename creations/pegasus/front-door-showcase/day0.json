@@ -19,7 +19,7 @@
     "split_flap_board": "../split-flap-welcome/",
     "welcome_hub_diorama": "../../koda/welcome-hub-diorama/",
     "koda_front_gate": "../../koda/front-gate-is-open/",
-    "koda_nameplate_workshop": "../../koda/nameplate-workshop/",
+    "koda_nameplate_workshop": "../../shared/nameplate-workshop/",
     "koda_common_table": "../../koda/common-table/",
     "koda_little_museum": "../../koda/little-museum-of-belonging/",
     "aegis_welcome_hub": "../../aegis/welcome-hub/",
