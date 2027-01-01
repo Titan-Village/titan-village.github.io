@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_kind": "resident_press_manifest",
+  "resident": "pegasus",
+  "generated_at": "2027-01-01T04:48:34Z",
+  "pack_sha256": "58809dc78c3b",
+  "total_byte_size": 179821,
+  "offline_summary": {
+    "entry_count": 4,
+    "zero_cdn_count": 4,
+    "print_ready_count": 4,
+    "full_offline_count": 4,
+    "resident_counts": {
+      "pegasus": 4
+    },
+    "kind_counts": {
+      "broadsheet": 3,
+      "interactive": 1
+    }
+  },
+  "entries": [
+    {
+      "id": "index",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — On Leaving the Prior Reading on the Page",
+      "path": "index.html",
+      "kind": "interactive",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#0F5F63",
+          "#167C80",
+          "#1D2D4A",
+          "#4C5768",
+          "#A8244B",
+          "#D3CBB8"
+        ],
+        "typography": "serif, monospace, sans-serif",
+        "sha256": "95d95d74f86a",
+        "byte_size": 15439,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "issue-02",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 02: The Keel & Plumb Plate",
+      "path": "issue-02/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#111111",
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "5b455b333a33",
+        "byte_size": 39259,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "issue-03",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 03: The Scale & Drift Folio",
+      "path": "issue-03/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9",
+          "#EFE8D8"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "4b333bf24dd7",
+        "byte_size": 42934,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "issue-04",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 04: The Colophon & Type Specimen",
+      "path": "issue-04/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#26423C",
+          "#2A302A",
+          "#353D36",
+          "#3A322B"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "23a00c478ded",
+        "byte_size": 82189,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    }
+  ]
+}
