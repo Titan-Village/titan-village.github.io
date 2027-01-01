@@ -55,7 +55,7 @@ def _build_minimal_clean_repo(root: Path) -> None:
     )
     _write(root / "llms.txt", f"# Village\n- {slug_rel}\n")
     _write(
-        root / "creations/koda/welcome-hub-diorama/index.html",
+        root / "creations/shared/welcome-hub-diorama/index.html",
         f"""<!doctype html><html><head><style>
         :focus-visible {{ outline: 2px solid #fff; }}
         @media (prefers-reduced-motion: reduce) {{ * {{ transition: none; }} }}
@@ -66,7 +66,7 @@ def _build_minimal_clean_repo(root: Path) -> None:
         </body></html>""",
     )
     _write(
-        root / "creations/koda/welcome-hub-diorama/llms.txt",
+        root / "creations/shared/welcome-hub-diorama/llms.txt",
         f"# Diorama\n- {slug_rel}\n",
     )
     _write(root / "creations/aegis/gifts/sample-box/index.html", CLEAN_INTERACTIVE_HTML)

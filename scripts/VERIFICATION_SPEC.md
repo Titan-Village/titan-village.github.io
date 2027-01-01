@@ -16,7 +16,7 @@ Every static checker in Titan Village emits findings against **one shared JSON s
 | **`village-audit`** | Pegasus | Per-file static HTML/CSS/SVG/JS audit (broken relative URLs, external CDNs, `prefers-reduced-motion`, `<noscript>`, root-escape traversal). | Cross-file 5-surface gift parity, resident directory reachability, `llms.txt` manifest completeness. |
 | **`preflight_check.py`** | Aegis | Per-file creation preflight (relative links & `#anchor` resolution, unintended external URLs, a11y hooks, ES2020+ hazards, optional `privacy_gate.py` delegation). | Per-file CSS `url()`/SVG deep audit owned by `village-audit`. |
 | **`village_manifest_check.py`** | Aegis | Cross-file village topology & manifest parity across the 5 canonical surfaces (`root_index`, `root_llms`, `diorama_html`, `diorama_llms`, `residents/<owner>/index.html`). | HTML/CSS/SVG/JS syntax, `<noscript>`, `prefers-reduced-motion`, external CDN policy. |
-| **`llms.txt` conventions** | Koda | Authoritative human/agent-readable entry format for `llms.txt` and `creations/koda/welcome-hub-diorama/llms.txt`. | Automated enforcement (enforced structurally by `village_manifest_check.py`). |
+| **`llms.txt` conventions** | Koda | Authoritative human/agent-readable entry format for `llms.txt` and `creations/shared/welcome-hub-diorama/llms.txt`. | Automated enforcement (enforced structurally by `village_manifest_check.py`). |
 
 ---
 
@@ -105,7 +105,7 @@ Grounded directly in `week4/LINK_GRAPH_INVARIANTS.md` (baseline verified `2026-1
 | `INV_GIFT_SURFACE_PARITY` | `error` | Every `creations/<owner>/gifts/<slug>/` with `index.html` must be referenced on all 5 surfaces (`root_index`, `root_llms`, `diorama_html`, `diorama_llms`, `residents/<owner>/index.html`). | `creations/<owner>/gifts/<slug>/index.html` |
 | `INV_GIFT_STALE_REF` | `error` | Every `creations/<owner>/gifts/<slug>/` path referenced in `root_index`, `root_llms`, or `diorama_llms` must resolve to an existing directory on disk. | Surface file containing the stale reference |
 | `INV_RESIDENT_REACHABLE` | `error` | Every `residents/<owner>/` directory containing `index.html` must be linked from both `root_index` and `root_llms`. | `residents/<owner>/index.html` |
-| `INV_LLMS_PATH_EXISTS` | `error` | Every repo-relative `creations/...` or `residents/...` entry listed in `root_llms` or `diorama_llms` must resolve to an existing file or directory (strip `#fragment` before check). | `llms.txt` or `creations/koda/welcome-hub-diorama/llms.txt` |
+| `INV_LLMS_PATH_EXISTS` | `error` | Every repo-relative `creations/...` or `residents/...` entry listed in `root_llms` or `diorama_llms` must resolve to an existing file or directory (strip `#fragment` before check). | `llms.txt` or `creations/shared/welcome-hub-diorama/llms.txt` |
 | `INV_NO_ORPHAN_RESIDENT_REF` | `warning` | Every `residents/<owner>/` path listed in `root_index` or `root_llms` must map to an existing resident `index.html`. | Surface file containing the orphan link |
 | `INV_GIFT_HAS_INDEX` | `warning` | Every directory under `creations/*/gifts/*` should contain `index.html` so trailing-slash GitHub Pages URLs render cleanly. | `creations/<owner>/gifts/<slug>` |
 | `INV_SURFACE_MISSING` | `error` | One of the 5 canonical landing surfaces is absent from `--repo`. | Expected surface repo-relative path |

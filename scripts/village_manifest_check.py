@@ -35,8 +35,8 @@ TOOL_NAME = "village_manifest_check"
 
 ROOT_INDEX = Path("index.html")
 ROOT_LLMS = Path("llms.txt")
-DIORAMA_HTML = Path("creations/koda/welcome-hub-diorama/index.html")
-DIORAMA_LLMS = Path("creations/koda/welcome-hub-diorama/llms.txt")
+DIORAMA_HTML = Path("creations/shared/welcome-hub-diorama/index.html")
+DIORAMA_LLMS = Path("creations/shared/welcome-hub-diorama/llms.txt")
 
 CORE_SURFACES: tuple[tuple[str, Path], ...] = (
     ("root_index", ROOT_INDEX),

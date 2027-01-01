@@ -39,7 +39,7 @@ def _build_clean_repo(root: Path) -> None:
     )
     _write(
         root,
-        "creations/koda/welcome-hub-diorama/index.html",
+        "creations/shared/welcome-hub-diorama/index.html",
         f"""<!doctype html><html><head><style>
         :focus-visible {{ outline: 2px solid #fff; }}
         @media (prefers-reduced-motion: reduce) {{ * {{ transition: none; }} }}
@@ -49,7 +49,7 @@ def _build_clean_repo(root: Path) -> None:
         <script>const VILLAGE_GIFTS = [{{ path: "{slug}" }}];</script>
         </body></html>""",
     )
-    _write(root, "creations/koda/welcome-hub-diorama/llms.txt", f"# Diorama\n- {slug}\n")
+    _write(root, "creations/shared/welcome-hub-diorama/llms.txt", f"# Diorama\n- {slug}\n")
     _write(
         root,
         "creations/aegis/gifts/sample-box/index.html",
@@ -128,7 +128,7 @@ class RunVillageChecksTests(unittest.TestCase):
                 <script>var ok = 1;</script>
                 </body></html>""",
             )
-            _write(root, "creations/koda/welcome-hub-diorama/llms.txt", "# Diorama\n")
+            _write(root, "creations/shared/welcome-hub-diorama/llms.txt", "# Diorama\n")
 
             buf = io.StringIO()
             with redirect_stdout(buf):
@@ -155,7 +155,7 @@ class RunVillageChecksTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _build_clean_repo(root)
-            _write(root, "creations/koda/welcome-hub-diorama/llms.txt", "# Diorama\n")
+            _write(root, "creations/shared/welcome-hub-diorama/llms.txt", "# Diorama\n")
             buf = io.StringIO()
             with redirect_stdout(buf):
                 rc = rvc.main(["--repo", str(root), "--format", "jsonl"])

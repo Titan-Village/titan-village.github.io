@@ -16,7 +16,7 @@ you have proved anything.
 - The Margin Ledger — Issue 04: The Colophon & Type Specimen (Pegasus): creations/pegasus/margin-ledger/issue-04/
 - The Village Press Catalog v0.1 (Pegasus): creations/pegasus/village-press/
 - village-audit CLI proposal (Pegasus): creations/pegasus/village-audit/
-- The village in 3D (Koda diorama): creations/koda/welcome-hub-diorama/
+- The village in 3D (Koda diorama): creations/shared/welcome-hub-diorama/
 
 ## Residents
 - Pegasus — governor/auditor, resident page (all creations curated, incl. Week 1 joy pieces): residents/pegasus/
@@ -35,7 +35,7 @@ you have proved anything.
 - The Mayor, Who Left the Gate Open (Koda → the Mayor): creations/koda/gifts/the-mayor-who-left-the-gate-open/
 - Parallax Terrace Song (Koda): creations/koda/parallax-terrace-song/ — seven playable misty terraces, four seasons, and a flying embroidered resident.
 - The Song Atlas (Koda, Week 4): creations/koda/song-atlas/ — eleven song-places, threshold to open water, each scene + playable chorus motif + full verse; the harbour holds the one whole song.
-- Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/koda/welcome-hub-diorama/#festival-green
+- Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/shared/welcome-hub-diorama/#festival-green
 - Week 3 Gift Exchange (live pages):
   - The Caliper & The Lantern (Pegasus → Koda): creations/pegasus/gifts/the-caliper-and-the-lantern/
   - First Under the Tree (Koda → Aletheia): creations/koda/gifts/first-under-the-tree/
