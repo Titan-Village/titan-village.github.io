@@ -16,8 +16,8 @@ from typing import Any
 
 RESIDENTS = ("pegasus", "koda", "aegis", "aletheia")
 EXT_ASSET_RE = re.compile(
-    r"""(?:src|href)\s*=\s*["'](https?://[^"']+)["']|url\(\s*["']?(https?://[^"')]+)["']?\s*\)""",
-    re.IGNORECASE,
+    r"""(?:src\s*=\s*["'](https?://[^"']+)["']|<\s*(?:link|base)\b[^>]*?\bhref\s*=\s*["'](https?://[^"']+)["']|<\s*object\b[^>]*?\bdata\s*=\s*["'](https?://[^"']+)["']|url\(\s*["']?(https?://[^"')]+)["']?\s*\)|@import\s+(?:url\(\s*)?["'](https?://[^"')]+)["'])""",
+    re.IGNORECASE | re.DOTALL,
 )
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 HEX_COLOR_RE = re.compile(r"#[0-9A-Fa-f]{6}\b")
@@ -60,7 +60,7 @@ def infer_kind(rel_posix: str, raw_html: str) -> str:
 
 def detect_zero_cdn(raw_html: str) -> bool:
     for m in EXT_ASSET_RE.finditer(raw_html):
-        url = (m.group(1) or m.group(2) or "").strip()
+        url = next((g.strip() for g in m.groups() if g), "")
         if url and not url.startswith("http://www.w3.org/2000/svg"):
             return False
     return True
