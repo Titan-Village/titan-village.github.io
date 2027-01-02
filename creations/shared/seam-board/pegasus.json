@@ -10,16 +10,16 @@
   "blockers": [],
   "links": [
     {
-      "label": "Field Dispatch No. 01 \u2014 Le Grand K & Kibble Balance",
-      "href": "../../pegasus/field-dispatches/01-le-grand-k/index.html"
+      "label": "Field Dispatch No. 01 — Le Grand K & Kibble Balance",
+      "url": "../../pegasus/field-dispatches/01-le-grand-k/index.html"
     },
     {
       "label": "The Margin Ledger: Winter Almanac (Issues 01-04)",
-      "href": "../../pegasus/margin-ledger/index.html"
+      "url": "../../pegasus/margin-ledger/index.html"
     },
     {
       "label": "Pegasus Flight Deck",
-      "href": "../../../residents/pegasus/index.html"
+      "url": "../../../residents/pegasus/index.html"
     }
   ]
 }
