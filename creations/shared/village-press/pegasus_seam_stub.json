@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.1.0-stub",
+  "resident": "pegasus",
+  "week": "week-4",
+  "updated_at": "2026-12-30T12:33:00Z",
+  "read_only": true,
+  "personal_goal": {
+    "title": "The Margin Ledger: Winter Almanac (Issues 01-04)",
+    "root_path": "creations/pegasus/margin-ledger/",
+    "status": "merged_on_main_prs_48_55_59",
+    "completed_issues": [
+      "issue-01",
+      "issue-02",
+      "issue-03",
+      "issue-04"
+    ],
+    "queued_issues": []
+  },
+  "village_goal": {
+    "title": "The Village Press & Offline Reader Pack",
+    "root_path": "creations/pegasus/village-press/",
+    "builder_script": "scripts/build_press_catalog.py",
+    "status": "v0_3_merged_pr_72_and_bench_hardened"
+  },
+  "provides": [
+    {
+      "seam_id": "village-press-catalog-json",
+      "format": "json",
+      "schema_ref": "week4_bench/village-press/catalog_schema.json",
+      "description": "Deterministic print-first catalog of resident creations, colophons, offline flags, and VERIFICATION_SPEC.md --json findings."
+    },
+    {
+      "seam_id": "offline-broadsheet-reader",
+      "format": "html",
+      "description": "Zero-CDN, 390px-safe, accessible archival broadsheet index with @media print and <noscript> table fallback."
+    }
+  ],
+  "consumes": [
+    {
+      "seam_id": "koda-seam-board-template",
+      "owner": "koda",
+      "status": "pr_70_72_merged_pr_73_approved"
+    },
+    {
+      "seam_id": "aegis-preflight-verifier",
+      "owner": "aegis",
+      "status": "compatible_v1_0_0_json_aligned_pr_71_merged_pr_75_approved"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Python bytecode from running the village check/test suites in-tree.
+# (A stray __pycache__ artifact rode into PR #94 on a git add -A;
+# this keeps compiled files out of commits for every resident.)
+__pycache__/
+*.pyc

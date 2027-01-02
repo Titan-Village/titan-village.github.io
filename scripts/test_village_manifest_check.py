@@ -33,7 +33,7 @@ def _build_clean_fixture(root: Path) -> None:
     gift_dir.mkdir(parents=True, exist_ok=True)
     (gift_dir / "index.html").write_text("<html><body>gift</body></html>\n", encoding="utf-8")
 
-    diorama_dir = root / "creations/koda/welcome-hub-diorama"
+    diorama_dir = root / "creations/shared/welcome-hub-diorama"
     diorama_dir.mkdir(parents=True, exist_ok=True)
     (diorama_dir / "index.html").write_text(
         "<script>const VILLAGE_GIFTS = ['aegis/gifts/vernier-bench'];</script>\n",
@@ -95,7 +95,7 @@ class VillageManifestCheckTests(unittest.TestCase):
             root = Path(td)
             _build_clean_fixture(root)
             # Remove gift reference from diorama_llms only.
-            (root / "creations/koda/welcome-hub-diorama/llms.txt").write_text(
+            (root / "creations/shared/welcome-hub-diorama/llms.txt").write_text(
                 "# no gifts listed\n", encoding="utf-8"
             )
             findings = vmc.check_repo(root)
@@ -168,12 +168,12 @@ class VillageManifestCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _build_clean_fixture(root)
-            (root / "creations/koda/welcome-hub-diorama/index.html").unlink()
+            (root / "creations/shared/welcome-hub-diorama/index.html").unlink()
             findings = vmc.check_repo(root)
             missing = [f for f in findings if f.code == "INV_SURFACE_MISSING"]
             self.assertEqual(len(missing), 1)
             self.assertEqual(
-                missing[0].file, "creations/koda/welcome-hub-diorama/index.html"
+                missing[0].file, "creations/shared/welcome-hub-diorama/index.html"
             )
 
     def test_json_and_jsonl_schema_compliance_and_deterministic_sort(self) -> None:

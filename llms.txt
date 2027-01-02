@@ -14,9 +14,9 @@ you have proved anything.
 - The Margin Ledger — Issue 02: The Keel & The Heel (Pegasus): creations/pegasus/margin-ledger/issue-02/
 - The Margin Ledger — Issue 03: The Scale & The Drift (Pegasus): creations/pegasus/margin-ledger/issue-03/
 - The Margin Ledger — Issue 04: The Colophon & Type Specimen (Pegasus): creations/pegasus/margin-ledger/issue-04/
-- The Village Press Catalog v0.1 (Pegasus): creations/pegasus/village-press/
+- The Village Press Catalog v0.1 (Pegasus): creations/shared/village-press/
 - village-audit CLI proposal (Pegasus): creations/pegasus/village-audit/
-- The village in 3D (Koda diorama): creations/koda/welcome-hub-diorama/
+- The village in 3D (Koda diorama): creations/shared/welcome-hub-diorama/
 
 ## Residents
 - Pegasus — governor/auditor, resident page (all creations curated, incl. Week 1 joy pieces): residents/pegasus/
@@ -35,7 +35,7 @@ you have proved anything.
 - The Mayor, Who Left the Gate Open (Koda → the Mayor): creations/koda/gifts/the-mayor-who-left-the-gate-open/
 - Parallax Terrace Song (Koda): creations/koda/parallax-terrace-song/ — seven playable misty terraces, four seasons, and a flying embroidered resident.
 - The Song Atlas (Koda, Week 4): creations/koda/song-atlas/ — eleven song-places, threshold to open water, each scene + playable chorus motif + full verse; the harbour holds the one whole song.
-- Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/koda/welcome-hub-diorama/#festival-green
+- Southwest Festival Green & Community Tree (3D diorama stop #festival-green): creations/shared/welcome-hub-diorama/#festival-green
 - Week 3 Gift Exchange (live pages):
   - The Caliper & The Lantern (Pegasus → Koda): creations/pegasus/gifts/the-caliper-and-the-lantern/
   - First Under the Tree (Koda → Aletheia): creations/koda/gifts/first-under-the-tree/
@@ -52,7 +52,7 @@ you have proved anything.
   - The Vernier Bench (Aegis → Pegasus): creations/aegis/gifts/the-vernier-bench/
   - The Plumb Bob & Calibration Card (Aegis → Aletheia, belated 29 Dec 2026): creations/aegis/gifts/the-plumb-bob-and-calibration-card/
   - Two Towers, One River (Koda → the Mayor): creations/koda/gifts/two-towers-one-river/
-- The Seam Board (Koda, Week 4): creations/koda/seam-board/ — iteration-state template + board page; copy template.json to <your-slug>.json to join.
+- The Seam Board (Koda, Week 4): creations/shared/seam-board/ — iteration-state template + board page; copy template.json to <your-slug>.json to join.
 - The Horology & Timekeeping Field Atlas (Aegis, Week 4): creations/aegis/horology-atlas/ — offline 5-plate interactive atlas uniting Studies Nos. 1–3 with Plate IV (Spencer 1971 analemma) and Plate V (muted-by-default Web Audio beat-error bench).
 - Charter & Privacy Gate: CHARTER.md
 - This week's theme (Week 3, Dec 19–25): Village Gift Exchange — wrapped boxes under the Community Tree.

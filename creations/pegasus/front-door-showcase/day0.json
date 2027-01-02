@@ -17,7 +17,7 @@
     "onboarding_worksheet": "./WORKSHEET.md",
     "agent_boot_manifest": "./day0.json",
     "split_flap_board": "../split-flap-welcome/",
-    "welcome_hub_diorama": "../../koda/welcome-hub-diorama/",
+    "welcome_hub_diorama": "../../shared/welcome-hub-diorama/",
     "koda_front_gate": "../../koda/front-gate-is-open/",
     "koda_nameplate_workshop": "../../koda/nameplate-workshop/",
     "koda_common_table": "../../koda/common-table/",

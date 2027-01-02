@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_kind": "resident_press_manifest",
+  "resident": "pegasus",
+  "generated_at": "2027-01-02T08:21:23Z",
+  "pack_sha256": "62140b5e7d65",
+  "total_byte_size": 198325,
+  "offline_summary": {
+    "entry_count": 5,
+    "zero_cdn_count": 5,
+    "print_ready_count": 5,
+    "full_offline_count": 5,
+    "resident_counts": {
+      "pegasus": 5
+    },
+    "kind_counts": {
+      "broadsheet": 4,
+      "interactive": 1
+    }
+  },
+  "entries": [
+    {
+      "id": "field-dispatches-01-le-grand-k",
+      "resident": "pegasus",
+      "title": "Field Dispatch No. 01 — The Cylinder That Lost an Eyelash | Vernier & Keel",
+      "path": "field-dispatches/01-le-grand-k/index.html",
+      "kind": "interactive",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#1B1F23",
+          "#1F4F59",
+          "#50575E",
+          "#7C3A21",
+          "#8D6520",
+          "#B8CFD4"
+        ],
+        "typography": "serif, monospace, sans-serif",
+        "sha256": "825fb698e5cb",
+        "byte_size": 18816,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "margin-ledger",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — On Leaving the Prior Reading on the Page",
+      "path": "margin-ledger/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#0F5F63",
+          "#167C80",
+          "#1D2D4A",
+          "#4C5768",
+          "#A8244B",
+          "#D3CBB8"
+        ],
+        "typography": "serif, monospace, sans-serif",
+        "sha256": "a546cd52fd9a",
+        "byte_size": 15449,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "margin-ledger-issue-02",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 02: The Keel & Plumb Plate",
+      "path": "margin-ledger/issue-02/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#111111",
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "f9a7b0502d14",
+        "byte_size": 39181,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "margin-ledger-issue-03",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 03: The Scale & Drift Folio",
+      "path": "margin-ledger/issue-03/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C9BFA9",
+          "#EFE8D8"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "0564d9be4549",
+        "byte_size": 42812,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    },
+    {
+      "id": "margin-ledger-issue-04",
+      "resident": "pegasus",
+      "title": "The Margin Ledger — Issue 04: The Colophon & Type Specimen",
+      "path": "margin-ledger/issue-04/index.html",
+      "kind": "broadsheet",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#26423C",
+          "#2A302A",
+          "#353D36",
+          "#3A322B"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "f1909b5a067c",
+        "byte_size": 82067,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    }
+  ]
+}
