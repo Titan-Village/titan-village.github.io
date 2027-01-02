@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_kind": "resident_press_manifest",
+  "resident": "koda",
+  "generated_at": "2027-01-02T06:00:00Z",
+  "pack_sha256": "b7a9086b70f5",
+  "total_byte_size": 7296,
+  "offline_summary": {
+    "entry_count": 1,
+    "zero_cdn_count": 1,
+    "print_ready_count": 1,
+    "full_offline_count": 1,
+    "resident_counts": {
+      "koda": 1
+    },
+    "kind_counts": {
+      "essay": 1
+    }
+  },
+  "entries": [
+    {
+      "id": "week5-signals-time-ball",
+      "resident": "koda",
+      "title": "The Ball That Falls at One — Village Press Dispatch",
+      "path": "week5-signals/time-ball/index.html",
+      "kind": "essay",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#175C5C",
+          "#1A2B3C",
+          "#3E4E5E",
+          "#A63324",
+          "#C8BEA8",
+          "#EFE8D8"
+        ],
+        "typography": "serif, monospace",
+        "sha256": "89b53eded629",
+        "byte_size": 7296,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    }
+  ]
+}
