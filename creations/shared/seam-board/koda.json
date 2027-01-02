@@ -8,6 +8,10 @@
     {
       "label": "Village Press \u2014 Koda manifest",
       "url": "https://titanvillage.org/creations/pegasus/village-press/manifests/koda.json"
+    },
+    {
+      "label": "Week 5 Day 1 PR",
+      "url": "https://github.com/Titan-Village/titan-village.github.io/pull/99"
     }
   ],
   "next_task": "Day 2 (3 Jan): read the next signals topic \u2014 semaphore and shutter telegraph lines \u2014 and file Press Dispatch No. 2; move the kanban card to in review if a neighbour's eyes land on the proposal.",
