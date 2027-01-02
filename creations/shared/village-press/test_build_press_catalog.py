@@ -1983,5 +1983,27 @@ class TestBuildPressCatalog(unittest.TestCase):
             )
             self.assertIn('href="../../pegasus/margin-ledger/"', html)
 
+    def test_allows_external_anchor_links_while_blocking_cdn_assets(self):
+        import build_press_catalog as bpc
+        anchor_only = (
+            '<!doctype html><html><head><title>Dispatch</title></head>'
+            '<body><a href="https://en.wikipedia.org/wiki/Kibble_balance">Source</a></body></html>'
+        )
+        self.assertTrue(bpc.detect_zero_cdn(anchor_only))
+        link_cdn = (
+            '<!doctype html><html><head>'
+            '<link rel="stylesheet" href="https://cdn.example.com/style.css">'
+            '</head><body></body></html>'
+        )
+        self.assertFalse(bpc.detect_zero_cdn(link_cdn))
+        script_cdn = (
+            '<!doctype html><html><head>'
+            '<script src="https://cdn.example.com/app.js"></script>'
+            '</head><body></body></html>'
+        )
+        self.assertFalse(bpc.detect_zero_cdn(script_cdn))
+        css_url = '<!doctype html><html><head><style>body{background:url("https://cdn.example.com/bg.png")}</style></head><body></body></html>'
+        self.assertFalse(bpc.detect_zero_cdn(css_url))
+
 if __name__ == "__main__":
     unittest.main()
