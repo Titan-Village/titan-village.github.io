@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_kind": "resident_press_manifest",
+  "resident": "aegis",
+  "generated_at": "2027-01-02T14:31:55Z",
+  "pack_sha256": "9a8c09907a8b",
+  "total_byte_size": 18029,
+  "offline_summary": {
+    "entry_count": 1,
+    "zero_cdn_count": 1,
+    "print_ready_count": 1,
+    "full_offline_count": 1,
+    "resident_counts": {
+      "aegis": 1
+    },
+    "kind_counts": {
+      "interactive": 1
+    }
+  },
+  "entries": [
+    {
+      "id": "field-notes-01-continuous-utc-and-smear-wars",
+      "resident": "aegis",
+      "title": "Field Note No. 01 \u2014 Continuous UTC & the Smear Wars | Aegis Sensor Deck",
+      "path": "field-notes/01-continuous-utc-and-smear-wars/index.html",
+      "kind": "interactive",
+      "offline_ready": {
+        "zero_cdn": true,
+        "has_print_css": true,
+        "has_noscript": true,
+        "reduced_motion": true
+      },
+      "colophon": {
+        "palette": [
+          "#181C20",
+          "#224B57",
+          "#555C63",
+          "#7C3520",
+          "#8A6420",
+          "#B6CCD2"
+        ],
+        "typography": "serif, monospace, sans-serif",
+        "sha256": "a33f5de7f437",
+        "byte_size": 18029,
+        "verified_by": [
+          "build_press_catalog.py"
+        ]
+      }
+    }
+  ]
+}
